@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-28",
+  "observedAtLocal": "2026-11-28T19:27:19.8383308+08:00",
+  "repositoryHead": "97e015b4259385303348f3c7bee5553225c7d35f",
+  "installedExecutablePath": "C:\\AgentDU\\desktop\\release\\g1-appcontainer-python-runtime-2026-11-28\\win-unpacked\\AgentDU.exe",
+  "isolatedUserDataDirectory": "C:\\AgentDU\\desktop\\release\\g1-main-reconnect-final-2026-11-28\\artifacts\\gpt-profile-isolated-data",
+  "runtimeDataDirectory": "C:\\AgentDU\\desktop\\release\\g1-main-reconnect-final-2026-11-28\\artifacts\\gpt-profile-isolated-data\\runtime",
+  "providerProfile": {
+    "name": "OpenAI",
+    "endpoint": "https://apikey.casa/v1",
+    "modelId": "gpt-6.2-astra",
+    "wireApi": "responses",
+    "credentialAvailable": true,
+    "credentialValueRecorded": false
+  },
+  "connectivityTest": {
+    "triggeredThroughInstalledUi": true,
+    "method": "POST",
+    "path": "/v1/responses",
+    "statusCode": 200,
+    "result": "One short no-tool Responses API request succeeded",
+    "toolCallingVerified": false
+  },
+  "previousModelsCheck": {
+    "method": "GET",
+    "path": "/v1/models",
+    "statusCode": 403,
+    "errorCategory": "Cloudflare 1010 client signature access denial"
+  },
+  "credentialReadOrCopied": false,
+  "rawRequestResponseOrCredentialIncluded": false,
+  "result": "RESPONSES_CONNECTIVITY_PASS"
+}

@@ -8,13 +8,25 @@ $timeoutSeconds = [Math]::Max(1, [Math]::Min(60, [int]$request.timeoutSeconds))
 $runId = [string]$request.runId
 if ($runId -notmatch '^[a-f0-9]{32}$') { throw "Invalid command run identifier." }
 $profileName = "AgentDU.Command.$([guid]::NewGuid().ToString('N'))"
-$temporaryRoot = Join-Path $workspace ".agentdu\command-runs"
-$temporaryDirectory = Join-Path $temporaryRoot $runId
+$temporaryDirectory = Join-Path $workspace ".agentdu\command-runs\$runId"
+$runtimeDirectory = [System.IO.Path]::GetFullPath([string]$request.runtimeDirectory)
+$runtimeDirectoryAccessGranted = $false
 $changedPaths = [System.Collections.Generic.List[string]]::new()
+$runtimePermissionPaths = [System.Collections.Generic.List[string]]::new()
+$runtimeTraversalPaths = [System.Collections.Generic.List[string]]::new()
 $protectedDirectories = [System.Collections.Generic.List[object]]::new()
 $cleanupErrors = [System.Collections.Generic.List[string]]::new()
 $profileCreated = $false
 $sid = $null
+
+$workspacePrefix = $workspace.TrimEnd('\') + '\'
+$runtimePrefix = $runtimeDirectory.TrimEnd('\') + '\'
+$runtimeIsWorkspace = [string]::Equals($runtimeDirectory, $workspace, [System.StringComparison]::OrdinalIgnoreCase)
+$runtimeIsInsideWorkspace = $runtimeIsWorkspace -or $runtimeDirectory.StartsWith($workspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)
+$workspaceIsInsideRuntime = -not $runtimeIsWorkspace -and $workspace.StartsWith($runtimePrefix, [System.StringComparison]::OrdinalIgnoreCase)
+if (-not [System.IO.Directory]::Exists($runtimeDirectory)) { throw "The Python runtime directory is unavailable." }
+if ($workspaceIsInsideRuntime) { throw "The Python runtime directory cannot contain the project workspace." }
+if ($runtimeIsInsideWorkspace) { $runtimeDirectoryAccessGranted = $true }
 
 $nativeSource = @"
 using System;
@@ -329,28 +341,32 @@ function Get-WorkspaceEntries([string]$root) {
     return @{ Entries = $entries; Protected = $protected }
 }
 
-function Set-DirectoryAccess([string]$itemPath, [System.Security.Principal.SecurityIdentifier]$identity, [bool]$grant) {
+function Set-DirectoryAccess([string]$itemPath, [System.Security.Principal.SecurityIdentifier]$identity, [bool]$grant, [System.Security.AccessControl.FileSystemRights]$rights, [bool]$inherit = $true) {
     $security = [System.IO.Directory]::GetAccessControl($itemPath)
+    $inheritance = [System.Security.AccessControl.InheritanceFlags]::None
+    if ($inherit) { $inheritance = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit }
     if ($grant) {
-        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, [System.Security.AccessControl.FileSystemRights]::Modify, [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Allow)
+        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, $rights, $inheritance, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Allow)
         $security.AddAccessRule($rule)
     } else {
-        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, [System.Security.AccessControl.FileSystemRights]::Modify, [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Allow)
+        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, $rights, $inheritance, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Allow)
         $security.RemoveAccessRuleSpecific($rule)
     }
     [System.IO.Directory]::SetAccessControl($itemPath, $security)
 }
 
-function Set-FileAccess([string]$itemPath, [System.Security.Principal.SecurityIdentifier]$identity, [bool]$grant) {
+function Set-FileAccess([string]$itemPath, [System.Security.Principal.SecurityIdentifier]$identity, [bool]$grant, [System.Security.AccessControl.FileSystemRights]$rights) {
     $security = [System.IO.File]::GetAccessControl($itemPath)
-    $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, [System.Security.AccessControl.FileSystemRights]::Modify, [System.Security.AccessControl.AccessControlType]::Allow)
+    $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($identity, $rights, [System.Security.AccessControl.AccessControlType]::Allow)
     if ($grant) { $security.AddAccessRule($rule) } else { $security.RemoveAccessRuleSpecific($rule) }
     [System.IO.File]::SetAccessControl($itemPath, $security)
 }
 
 try {
-    Add-Type -TypeDefinition $nativeSource -ErrorAction Stop
     [System.IO.Directory]::CreateDirectory($temporaryDirectory) | Out-Null
+    $temporaryAttributes = [System.IO.File]::GetAttributes($temporaryDirectory)
+    if (($temporaryAttributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { throw "The temporary command directory cannot be a reparse point." }
+    Add-Type -TypeDefinition $nativeSource -ErrorAction Stop
     $sidText = [AgentDuAppContainerCommand]::CreateProfile($profileName)
     $profileCreated = $true
     $sid = [System.Security.Principal.SecurityIdentifier]::new($sidText)
@@ -369,17 +385,37 @@ try {
     foreach ($entry in $layout.Entries) {
         $attributes = [System.IO.File]::GetAttributes($entry)
         if (($attributes -band [System.IO.FileAttributes]::Directory) -ne 0) {
-            Set-DirectoryAccess $entry $sid $true
+            Set-DirectoryAccess $entry $sid $true ([System.Security.AccessControl.FileSystemRights]::Modify)
         } else {
-            Set-FileAccess $entry $sid $true
+            Set-FileAccess $entry $sid $true ([System.Security.AccessControl.FileSystemRights]::Modify)
         }
         $changedPaths.Add($entry)
     }
-    Set-DirectoryAccess $temporaryDirectory $sid $true
+    if (-not $runtimeIsInsideWorkspace) {
+        try {
+            $ancestor = [System.IO.Directory]::GetParent($runtimeDirectory)
+            while ($ancestor -ne $null) {
+                $ancestorPath = $ancestor.FullName.TrimEnd('\')
+                $ancestorPrefix = $ancestorPath + '\'
+                if ([string]::Equals($ancestorPath, $workspace, [System.StringComparison]::OrdinalIgnoreCase) -or $workspace.StartsWith($ancestorPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { break }
+                if ([string]::Equals($ancestor.FullName, [System.IO.Path]::GetPathRoot($ancestor.FullName), [System.StringComparison]::OrdinalIgnoreCase)) { break }
+                Set-DirectoryAccess $ancestor.FullName $sid $true ([System.Security.AccessControl.FileSystemRights]::Traverse) $false
+                $runtimeTraversalPaths.Add($ancestor.FullName)
+                $ancestor = $ancestor.Parent
+            }
+            Set-DirectoryAccess $runtimeDirectory $sid $true ([System.Security.AccessControl.FileSystemRights]::ReadAndExecute)
+            $runtimePermissionPaths.Add($runtimeDirectory)
+            $runtimeDirectoryAccessGranted = $true
+        } catch {
+            $runtimeDirectoryAccessGranted = $false
+        }
+    }
+    Set-DirectoryAccess $temporaryDirectory $sid $true ([System.Security.AccessControl.FileSystemRights]::Modify)
     $changedPaths.Add($temporaryDirectory)
 
     $commandScriptPath = Join-Path $temporaryDirectory "run.cmd"
-    $commandScript = $command + "`r`nexit /b %ERRORLEVEL%`r`n"
+    $commandScript = 'set "AGENTDU_APP_CONTAINER_TEMP_ROOT=' + $temporaryDirectory + '"' + "`r`n"
+    $commandScript += $command + "`r`nexit /b %ERRORLEVEL%`r`n"
     $commandEncoding = [System.Text.Encoding]::GetEncoding([AgentDuAppContainerCommand]::OemCodePage())
     [System.IO.File]::WriteAllText($commandScriptPath, $commandScript, $commandEncoding)
 
@@ -387,7 +423,7 @@ try {
     $isAppContainer = $false
     $output = ""
     $exitCode = [AgentDuAppContainerCommand]::Run($profileName, $cmdExecutable, $workspace, $commandScriptPath, $timeoutSeconds, [ref]$isAppContainer, [ref]$output)
-    [ordered]@{ exitCode = [int]$exitCode; timedOut = ($exitCode -eq 124); isAppContainer = $isAppContainer; outputBase64 = $output } | ConvertTo-Json -Compress
+    [ordered]@{ exitCode = [int]$exitCode; timedOut = ($exitCode -eq 124); isAppContainer = $isAppContainer; runtimeDirectoryAccessGranted = $runtimeDirectoryAccessGranted; outputBase64 = $output } | ConvertTo-Json -Compress
 } catch {
     $detail = $_.Exception.Message
     if ($_.Exception.InnerException) { $detail += " | " + $_.Exception.InnerException.Message }
@@ -398,9 +434,17 @@ try {
         for ($index = $changedPaths.Count - 1; $index -ge 0; $index--) {
             $entry = $changedPaths[$index]
             try {
-                if ([System.IO.Directory]::Exists($entry)) { Set-DirectoryAccess $entry $sid $false }
-                elseif ([System.IO.File]::Exists($entry)) { Set-FileAccess $entry $sid $false }
+                if ([System.IO.Directory]::Exists($entry)) { Set-DirectoryAccess $entry $sid $false ([System.Security.AccessControl.FileSystemRights]::Modify) }
+                elseif ([System.IO.File]::Exists($entry)) { Set-FileAccess $entry $sid $false ([System.Security.AccessControl.FileSystemRights]::Modify) }
             } catch { $cleanupErrors.Add("ACL cleanup failed for a workspace entry: " + $_.Exception.GetType().Name) }
+        }
+        for ($index = $runtimePermissionPaths.Count - 1; $index -ge 0; $index--) {
+            try { Set-DirectoryAccess $runtimePermissionPaths[$index] $sid $false ([System.Security.AccessControl.FileSystemRights]::ReadAndExecute) }
+            catch { $cleanupErrors.Add("ACL cleanup failed for the Python runtime directory: " + $_.Exception.GetType().Name) }
+        }
+        for ($index = $runtimeTraversalPaths.Count - 1; $index -ge 0; $index--) {
+            try { Set-DirectoryAccess $runtimeTraversalPaths[$index] $sid $false ([System.Security.AccessControl.FileSystemRights]::Traverse) $false }
+            catch { $cleanupErrors.Add("ACL cleanup failed for a Python runtime parent directory: " + $_.Exception.GetType().Name) }
         }
         for ($index = $protectedDirectories.Count - 1; $index -ge 0; $index--) {
             $entry = $protectedDirectories[$index]

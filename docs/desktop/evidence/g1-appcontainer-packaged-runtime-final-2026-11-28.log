@@ -1,0 +1,9 @@
+test_appcontainer_temporary_directory_supports_file_io_and_cleanup (test_windows_sandbox.WindowsSandboxTests.test_appcontainer_temporary_directory_supports_file_io_and_cleanup) ... ok
+test_bundled_python_runtime_is_readable_inside_appcontainer (test_windows_sandbox.WindowsSandboxTests.test_bundled_python_runtime_is_readable_inside_appcontainer) ... ok
+test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data (test_windows_sandbox.WindowsSandboxTests.test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data) ... ok
+test_nested_process_cannot_reach_loopback_network (test_windows_sandbox.WindowsSandboxTests.test_nested_process_cannot_reach_loopback_network) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 56.410s
+
+OK

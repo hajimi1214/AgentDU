@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-28",
+  "sourceHeadBeforeBuild": "97e015b4259385303348f3c7bee5553225c7d35f",
+  "sourceWorkingTreeChangesIncluded": true,
+  "build": {
+    "installerPath": "desktop/release/g1-appcontainer-python-runtime-2026-11-28/AgentDU-Setup-0.1.0-x64.exe",
+    "installerSha256": "6EC9F885706EBFD3AA99A04A40B43B1F17D24B5DAF5EFCEEC37BD4EBE47F33EA",
+    "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+    "installedAsarSha256": "F67CF1E0E3D9B212C9B54E56348BB357085408F70FDD365345322C3A1FD88065"
+  },
+  "nsisInstall": {
+    "installPath": "desktop/release/g1-appcontainer-python-runtime-2026-11-28/artifacts/AgentDU Installed With Spaces v2",
+    "pathContainsSpaces": true,
+    "uninstallRegistryPathMatchesInstallPath": true,
+    "uninstallStringIncludesCurrentUserFlag": true
+  },
+  "isolatedProfile": {
+    "userDataDirectory": "desktop/release/g1-appcontainer-python-runtime-2026-11-28/artifacts/g1-nsis-isolated-user-data",
+    "originalUserProfileUsed": false,
+    "isolationMarkerPresent": true,
+    "providerProfilesAtFirstLaunch": 0
+  },
+  "restart": {
+    "firstRunExitedNormally": true,
+    "secondLaunchProcessId": 54672,
+    "recentProjectRestored": "desktop/release/g1-real-provider-workspace-2026-11-28",
+    "runtimeHostConnectedAfterRestart": true,
+    "secondRunExitedNormally": true,
+    "mainAndRuntimeProcessesAfterExit": 0,
+    "isolationMarkerRemovedAfterExit": true
+  },
+  "result": "PASS"
+}

@@ -47,6 +47,11 @@ $pythonPathLines = @(Get-Content -LiteralPath $pythonPathFile)
 if ($pythonPathLines -notcontains ".") {
     throw "Python embeddable package does not include its isolated application directory."
 }
+$pythonPathLines = @($pythonPathLines | Where-Object { $_ -notmatch '^\s*#\s*import site\s*$' })
+if ($pythonPathLines -notcontains "import site") {
+    $pythonPathLines += "import site"
+}
+[System.IO.File]::WriteAllLines($pythonPathFile, $pythonPathLines, [System.Text.Encoding]::ASCII)
 
 $agentduSource = Join-Path $repositoryRoot "src\agentdu"
 if (-not (Test-Path -LiteralPath $agentduSource -PathType Container)) {
@@ -59,17 +64,26 @@ foreach ($sourceItem in Get-ChildItem -LiteralPath $agentduSource -Force) {
 }
 Get-ChildItem -LiteralPath $agentduDestination -Directory -Filter "__pycache__" -Recurse |
     Remove-Item -Recurse -Force
+$sitecustomizeSource = Join-Path $desktopRoot "runtime\sitecustomize.py"
+if (-not (Test-Path -LiteralPath $sitecustomizeSource -PathType Leaf)) {
+    throw "The isolated Python startup compatibility module was not found at $sitecustomizeSource."
+}
+$sitecustomizeDestination = Join-Path $pythonRoot "sitecustomize.py"
+Copy-Item -LiteralPath $sitecustomizeSource -Destination $sitecustomizeDestination -Force
 
 $pythonExecutable = Join-Path $pythonRoot "python.exe"
-$probeOutput = & $pythonExecutable -B -c "import agentdu, sys, tomllib; from agentdu.desktop_host import RuntimeHost; print(sys.version.split()[0]); print(agentdu.__file__); print(sys.flags.isolated)"
+$probeOutput = & $pythonExecutable -B -c "import agentdu, sitecustomize, sys, tomllib; from agentdu.desktop_host import RuntimeHost; print(sys.version.split()[0]); print(agentdu.__file__); print(sys.flags.isolated); print(sitecustomize.__file__)"
 if ($LASTEXITCODE -ne 0) {
     throw "The bundled Python Runtime could not import the AgentDU Runtime Host."
 }
 if ([System.IO.Path]::GetFullPath($probeOutput[1]) -ne [System.IO.Path]::GetFullPath((Join-Path $agentduDestination "__init__.py"))) {
     throw "The bundled Python Runtime loaded AgentDU from an unexpected path."
 }
-if ($probeOutput[-1] -ne "1") {
+if ($probeOutput[2] -ne "1") {
     throw "The bundled Python Runtime did not start in isolated mode."
+}
+if ([System.IO.Path]::GetFullPath($probeOutput[3]) -ne [System.IO.Path]::GetFullPath($sitecustomizeDestination)) {
+    throw "The bundled Python Runtime loaded AppContainer compatibility code from an unexpected path."
 }
 
 $manifest = [ordered]@{
@@ -79,6 +93,7 @@ $manifest = [ordered]@{
     sha256 = $actualSha256
     isolatedPathConfiguration = $true
     runtimePackage = "agentdu"
+    appContainerTempDirectoryCompatibility = $true
 }
 $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $runtimeRoot "runtime-manifest.json") -Encoding utf8
 Write-Output "Prepared isolated AgentDU Runtime with Python $($probeOutput[0]) ($actualSha256)."

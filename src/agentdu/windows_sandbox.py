@@ -5,6 +5,7 @@ import ctypes
 import json
 import os
 import subprocess
+import sys
 import uuid
 from collections.abc import Collection
 from pathlib import Path
@@ -18,6 +19,7 @@ def run_appcontainer_command(
     arguments: dict[str, Any],
     workspace: Path,
     secret_values: Collection[str],
+    runtime_directory: Path | None = None,
 ) -> ToolResult:
     command = arguments.get("command")
     if not isinstance(command, str) or not command.strip() or len(command) > 16_000 or "\0" in command:
@@ -33,8 +35,10 @@ def run_appcontainer_command(
 
     run_id = uuid.uuid4().hex
     temporary_directory = workspace / ".agentdu" / "command-runs" / run_id
+    python_runtime = Path(runtime_directory or sys.prefix).resolve()
     request = {
         "workspace": str(workspace.resolve()),
+        "runtimeDirectory": str(python_runtime),
         "command": command,
         "timeoutSeconds": 60,
         "runId": run_id,
@@ -87,6 +91,9 @@ def run_appcontainer_command(
         result = json.loads(stdout.decode("utf-8"))
         if not isinstance(result, dict) or result.get("isAppContainer") is not True:
             raise ValueError("launcher did not verify AppContainer identity")
+        runtime_access_granted = result.get("runtimeDirectoryAccessGranted")
+        if not isinstance(runtime_access_granted, bool):
+            raise ValueError("launcher returned an invalid Python runtime access result")
         output = base64.b64decode(result.get("outputBase64", ""), validate=True).decode("utf-8", errors="replace")
         exit_code = result.get("exitCode")
         timed_out = result.get("timedOut") is True
@@ -100,6 +107,8 @@ def run_appcontainer_command(
     if len(safe_output) > MAX_TOOL_OUTPUT_CHARS:
         safe_output = safe_output[:MAX_TOOL_OUTPUT_CHARS] + "\n[tool output truncated]"
     status = "Command timed out after 60 seconds." if timed_out else f"exit code: {exit_code}"
+    if not runtime_access_granted:
+        status += "\nAppContainer could not receive read-only access to the bundled Python runtime; Python commands may not start."
     return ToolResult(f"{status}\n{safe_output}", is_error=timed_out or exit_code != 0)
 
 

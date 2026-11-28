@@ -99,7 +99,7 @@ class DesktopPermissionPolicy:
             "operation": "运行 AppContainer 隔离命令" if request.permission == "execute" else "写入项目文件",
             "command": request.arguments.get("command") if isinstance(request.arguments.get("command"), str) else None,
             "targetFiles": [request.arguments["path"]] if isinstance(request.arguments.get("path"), str) else [],
-            "scope": "当前项目工作区；运行期间临时授予 AppContainer 对项目文件的访问权" if request.permission == "execute" else "仅当前项目工作区",
+            "scope": "当前项目工作区临时读写；工作区外的内嵌 Python 运行时尝试临时只读授权" if request.permission == "execute" else "仅当前项目工作区",
             "networkRequired": False,
         }
         self.host.publish_from_worker("permission.requested", payload)
@@ -597,8 +597,8 @@ class RuntimeHost:
             model=model,
             permission_policy=permission_policy,
             data_dir=workspace / ".agentdu",
-            context_tokens=8_000,
-            max_steps=12,
+            context_tokens=24_000,
+            max_steps=40,
             command_runner=run_appcontainer_command,
         )
         runtime.session_event_metadata.update(

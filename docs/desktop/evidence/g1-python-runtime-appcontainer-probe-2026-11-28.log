@@ -1,0 +1,15 @@
+PowerShell test process:
+
+$env:AGENTDU_TEST_PYTHON_RUNTIME = 'C:\AgentDU\desktop\release\g1-appcontainer-python-runtime-2026-11-28\win-unpacked\resources\agentdu-runtime\python'
+python -m unittest discover -s tests -p test_windows_sandbox.py -k bundled_python_runtime -v
+
+Output:
+
+test_bundled_python_runtime_is_readable_inside_appcontainer (test_windows_sandbox.WindowsSandboxTests.test_bundled_python_runtime_is_readable_inside_appcontainer) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 16.810s
+
+OK
+
+Exit code: 0
