@@ -1,0 +1,13 @@
+test_invalid_magic_returns_empty_string (test_mva_parser.MvaParserTests.test_invalid_magic_returns_empty_string) ... ok
+test_no_target_package_returns_empty_string (test_mva_parser.MvaParserTests.test_no_target_package_returns_empty_string) ... ok
+test_truncated_input_returns_empty_string (test_mva_parser.MvaParserTests.test_truncated_input_returns_empty_string) ... ok
+test_valid_mva_extracts_binary_bytes (test_mva_parser.MvaParserTests.test_valid_mva_extracts_binary_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+type=1, length=3
+<class 'Exception'>
+unpack requires a buffer of 5 bytes
+type=2, length=15

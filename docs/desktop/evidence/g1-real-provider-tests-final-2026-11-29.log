@@ -1,0 +1,9 @@
+test_extracts_binary_package (test_mva_parser.MvaParserTests.test_extracts_binary_package) ... ok
+test_rejects_truncated_header (test_mva_parser.MvaParserTests.test_rejects_truncated_header) ... ok
+test_rejects_truncated_package (test_mva_parser.MvaParserTests.test_rejects_truncated_package) ... ok
+test_rejects_wrong_magic (test_mva_parser.MvaParserTests.test_rejects_wrong_magic) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK

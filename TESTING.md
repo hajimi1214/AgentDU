@@ -1,8 +1,18 @@
 # AgentDU 测试与验证记录
 
-最近全量自动化验证日期为 2026-11-28。当前 G1 代码基线为 `b2aeec54b510c97b3d1181e9c0aafcbe0a9935a0`。Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建和 AppContainer 验证通过。G1 A–F 最终矩阵见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-28.md)。真实 Provider 编程任务、用量、取消与恢复证据见 [AgentDU 桌面编程证据](docs/desktop/evidence/g1-real-provider-agentdu-coding-2026-11-28.json)。
+最近全量自动化验证日期为 2026-11-29。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`。Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建和 AppContainer 验证通过。G1 A–F 最终矩阵见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-29.md)。真实 Provider 编程与 UI 取消恢复证据来自已验证的隔离安装版，该版应用载荷与最新重建 NSIS 包逐文件哈希一致。详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
 
-## 本轮验证
+## G1 2026-11-29 最终复验
+
+- Python 全量测试为 105/105，Desktop 测试为 19/19。TypeScript、Electron 构建、AppContainer 安全探针和内嵌 Python AppContainer 测试均通过。初次临时目录测试失败日志与修复后 4/4 通过日志均保留。
+- 从源码基线重建的最新 NSIS 包安装器 SHA-256 为 `1CA78B446626FBD23992BD803E7869EE6E30F8AA5F0DAB286681BBF6AB89F02E`。安装路径含空格，受限 PATH 下由内嵌 Python 启动 Runtime，隔离副本中的 Provider Profile 可发起真实 Responses 请求，正常关闭和重启后项目及会话恢复，最终 Main 与 Host 进程数为 0。最新安装应用文件与之前完成崩溃和真实编程验证的 139 个文件逐个哈希一致。复验记录见 [最新 NSIS 安装证据](docs/desktop/evidence/g1-nsis-postcommit-current-main-2026-11-29.json)。
+- 最新重建安装版的 Provider 配置完成一条无工具 Responses 请求。此前已验证且与最新包应用载荷逐文件一致的隔离安装版完成跨文件编程、真实流式取消和取消后恢复。
+- 最新重建安装版又通过已保存的 `OpenAI · gpt-6.2-astra` Profile 完成一条无工具 Responses 请求，重启后请求会话和消息恢复。事件日志记录 1 次模型请求、425 个输入 Token、19 个输出 Token，Provider 未返回费用。
+- 原用户 profile 相对 2026-11-28 清单的历史差异为 1 个新增文件、20 个内容哈希差异。差异写入时间早于最新隔离会话，来源未归因。该轮安装版使用隔离 userData。
+
+日志和运行摘要见 [Python 测试](docs/desktop/evidence/g1-python-tests-final-2026-11-29.log)、[Desktop 测试](docs/desktop/evidence/g1-desktop-tests-final-2026-11-29.log)、[TypeScript 检查](docs/desktop/evidence/g1-desktop-typecheck-final-2026-11-29.log)、[Electron 构建](docs/desktop/evidence/g1-desktop-build-final-2026-11-29.log)、[AppContainer 探针](docs/desktop/evidence/g1-appcontainer-probe-final-2026-11-29.log)、[回归摘要](docs/desktop/evidence/g1-current-main-acceptance-2026-11-29.json)、[崩溃恢复记录](docs/desktop/evidence/g1-current-main-crash-recovery-2026-11-29.json)和[真实 Provider 编程记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)。
+
+## 历史验证记录
 
 | 验证 | 命令 | 结果 |
 | --- | --- | --- |
@@ -40,9 +50,11 @@ Python 自动化包含本地 HTTP Provider 夹具、Runtime、会话、工具、
 
 G1 A–F 已全部通过。G2 仍为未验证，桌面多 Agent Runtime 集成尚未实现。D1 与 D2 的独立阶段状态继续见各自的验收记录。
 
-## G1 最终安装版真实 Provider 任务
+## G1 同一应用载荷真实 Provider 任务
 
-AgentDU 0.6 NSIS 隔离安装版使用已配置的 Responses Provider，在干净隔离项目中完成 MVA 解析器拆分。AgentDU 自身的 `run_command` 实际运行 3 项 `unittest`，退出码为 0。真实任务取消产生唯一的 `task.cancelled` 终态，之后的新任务通过相同 Provider 成功完成。模型请求数、Token 用量、隔离项目 SHA、文件哈希和未通过重试记录见 [脱敏验收证据](docs/desktop/evidence/g1-real-provider-agentdu-coding-2026-11-28.json)。成本字段未返回数值。
+与最新复验包逐文件哈希一致的 AgentDU 0.6 NSIS 隔离安装版使用真实 Responses Provider，在隔离项目中完成 MVA 解析器拆分。编程任务记录 27 次模型请求和 30 次工具调用，没有 Provider 错误。嵌入式 Python 独立测试 4 项通过，成本字段未返回数值。模型请求数、Token 用量、隔离项目 SHA、文件哈希和任务验证记录见 [脱敏编程验收证据](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)。
+
+最新安装版隔离会话还完成了真实 UI 流式取消与恢复验证。取消任务有唯一 `task.cancelled` 终态，且同一会话之后的 Responses 请求成功。持久会话日志记录任务生命周期和用量，不保存流式 `assistant_delta` 内容。脱敏摘要见 [取消恢复证据](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
 
 ## 可复现命令
 

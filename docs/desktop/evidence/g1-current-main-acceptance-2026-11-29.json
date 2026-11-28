@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "originMain": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "sourceWorkingTree": "clean for tracked files",
+  "regression": {
+    "python": {
+      "command": "python -m unittest discover -s tests -v",
+      "tests": 105,
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0,
+      "result": "PASS",
+      "evidence": "g1-python-tests-final-2026-11-29.log"
+    },
+    "desktop": {
+      "command": "pnpm test",
+      "testFiles": 4,
+      "tests": 19,
+      "passed": 19,
+      "result": "PASS",
+      "evidence": "g1-desktop-tests-final-2026-11-29.log"
+    },
+    "typescript": {
+      "result": "PASS",
+      "evidence": "g1-desktop-typecheck-final-2026-11-29.log"
+    },
+    "electronBuild": {
+      "result": "PASS",
+      "evidence": "g1-desktop-build-final-2026-11-29.log"
+    },
+    "appContainer": {
+      "result": "PASS",
+      "workspaceReadDenied": true,
+      "workspaceWriteDenied": true,
+      "loopbackNetworkDenied": true,
+      "nestedProcessIsAppContainer": true,
+      "nestedProcessWriteDenied": true,
+      "evidence": "g1-appcontainer-probe-final-2026-11-29.log"
+    },
+    "bundledPythonAppContainer": {
+      "result": "PASS",
+      "tests": 4,
+      "evidence": "g1-python-appcontainer-installed-runtime-final-2026-11-29.log"
+    }
+  },
+  "nsis": {
+    "setupPath": "desktop/release/g1-current-main-postcommit-2026-11-29/AgentDU-Setup-0.1.0-x64.exe",
+    "setupSha256": "1CA78B446626FBD23992BD803E7869EE6E30F8AA5F0DAB286681BBF6AB89F02E",
+    "installDirectory": "desktop/release/g1-current-main-postcommit-2026-11-29/AgentDU Installed With Spaces",
+    "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+    "installPathContainsSpaces": true,
+    "restrictedPathStartup": true,
+    "bundledPython": true,
+    "isolatedUserDataDirectory": "desktop/release/g1-current-main-postcommit-2026-11-29/artifacts/latest-package-user-data",
+    "isolatedUserDataMarkerValid": true,
+    "installerExitCode": 0,
+    "processesAfterShutdown": 0,
+    "evidence": "g1-nsis-postcommit-current-main-2026-11-29.json",
+    "fullInstalledPayloadFilesCompared": 139,
+    "fullInstalledPayloadDifferences": 0
+  }
+}

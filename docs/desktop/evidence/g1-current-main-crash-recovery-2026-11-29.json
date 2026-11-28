@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+  "isolatedUserDataDirectory": "desktop/release/g1-main-reconnect-final-2026-11-28/artifacts/gpt-profile-isolated-data",
+  "sourceSession": "desktop/release/g1-current-main-final-2026-11-29/coding project/.agentdu/sessions/ed931077ed884511911b7a5576e337a0.jsonl",
+  "electronMainCrash": {
+    "taskId": "f5e9cd1b-867d-4646-8298-edfac66c02c4",
+    "mainTerminatedWithoutTreeKill": true,
+    "runtimeHostExited": true,
+    "acceptedEvents": 1,
+    "modelRequestEvents": 1,
+    "toolStartedEvents": 1,
+    "toolFinishedEventsBeforeInterruption": 0,
+    "taskInterruptedEvents": 1,
+    "automaticReplay": false,
+    "manualRetryTaskId": "bcffe717-1659-4f71-8bfb-7f3e24d54156",
+    "manualRetryCompleted": true,
+    "manualRetryCommandExitCode": 0
+  },
+  "runtimeHostCrash": {
+    "taskId": "63fc64b2-71f7-4ca6-ab77-5c7ccb346df5",
+    "acceptedEvents": 1,
+    "modelRequestEvents": 1,
+    "toolStartedEvents": 1,
+    "toolFinishedEventsBeforeInterruption": 0,
+    "taskInterruptedEvents": 1,
+    "automaticReplay": false,
+    "hostOnlineAfterRecovery": true,
+    "recoveryHostPid": 32424
+  },
+  "applicationAndRuntimeProcessesAfterFinalClose": 0,
+  "credentialValuesIncluded": false
+}

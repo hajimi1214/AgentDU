@@ -1,0 +1,34 @@
+{
+  "capturedAtUtc": "2026-11-28T21:28:31.0835428Z",
+  "profileLabel": "%APPDATA%\\agentdu-desktop",
+  "baselineEvidence": "g1-original-profile-manifests-2026-11-28.json",
+  "baselineCapturedAt": "2026-11-28T00:56:06.4648921+08:00",
+  "baseline": {
+    "files": 240,
+    "directories": 119
+  },
+  "current": {
+    "files": 241,
+    "directories": 119
+  },
+  "differenceFromBaseline": {
+    "newFiles": 1,
+    "missingFiles": 0,
+    "contentHashDifferences": 20,
+    "fileSizeDifferences": 2,
+    "fileTimestampDifferences": 19,
+    "newDirectories": 1,
+    "missingDirectories": 1,
+    "directoryTimestampDifferences": 6,
+    "snapshotReadErrors": 0
+  },
+  "changedFileAndDirectoryLatestWriteUtc": "2026-11-28T04:29:12.1889723Z",
+  "latestIsolatedNsisSessionStartUtc": "2026-11-28T19:54:00.3399010Z",
+  "changedFilesWrittenAfterLatestIsolatedSessionStart": 0,
+  "latestNsisUserDataDirectory": "desktop/release/g1-main-reconnect-final-2026-11-28/artifacts/gpt-profile-isolated-data",
+  "isolatedMarkerPresent": true,
+  "pendingLaunchMarkerPresent": false,
+  "agentduProcessesAfterShutdown": 0,
+  "assessment": "The original profile differs from the 2026-11-28 baseline. All changed-file and changed-directory write times precede the latest isolated NSIS session. The latest install used its separate marked userData directory. The historical differences are preserved and their origin is not attributed to this run.",
+  "rawProfilePathsOrContentsIncluded": false
+}

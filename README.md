@@ -4,7 +4,7 @@
 
 AgentDU V0.6 development builds on the single-model programming runtime and smart autonomous multi-model collaboration with task recovery, token and cost telemetry, MCP stdio tools, progressive Agent Skills, and explicitly enabled Python extensions. The V0.6 milestone has not passed product acceptance. See [docs/v0.6-status.md](docs/v0.6-status.md) for verified capabilities and remaining requirements.
 
-The AgentDU Desktop G1 Final Gate has passed. See the [G1 acceptance record](docs/desktop/g1-closeout-2026-11-28.md) for scope and runtime evidence. G1 completion does not indicate that later multi-agent desktop work has started.
+The AgentDU Desktop G1 Final Gate passed on the verified source baseline `c38cba7`. See the [G1 acceptance record](docs/desktop/g1-closeout-2026-11-29.md) for the final matrix, runtime evidence, and remaining limitations. G1 completion does not indicate that later multi-agent desktop work has started.
 
 ## Requirements
 

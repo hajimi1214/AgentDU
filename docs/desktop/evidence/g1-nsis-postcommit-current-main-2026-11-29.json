@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "installer": {
+    "path": "desktop/release/g1-current-main-postcommit-2026-11-29/AgentDU-Setup-0.1.0-x64.exe",
+    "sha256": "1CA78B446626FBD23992BD803E7869EE6E30F8AA5F0DAB286681BBF6AB89F02E",
+    "exitCode": 0,
+    "installDirectory": "desktop/release/g1-current-main-postcommit-2026-11-29/AgentDU Installed With Spaces",
+    "installPathContainsSpaces": true
+  },
+  "installedPayload": {
+    "agentduExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+    "appAsarSha256": "F67CF1E0E3D9B212C9B54E56348BB357085408F70FDD365345322C3A1FD88065",
+    "embeddedPythonSha256": "D718435B892DB4AD5B547D12FEC61BE7BAA7FAF7A58D857EA58053BE24C7A000",
+    "pathAndFilesComparedWithPreviousC38Build": {
+      "previousBuildFiles": 139,
+      "latestInstalledFiles": 140,
+      "changedOrMissingFiles": 0,
+      "additionalInstallFile": "Uninstall AgentDU.exe"
+    }
+  },
+  "startup": {
+    "launcher": "desktop/scripts/run-isolated-acceptance.ps1",
+    "pathEnvironment": "C:\\Windows\\System32",
+    "runtimeOnlineInUi": true,
+    "runtimeHostExecutable": "desktop/release/g1-current-main-postcommit-2026-11-29/AgentDU Installed With Spaces/resources/agentdu-runtime/python/python.exe",
+    "runtimeHostObservedAsChildOfElectronMain": true
+  },
+  "isolatedUserData": {
+    "path": "desktop/release/g1-current-main-postcommit-2026-11-29/artifacts/latest-package-user-data",
+    "markerValid": true,
+    "copiedFromExistingMarkedAcceptanceProfile": true,
+    "copiedFileCount": 80,
+    "initialCopyHashMismatches": 0,
+    "sourceAcceptanceProfileFilesAfterRun": 80,
+    "sourceAcceptanceProfileHashDifferencesAfterRun": 0,
+    "providerCredentialValueReadOrRecorded": false
+  },
+  "providerRequest": {
+    "profile": "OpenAI",
+    "modelId": "gpt-6.2-astra",
+    "protocol": "responses",
+    "result": "success",
+    "httpStatusRecordedInSession": false,
+    "sessionId": "d069d83fc2da48eabfe5b9fa41cc40a9",
+    "taskId": "fd2f1a25-2a60-4b2c-8c3e-81a5e024cb82",
+    "modelRequests": 1,
+    "modelUsageEvents": 1,
+    "toolStartedEvents": 0,
+    "taskCompletedEvents": 1,
+    "inputTokens": 425,
+    "outputTokens": 19,
+    "providerCost": "not returned",
+    "rawRequestOrCredentialValuesIncluded": false
+  },
+  "providerConnectionTest": {
+    "triggeredThroughInstalledProviderSettingsUi": true,
+    "profile": "OpenAI",
+    "modelId": "gpt-6.2-astra",
+    "method": "POST",
+    "path": "/v1/responses",
+    "result": "success",
+    "statusCodeShownInUi": 200,
+    "uiResult": "模型请求成功，HTTP 200。已完成一次无工具的 Responses API 请求，工具调用能力尚未验证。",
+    "credentialAvailable": true,
+    "credentialValueReadOrRecorded": false
+  },
+  "historical403Finding": {
+    "olderBuildSourceCommit": "dede56a12e48758a858f625a99f2903385551bed",
+    "olderResponsesPostStatus": 403,
+    "olderResponsesPostCategory": "Cloudflare 1010 client signature denial",
+    "olderBuildExplicitApplicationUserAgent": false,
+    "fixSourceCommit": "97e015b4259385303348f3c7bee5553225c7d35f",
+    "fix": "Set a descriptive AgentDU/0.6.0 User-Agent on provider requests and redact provider error details",
+    "modelsEndpointStillMayReturn403": true,
+    "supportingEvidence": [
+      "g1-real-provider-responses-403-2026-11-28.json",
+      "g1-provider-responses-health-200-2026-11-28.json"
+    ],
+    "credentialValueReadOrRecorded": false
+  },
+  "restart": {
+    "normalClose": true,
+    "mainAndEmbeddedRuntimeProcessesAfterClose": 0,
+    "relaunchWithProtectedIsolatedStarter": true,
+    "runtimeOnlineAfterRelaunch": true,
+    "previousProjectRestored": true,
+    "previousSessionsRestored": true,
+    "verificationSessionAndResponseRestored": true,
+    "normalCloseAfterRelaunch": true,
+    "mainAndEmbeddedRuntimeProcessesAfterFinalClose": 0
+  },
+  "priorInstallRestoration": {
+    "previousAcceptanceInstallReinstalled": true,
+    "originalUninstallRegistrationRestored": true,
+    "startMenuShortcutRestored": true,
+    "desktopShortcutRestored": true
+  },
+  "relatedEvidence": {
+    "samePayloadCrashRecovery": "g1-current-main-crash-recovery-2026-11-29.json",
+    "samePayloadRealCrossFileProgramming": "g1-real-provider-current-main-2026-11-29.json",
+    "samePayloadStreamingCancellation": "g1-real-provider-cancel-recovery-2026-11-29.json",
+    "previousResponsesHttp200": "g1-provider-responses-health-200-2026-11-28.json"
+  }
+}

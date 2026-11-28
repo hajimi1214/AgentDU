@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "setupSha256": "2E425D99F1AEDAE6130B22F340D848DF812E28C54500D7566E5021E7E993FB5B",
+  "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+  "isolatedUserDataDirectory": "desktop/release/g1-main-reconnect-final-2026-11-28/artifacts/gpt-profile-isolated-data",
+  "provider": {
+    "profile": "OpenAI",
+    "endpoint": "https://apikey.casa/v1",
+    "modelId": "gpt-6.2-astra",
+    "protocol": "responses",
+    "credentialAvailable": true,
+    "credentialValueReadOrRecorded": false
+  },
+  "session": {
+    "sessionId": "e3a0d18c30bb451083520050149bfdaf",
+    "workspace": "desktop/release/g1-current-main-final-2026-11-29/coding project",
+    "eventsFile": "desktop/release/g1-current-main-final-2026-11-29/coding project/.agentdu/sessions/e3a0d18c30bb451083520050149bfdaf.jsonl",
+    "modelRequests": 3,
+    "completedModelUsageEvents": 2,
+    "toolStartedEvents": 0,
+    "toolFinishedEvents": 0,
+    "providerErrors": 0,
+    "completedRequestUsage": {
+      "inputTokens": 1774,
+      "outputTokens": 827,
+      "totalTokens": 2601,
+      "providerCost": "not returned"
+    }
+  },
+  "preCancellationRequest": {
+    "taskId": "95c898f1-5f2a-445f-9f0f-4a296950e3ad",
+    "modelRequestEvents": 1,
+    "modelUsageEvents": 1,
+    "taskCompletedEvents": 1,
+    "usage": {
+      "inputTokens": 438,
+      "outputTokens": 815,
+      "totalTokens": 1253
+    }
+  },
+  "cancelledTask": {
+    "taskId": "bbe1ce39-50dd-47a9-be9e-49ead12b78b8",
+    "acceptedEvents": 1,
+    "modelRequestEvents": 1,
+    "uiPartialAssistantOutputObserved": true,
+    "uiStopControlVisible": true,
+    "uiObservationDelayAfterSubmitMs": 700,
+    "uiCancelStatusSequence": ["正在取消", "任务已取消"],
+    "cancelRequestedEvents": 1,
+    "cancelledTerminalEvents": 1,
+    "completedTerminalEvents": 0,
+    "toolStartedEvents": 0,
+    "finalUsageAvailable": false
+  },
+  "postCancellationRecovery": {
+    "taskId": "a53bd8c6-0220-4098-a847-d4322601542e",
+    "sameSession": true,
+    "modelRequestEvents": 1,
+    "modelUsageEvents": 1,
+    "taskCompletedEvents": 1,
+    "expectedResponseObserved": true,
+    "usage": {
+      "inputTokens": 1336,
+      "outputTokens": 12,
+      "totalTokens": 1348
+    }
+  },
+  "sessionPersistence": {
+    "taskLifecycleEventsPersisted": true,
+    "assistantDeltasPersistedToJsonl": false,
+    "note": "AgentRuntime._emit broadcasts assistant_delta to the live UI and excludes it from session JSONL. The UI observation was made while the task was active."
+  },
+  "isolatedRelaunch": {
+    "normalCloseBeforeRelaunch": true,
+    "mainAndRuntimeHostProcessesAfterClose": 0,
+    "relaunchedWithProtectedIsolatedStarter": true,
+    "runtimeOnlineAfterRelaunch": true,
+    "projectRestored": true,
+    "latestSessionRestored": true,
+    "mainAndRuntimeHostProcessesAfterFinalClose": 0,
+    "pendingLaunchMarkersAfterFinalClose": 0
+  },
+  "originalProfile": {
+    "latestTestUsedSeparateMarkedUserData": true,
+    "historicalDifferenceFrom2026-11-28Manifest": "1 new file and 20 file hash differences were observed before this run; their origin is not attributed.",
+    "allHistoricalDifferenceWriteTimesPrecedeIsolatedSession": true
+  },
+  "rawRequestBodiesOrCredentialValuesIncluded": false
+}

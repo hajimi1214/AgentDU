@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+  "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+  "provider": {
+    "profile": "OpenAI",
+    "endpoint": "https://apikey.casa/v1",
+    "modelId": "gpt-6.2-astra",
+    "protocol": "responses",
+    "credentialAvailable": true,
+    "credentialValueReadOrRecorded": false,
+    "responsesHealthRequest": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "statusCode": 200,
+      "evidence": "g1-provider-responses-health-200-2026-11-28.json"
+    },
+    "previousModelListRequest": {
+      "method": "GET",
+      "path": "/v1/models",
+      "statusCode": 403,
+      "responseCategory": "Cloudflare 1010 client-signature access denial"
+    }
+  },
+  "latestInstalledUiSession": {
+    "sessionId": "9206dfdb969e46a7b1747de8d96e8f6e",
+    "workspace": "desktop/release/g1-current-main-final-2026-11-29/coding project",
+    "acceptedTasks": 6,
+    "completedTasks": 6,
+    "modelRequests": 27,
+    "modelUsageEvents": 27,
+    "toolStartedEvents": 30,
+    "toolFinishedEvents": 30,
+    "providerErrors": 0,
+    "inputTokens": 316768,
+    "outputTokens": 4339,
+    "cost": "not returned by the provider",
+    "sessionEvents": "desktop/release/g1-current-main-final-2026-11-29/coding project/.agentdu/sessions/9206dfdb969e46a7b1747de8d96e8f6e.jsonl"
+  },
+  "codingTask": {
+    "baselineGitSha": "da89d46d4401f7a16e3395b1a61946df7c9db9a5",
+    "finalGitSha": "da89d46d4401f7a16e3395b1a61946df7c9db9a5",
+    "changedFiles": [
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mv_ads_downloader.py",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mva_parser.py",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/test_mva_parser.py"
+    ],
+    "gitDiffCheck": "PASS",
+    "independentTestCommand": "embedded-python -m unittest discover -s <isolated-project>/02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py -p test_mva_parser.py -v",
+    "independentTests": 4,
+    "independentTestResult": "PASS",
+    "testEvidence": "g1-nsis-real-provider-unittest-2026-11-29.log",
+    "taskSession": "desktop/release/g1-current-main-final-2026-11-29/coding project/.agentdu/sessions/9206dfdb969e46a7b1747de8d96e8f6e.jsonl",
+    "projectFilesChangedOutsideTargetDirectory": false
+  },
+  "cancelAndRecovery": {
+    "evidence": "g1-real-provider-cancel-recovery-2026-11-29.json",
+    "cancelledTaskHasSingleTerminalEvent": true,
+    "streamingPartialOutputObservedBeforeCancel": true,
+    "laterTaskSucceeded": true,
+    "sameSession": true,
+    "previousRunEvidence": "g1-real-provider-agentdu-coding-2026-11-28.json"
+  },
+  "rawRequestBodiesOrCredentialValuesIncluded": false
+}
