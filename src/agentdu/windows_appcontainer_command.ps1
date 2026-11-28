@@ -14,6 +14,7 @@ $runtimeDirectoryAccessGranted = $false
 $changedPaths = [System.Collections.Generic.List[string]]::new()
 $runtimePermissionPaths = [System.Collections.Generic.List[string]]::new()
 $runtimeTraversalPaths = [System.Collections.Generic.List[string]]::new()
+$temporaryTraversalPaths = [System.Collections.Generic.List[string]]::new()
 $protectedDirectories = [System.Collections.Generic.List[object]]::new()
 $cleanupErrors = [System.Collections.Generic.List[string]]::new()
 $profileCreated = $false
@@ -410,11 +411,21 @@ try {
             $runtimeDirectoryAccessGranted = $false
         }
     }
+    $temporaryAncestor = [System.IO.Directory]::GetParent($temporaryDirectory)
+    while ($temporaryAncestor -ne $null -and
+        -not [string]::Equals($temporaryAncestor.FullName, $workspace, [System.StringComparison]::OrdinalIgnoreCase)) {
+        Set-DirectoryAccess $temporaryAncestor.FullName $sid $true ([System.Security.AccessControl.FileSystemRights]::Traverse) $false
+        $temporaryTraversalPaths.Add($temporaryAncestor.FullName)
+        $temporaryAncestor = $temporaryAncestor.Parent
+    }
     Set-DirectoryAccess $temporaryDirectory $sid $true ([System.Security.AccessControl.FileSystemRights]::Modify)
     $changedPaths.Add($temporaryDirectory)
 
     $commandScriptPath = Join-Path $temporaryDirectory "run.cmd"
-    $commandScript = 'set "AGENTDU_APP_CONTAINER_TEMP_ROOT=' + $temporaryDirectory + '"' + "`r`n"
+    $escapedTemporaryDirectory = $temporaryDirectory.Replace('%', '%%')
+    $commandScript = 'set "AGENTDU_APP_CONTAINER_TEMP_ROOT=' + $escapedTemporaryDirectory + '"' + "`r`n"
+    $commandScript += 'set "TEMP=' + $escapedTemporaryDirectory + '"' + "`r`n"
+    $commandScript += 'set "TMP=' + $escapedTemporaryDirectory + '"' + "`r`n"
     $commandScript += $command + "`r`nexit /b %ERRORLEVEL%`r`n"
     $commandEncoding = [System.Text.Encoding]::GetEncoding([AgentDuAppContainerCommand]::OemCodePage())
     [System.IO.File]::WriteAllText($commandScriptPath, $commandScript, $commandEncoding)
@@ -445,6 +456,10 @@ try {
         for ($index = $runtimeTraversalPaths.Count - 1; $index -ge 0; $index--) {
             try { Set-DirectoryAccess $runtimeTraversalPaths[$index] $sid $false ([System.Security.AccessControl.FileSystemRights]::Traverse) $false }
             catch { $cleanupErrors.Add("ACL cleanup failed for a Python runtime parent directory: " + $_.Exception.GetType().Name) }
+        }
+        for ($index = $temporaryTraversalPaths.Count - 1; $index -ge 0; $index--) {
+            try { Set-DirectoryAccess $temporaryTraversalPaths[$index] $sid $false ([System.Security.AccessControl.FileSystemRights]::Traverse) $false }
+            catch { $cleanupErrors.Add("ACL cleanup failed for a temporary directory parent: " + $_.Exception.GetType().Name) }
         }
         for ($index = $protectedDirectories.Count - 1; $index -ge 0; $index--) {
             $entry = $protectedDirectories[$index]

@@ -26,15 +26,27 @@ class WindowsSandboxTests(unittest.TestCase):
             workspace = Path(temporary) / "project"
             workspace.mkdir()
             probe = workspace / "runtime_probe.py"
-            probe.write_text("print('appcontainer-python-runtime-ready')\n", encoding="utf-8")
+            probe.write_text(
+                "import sys\n"
+                "print('appcontainer-python-runtime-ready')\n"
+                "print('appcontainer-python-executable=' + sys.executable)\n",
+                encoding="utf-8",
+            )
 
-            command = f'"{executable}" -B "{probe.name}"'
+            command = f'python.exe -B "{probe.name}"'
             result = run_appcontainer_command({"command": command}, workspace, (), runtime_directory)
 
             if "bundled Python runtime; Python commands may not start" in result.text:
                 self.skipTest("The current Python runtime directory does not allow temporary ACL updates")
             self.assertFalse(result.is_error, result.text)
             self.assertIn("appcontainer-python-runtime-ready", result.text)
+            executable_line = next(
+                line for line in result.text.splitlines() if line.startswith("appcontainer-python-executable=")
+            )
+            self.assertEqual(
+                Path(executable_line.partition("=")[2]).resolve().parent,
+                runtime_directory,
+            )
 
     def test_appcontainer_temporary_directory_supports_file_io_and_cleanup(self) -> None:
         runtime_value = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")

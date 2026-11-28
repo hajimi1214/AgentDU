@@ -1,0 +1,10 @@
+{
+  "sourceSetup": "C:\\AgentDU\\desktop\\release\\g1-current-main-final-2026-11-29\\AgentDU-Setup-0.1.0-x64.exe",
+  "setupSha256": "2E425D99F1AEDAE6130B22F340D848DF812E28C54500D7566E5021E7E993FB5B",
+  "installDirectory": "C:\\AgentDU\\desktop\\release\\g1-current-main-final-2026-11-29\\AgentDU Installed With Spaces",
+  "installedExecutableSha256": "CDC0D1BE9BAE0C313815EB78DC452B6B4F7B9ACBB782B70F024773AE67973774",
+  "isolatedUserDataDirectory": "C:\\AgentDU\\desktop\\release\\g1-main-reconnect-final-2026-11-28\\artifacts\\gpt-profile-isolated-data",
+  "isolatedUserDataMarkerValid": true,
+  "installerExitCode": 0,
+  "processes": []
+}

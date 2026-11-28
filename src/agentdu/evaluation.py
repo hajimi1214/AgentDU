@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -196,16 +197,21 @@ def _run_case(
     started = time.monotonic()
     timed_out = False
     try:
+        environment = os.environ.copy()
+        environment["PYTHONIOENCODING"] = "utf-8"
         completed = subprocess.run(
             [*command, case["prompt"]],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=environment,
             timeout=run_timeout,
             check=False,
         )
         return_code = completed.returncode
-        stdout = completed.stdout
-        stderr = completed.stderr
+        stdout = completed.stdout or ""
+        stderr = completed.stderr or ""
     except subprocess.TimeoutExpired as error:
         timed_out = True
         return_code = None
@@ -339,10 +345,12 @@ def _run_check(command: list[str], workspace: Path, timeout: float) -> dict[str,
             cwd=workspace,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             check=False,
         )
-        output = result.stdout + result.stderr
+        output = (result.stdout or "") + (result.stderr or "")
         passed = result.returncode == 0
         return_code: int | None = result.returncode
     except subprocess.TimeoutExpired as error:

@@ -44,6 +44,9 @@ def run_appcontainer_command(
         "runId": run_id,
     }
     environment = safe_child_environment(secret_values)
+    environment["PATH"] = os.pathsep.join(
+        part for part in (str(python_runtime), environment.get("PATH", "")) if part
+    )
     environment["TEMP"] = str(temporary_directory)
     environment["TMP"] = str(temporary_directory)
     process: subprocess.Popen[bytes] | None = None
