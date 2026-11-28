@@ -4,6 +4,8 @@
 
 AgentDU V0.6 在单模型编程运行时和自主多模型协作的基础上，增加了任务恢复、Token 与费用统计、MCP stdio 工具、渐进式 Agent Skills 加载，以及显式启用的 Python 扩展。V0.6 尚未通过产品验收。已验证能力和未完成要求见 [V0.6 中文状态报告](docs/v0.6-status.zh-CN.md)。
 
+AgentDU Desktop G1 Final Gate 已通过，范围和运行证据见 [G1 验收记录](docs/desktop/g1-closeout-2026-11-28.md)。G1 完成不代表后续多 Agent 桌面阶段已经开始。
+
 ## 环境要求
 
 - Python 3.12 或更高版本

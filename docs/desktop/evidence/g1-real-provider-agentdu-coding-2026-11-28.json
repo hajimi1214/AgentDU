@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-28",
+  "result": "PASS",
+  "provider": {
+    "profile": "OpenAI",
+    "endpoint": "https://apikey.casa/v1",
+    "model": "gpt-6.2-astra",
+    "protocol": "Responses API",
+    "apiKeyReadOrCopied": false,
+    "rawProviderBodyIncluded": false,
+    "providerErrorEventsInCodingSession": 0,
+    "modelsListCheck": {
+      "method": "GET",
+      "path": "/v1/models",
+      "statusCode": 403,
+      "category": "Cloudflare 1010 client-signature denial",
+      "interpretation": "This endpoint response does not establish that Responses requests or the API key are invalid."
+    },
+    "responsesHealthCheckEvidence": "g1-provider-responses-health-200-2026-11-28.json"
+  },
+  "workspace": {
+    "path": "C:\\AgentDU\\desktop\\release\\g1-real-provider-clean-agentdu-2026-11-28",
+    "baselineCommit": "da89d46d4401f7a16e3395b1a61946df7c9db9a5",
+    "headAfter": "da89d46d4401f7a16e3395b1a61946df7c9db9a5",
+    "branch": "main",
+    "workingTreeBefore": "clean",
+    "changedFiles": [
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mv_ads_downloader.py",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mva_parser.py",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/test_mva_parser.py"
+    ],
+    "gitDiffCheck": "PASS",
+    "committed": false,
+    "fileSha256": {
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mv_ads_downloader.py": "9C38382B645B32CD4030D1C54E5BD2A56C11E9C4A8ED99A876717267C39FAD87",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/mva_parser.py": "F106952262B600A5A261E19B0AC5AF6FE14F4084C2F341AB6998B0E3164BB237",
+      "02、蜂鸟调试器烧录软件/Hummingbird-M-Production-Tool/py/test_mva_parser.py": "144842CBD2F17C90FFC1C8AA27121D632A6362F33ED7851E2F31198717F176D7"
+    }
+  },
+  "codingCampaign": {
+    "sessionId": "187a1611434646498098db0c6285f4d9",
+    "startedAtLocal": "2026-11-28T23:19:48+08:00",
+    "completedAtLocal": "2026-11-28T23:38:39+08:00",
+    "elapsedSeconds": 1131,
+    "modelRequests": 21,
+    "modelUsageEvents": 21,
+    "inputTokens": 208936,
+    "outputTokens": 3237,
+    "totalTokens": 212173,
+    "numericCostAvailable": false,
+    "toolCalls": 25,
+    "toolCallCounts": {
+      "run_command": 6,
+      "read_file": 2,
+      "list_files": 2,
+      "search_text": 2,
+      "edit_file": 3,
+      "write_file": 2,
+      "git_diff": 4,
+      "git_status": 4
+    },
+    "taskIds": [
+      "08558074-4895-40d8-9a3a-50a6086c7d3a",
+      "d13b5659-852e-4776-96c5-e7e22e9da82c",
+      "707a5306-3a12-4105-90b6-4868fa5b48d9",
+      "119b1c88-da16-4a89-a68d-de0717e4319a"
+    ],
+    "toolPermissionApprovalsObserved": true,
+    "scope": "Only the three listed files under the isolated project's py directory were changed."
+  },
+  "agentduTest": {
+    "command": "Embedded Python 3.14.10; unittest -v test_mva_parser with the target py directory added to sys.path",
+    "exitCode": 0,
+    "testsRun": 3,
+    "passed": 3,
+    "failed": 0,
+    "testNames": [
+      "test_extract_bin_file",
+      "test_parse_valid_payload",
+      "test_rejects_invalid_and_truncated_data"
+    ],
+    "summary": "Ran 3 tests in 0.008s OK",
+    "correctiveIterations": [
+      "The initial cd attempt failed because the command ran from the workspace root and the Chinese path did not resolve through the AppContainer command environment.",
+      "The next unittest attempt did not include the script directory in the embedded Python sys.path.",
+      "The first discovered test run found a Windows path-separator assertion mismatch. The test was changed to compare normalized paths while retaining the downloader's existing forward-slash output behavior.",
+      "The final AgentDU run passed all three tests with exit code 0."
+    ]
+  },
+  "realModelCancellationAndRecovery": {
+    "cancelledTaskId": "3728d7da-9e7d-4e3a-acaf-713d81d68d29",
+    "cancelRequestedEvent": true,
+    "cancelledTerminalEvent": true,
+    "toolCalls": 0,
+    "modelUsageEventsBeforeCancellation": 0,
+    "recoveryTaskId": "a9b481ca-73fc-4ba8-ac0f-121d0abc9f3c",
+    "recoveryTaskCompleted": true,
+    "recoveryModelRequests": 1,
+    "recoveryModelUsage": {
+      "inputTokens": 15915,
+      "outputTokens": 10,
+      "totalTokens": 15925
+    },
+    "recoveryToolCalls": 0
+  },
+  "sessionEventLog": "C:\\AgentDU\\desktop\\release\\g1-real-provider-clean-agentdu-2026-11-28\\.agentdu\\sessions\\187a1611434646498098db0c6285f4d9.jsonl",
+  "resultNotes": [
+    "AgentDU completed a real cross-file coding task through the installed desktop UI and its configured Responses Provider.",
+    "The initial /v1/models HTTP 403 was Cloudflare Error 1010 and is distinct from the successful Responses model requests recorded for the coding and recovery tasks.",
+    "No API key value was read, copied, logged, or included in this evidence.",
+    "The isolated coding changes remain uncommitted and do not modify the AgentDU source repository."
+  ]
+}

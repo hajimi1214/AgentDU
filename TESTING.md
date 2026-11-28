@@ -1,6 +1,6 @@
 # AgentDU 测试与验证记录
 
-最近全量自动化验证日期为 2026-11-27。验收起始仓库 HEAD 为 `c582fa831de4b92e456a4fefdd9f97139799b052`，源码变更基线为 `aacf3c2a7dc8ba5536079fbc6f848bfffa62b48e`，分支为 `main`。Python、Desktop、生产构建与 AppContainer 检查在 `c582fa8` 工作树重跑。后续提交只更新报告、架构文档与证据，不改变被测代码。G1 矩阵与未通过项见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-27.md)。
+最近全量自动化验证日期为 2026-11-28。当前 G1 代码基线为 `b2aeec54b510c97b3d1181e9c0aafcbe0a9935a0`。Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建和 AppContainer 验证通过。G1 A–F 最终矩阵见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-28.md)。真实 Provider 编程任务、用量、取消与恢复证据见 [AgentDU 桌面编程证据](docs/desktop/evidence/g1-real-provider-agentdu-coding-2026-11-28.json)。
 
 ## 本轮验证
 
@@ -38,11 +38,11 @@ Python 自动化包含本地 HTTP Provider 夹具、Runtime、会话、工具、
 
 ## 尚待验收
 
-- 在新建的隔离目录中重跑 NSIS 检查，并证明默认 profile 文件没有变化。
-- 完成 Provider 默认档案切换、删除、删除后凭据不注入、Runtime 重启失败回滚及 Renderer 隔离测试。
-- 在活动任务期间外部终止安装版 Electron Main，恢复同一项目与会话，检查 `task.interrupted` 只记录一次且任务不自动重放。
-- 用户在 AgentDU 设置中配置真实 Provider 后，完成连通性、跨文件编程和真实模型任务中断恢复。凭据不得通过聊天或读取其他应用配置导入。
-- G1 通过独立验收后再决定是否进入 G2。G2 当前只有经二次审计的设计文档，没有桌面多 Agent 实现。
+G1 A–F 已全部通过。G2 仍为未验证，桌面多 Agent Runtime 集成尚未实现。D1 与 D2 的独立阶段状态继续见各自的验收记录。
+
+## G1 最终安装版真实 Provider 任务
+
+AgentDU 0.6 NSIS 隔离安装版使用已配置的 Responses Provider，在干净隔离项目中完成 MVA 解析器拆分。AgentDU 自身的 `run_command` 实际运行 3 项 `unittest`，退出码为 0。真实任务取消产生唯一的 `task.cancelled` 终态，之后的新任务通过相同 Provider 成功完成。模型请求数、Token 用量、隔离项目 SHA、文件哈希和未通过重试记录见 [脱敏验收证据](docs/desktop/evidence/g1-real-provider-agentdu-coding-2026-11-28.json)。成本字段未返回数值。
 
 ## 可复现命令
 
