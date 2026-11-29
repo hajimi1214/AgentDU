@@ -1,6 +1,6 @@
 # G2 Desktop Runtime 集成进展
 
-复核日期为 2026-11-29。Runtime 集成首段基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`，后续 CI 修复当前工作树基线记录于本报告更新提交。当前结论为 **NOT VERIFIED**。
+复核日期为 2026-11-29。Runtime 集成首段基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`，CI 缓存修复基线为 `a0526cafe3e50d9783c8540665982ade7c5a5a31`。当前结论为 **NOT VERIFIED**。
 
 本轮完成 Desktop Host 与现有 `AutonomousCoordinator` 的首段集成。当前结果只证明本机 Provider 夹具下的 Host、Worker 和任务存储流程，不构成真实模型协作或 G2 验收通过证据。
 
@@ -13,6 +13,7 @@
 - Worker 全部结束后，新主任务会按当前模型配置重建 Coordinator。活动 Worker 仍运行时，模型配置变化会被拒绝。
 - Runtime 关闭时先取消活动 Worker，再关闭 Coordinator。已完成 Worker 记录可在 Host 重启后查询。
 - Desktop Host 保留单个活动 Main turn 的限制。Worker 可在其父 turn 返回后继续运行。
+- Host 崩溃时运行中的 Worker 持久记录在重启查询后转为 `interrupted`。重复查询保持同一状态版本，不自动重发 Provider 请求，详见[Worker 崩溃恢复证据](evidence/g2-worker-host-crash-recovery-2026-11-29.json)。
 
 ## 自动化验证
 
@@ -25,6 +26,7 @@
 | 当前源码 NSIS 包与内嵌 Host | PASS，25 个 Runtime 源文件哈希匹配。受限 PATH 下使用隔离 userData 完成 JSONL 初始化、工作区打开、健康检查与正常关闭 | [包与 Host 记录](evidence/g2-packaged-host-smoke-2026-11-29.json)和[Host 日志](evidence/g2-packaged-host-smoke-2026-11-29.log) |
 | Desktop Host Worker 流程 | PASS，本地 HTTP Provider 夹具完成咨询 Worker、父 session 事件、任务读取、配置刷新、取消和 Host 重启读取 | 见 `test_desktop_host_installs_coordinator_and_persists_worker_events` |
 | Worker 取消和依赖状态 | PASS，覆盖运行、排队、父任务 owner 和取消后依赖阻断 | 见 `test_worker_cancellation_persists_running_and_queued_terminal_states` 与 `test_queued_cancellation_blocks_dependents_and_respects_parent_owner` |
+| 活动 Worker Host 崩溃恢复 | PASS，Host 被强制终止后任务转为 `interrupted`，重复读取不重放 Worker 模型请求 | [崩溃恢复记录](evidence/g2-worker-host-crash-recovery-2026-11-29.json)，本地 Provider 夹具 |
 
 自动化 Provider 夹具只验证协议和控制流。测试没有发送真实 Provider 请求，也没有让 Worker 修改代码。
 
@@ -51,7 +53,7 @@
 
 为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。该检查尚未由新的远端运行执行，状态待验证。机器可读的本轮本机证据见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
 
-远端 CI 当前状态为 **FAIL**，最新可见运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。不得将该状态记录为通过。后续需取得该步骤的详细错误，并检查此次修复触发的新 Actions 运行。
+远端 CI 运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。提交 `a0526ca` 已触发新运行，提交 Checks 页显示其 `windows-validation` 正在运行，尚无结论可记录。不得将该状态记录为通过。后续需取得失败步骤的详细错误，并检查此提交的新 Actions 运行。
 
 ## 后续 G2 验收条件
 

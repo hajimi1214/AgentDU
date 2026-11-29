@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-29",
+  "sourceBaseline": "a0526cafe3e50d9783c8540665982ade7c5a5a31",
+  "test": "tests.test_desktop_host.DesktopHostTests.test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call",
+  "provider": "local HTTP test fixture",
+  "realProviderRequest": false,
+  "scenario": {
+    "mainModelRequestsBeforeCrash": 2,
+    "workerModelRequestsBeforeCrash": 1,
+    "workerStateBeforeCrash": "running",
+    "hostTermination": "forced process termination while Worker request was pending",
+    "workerStateAfterRestart": "interrupted",
+    "repeatedReadStateVersionStable": true,
+    "workerRequestsAfterRestart": 0,
+    "automaticReplay": false
+  },
+  "pythonSuite": {
+    "status": "pass",
+    "passed": 112,
+    "durationSeconds": 144.07,
+    "log": "g2-python-tests-after-worker-crash-recovery-2026-11-29.log"
+  },
+  "limitations": [
+    "This verifies Desktop Runtime Host recovery using an automated local provider fixture.",
+    "Real Provider Worker code changes, Main acceptance, Git diff integration, and two real model identities remain NOT VERIFIED."
+  ]
+}

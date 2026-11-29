@@ -408,6 +408,143 @@ class DesktopHostTests(unittest.TestCase):
             server.server_close()
             server_thread.join(timeout=2)
 
+    def test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call(self) -> None:
+        state = {
+            "main_requests": 0,
+            "worker_requests": 0,
+            "worker_started": threading.Event(),
+            "worker_release": threading.Event(),
+        }
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if body["model"] == "worker-model":
+                    state["worker_requests"] += 1
+                    state["worker_started"].set()
+                    state["worker_release"].wait(timeout=30)
+                    message = {"role": "assistant", "content": "Worker response after host crash."}
+                    finish = "stop"
+                else:
+                    state["main_requests"] += 1
+                    if state["main_requests"] == 1:
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                {
+                                    "id": "consult-crash-test",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "consult_model",
+                                        "arguments": json.dumps(
+                                            {
+                                                "profile": "worker",
+                                                "question": "Inspect this isolated test change.",
+                                                "context": "The Runtime Host may stop while a Worker request is pending.",
+                                            }
+                                        ),
+                                    },
+                                }
+                            ],
+                        }
+                        finish = "tool_calls"
+                    else:
+                        message = {"role": "assistant", "content": "The consultation was started."}
+                        finish = "stop"
+                response = json.dumps(
+                    {"choices": [{"message": message, "finish_reason": finish}]}
+                ).encode()
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(response)))
+                    self.end_headers()
+                    self.wfile.write(response)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        try:
+            base_url = f"http://127.0.0.1:{server.server_port}/v1"
+            self.host.config_path.write_text(
+                'default_profile = "main"\n\n'
+                '[profiles.main]\n'
+                'model = "main-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n\n'
+                '[profiles.worker]\n'
+                'model = "worker-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n',
+                encoding="utf-8",
+            )
+            workspace = self.root / "worker crash recovery workspace"
+            workspace.mkdir()
+            self.host.request("workspace.open", {"path": str(workspace)})
+            request_id = self.host.send("turn.start", {"prompt": "Consult a Worker."})
+            started = self.host.wait_for(
+                lambda item: item.get("type") == "response" and item.get("requestId") == request_id,
+                timeout=10,
+            )
+            self.assertNotIn("error", started)
+            session_id = started["result"]["sessionId"]
+
+            approval = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(approval["payload"]["toolName"], "consult_model")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": approval["payload"]["approvalId"], "decision": "allow"},
+            )
+            self.assertTrue(state["worker_started"].wait(timeout=5))
+            parent_completed = self.host.wait_event("task.completed", timeout=5)
+            self.assertEqual(parent_completed["payload"]["sessionId"], session_id)
+
+            tasks = self.host.request("agentTasks.list", {"sessionId": session_id})["result"]["tasks"]
+            self.assertEqual(len(tasks), 1)
+            worker_task_id = tasks[0]["task_id"]
+            self.assertEqual(tasks[0]["status"], "running")
+            self.assertEqual(state["worker_requests"], 1)
+
+            crashed_host = self.host
+            crashed_host.process.kill()
+            crashed_host.process.wait(timeout=5)
+            crashed_host.close()
+            state["worker_release"].set()
+            self.host = RuntimeHostProcess(self.root)
+            self.assertNotIn("error", self.host.request("workspace.open", {"path": str(workspace)}))
+
+            recovered = self.host.request(
+                "agentTasks.read",
+                {"sessionId": session_id, "taskId": worker_task_id},
+            )["result"]["task"]
+            self.assertEqual(recovered["status"], "interrupted")
+            self.assertGreaterEqual(recovered["model_calls"], 1)
+            version = recovered["version"]
+            repeated = self.host.request(
+                "agentTasks.read",
+                {"sessionId": session_id, "taskId": worker_task_id},
+            )["result"]["task"]
+            self.assertEqual(repeated["status"], "interrupted")
+            self.assertEqual(repeated["version"], version)
+            self.assertEqual(state["worker_requests"], 1)
+            self.assertEqual(state["main_requests"], 2)
+        finally:
+            state["worker_release"].set()
+            if self.host.process.poll() is None:
+                try:
+                    self.host.request("host.shutdown", {})
+                except (EOFError, TimeoutError):
+                    pass
+            server.shutdown()
+            server.server_close()
+            server_thread.join(timeout=2)
+
     def test_profile_without_provider_credentials_is_reported_and_rejected(self) -> None:
         self.host.config_path.write_text(
             'default_profile = "remote"\n\n'

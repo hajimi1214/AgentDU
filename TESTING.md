@@ -2,6 +2,8 @@
 
 最近全量自动化验证日期为 2026-11-29。当前 G2 工作树的 Python 全量测试 111 项通过，Desktop 测试 19 项通过，TypeScript 检查、Electron 构建和 AppContainer 探针通过。Runtime 下载与摘要校验修复后的本机全量回归日志位于 [Python 测试](docs/desktop/evidence/g2-python-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 构建](docs/desktop/evidence/g2-desktop-build-post-runtime-prep-fix-2026-11-29.log)和 [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-post-runtime-prep-fix-2026-11-29.log)。本机 NSIS 构建成功，安装包 SHA-256 为 `E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E`。最新远端运行 `46233379755` 仍在 `Prepare embedded Python Runtime` 步骤失败，具体日志尚不可读，CI 状态为 FAIL。后续 CI 已增加损坏缓存恢复步骤，实际结果待运行。G2 的自动化 Provider 夹具仅验证 Host 控制流，不代表真实模型调用或 Worker 代码集成，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。G1 的真实 Provider 编程与 UI 取消恢复证据来自隔离安装版，详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
 
+新增的活动 Worker Host 崩溃恢复故障注入通过，当前 Python 全量套件 112/112 通过。日志见 [112 项 Python 回归](docs/desktop/evidence/g2-python-tests-after-worker-crash-recovery-2026-11-29.log)，脱敏状态摘要见 [Worker 恢复证据](docs/desktop/evidence/g2-worker-host-crash-recovery-2026-11-29.json)。测试使用本地 HTTP Provider 夹具，不代表真实 Provider 编程验收。
+
 ## G2 Runtime 集成进展（2026-11-29）
 
 当前 G2 工作树验证记录如下。
