@@ -57,6 +57,17 @@
       "jobId": "141335691969",
       "details": "The public job page confirms Runtime preparation and both archive extraction tests passed. The NSIS installer step failed with exit code 1. Detailed logs require GitHub sign-in.",
       "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46259502790"
+    },
+    {
+      "runId": "46261103693",
+      "runNumber": 14,
+      "commit": "c8eb0ae",
+      "status": "failure",
+      "failedStep": "Build Windows NSIS installer",
+      "job": "windows-validation",
+      "jobId": "141340756597",
+      "details": "The public job page confirms Runtime preparation and both archive extraction tests passed. The NSIS step failed about two seconds after it started. The step summary was not exposed anonymously.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46261103693"
     }
   ],
   "localCorruptCacheRecovery": {
@@ -83,7 +94,7 @@
     "archiveExtractionTest": "pass in both PowerShell versions, including path traversal rejection",
     "runtimePreparation": "pass in both PowerShell versions",
     "pythonTests": "113/113 passed",
-    "remoteRerun": "runs 12 and 13 passed Runtime preparation and failed at the NSIS installer build"
+    "remoteRerun": "runs 12, 13, and 14 passed Runtime preparation and failed at the NSIS installer build"
   },
   "localNsisBuild": {
     "status": "pass",
@@ -98,8 +109,17 @@
     "installerSha256": "D2E30E9F945AE096654BE50F56F57D812EA321F73422674A1DBB512F66130E53",
     "evidence": "g2-nsis-debug-local-verified-2026-11-29.log"
   },
+  "localNsisRedirectBuild": {
+    "status": "pass",
+    "powershellErrorActionPreference": "Stop",
+    "debugEnvironment": "DEBUG=electron-builder",
+    "installerSha256": "03E96FC85AE62F1F7770F266D9A686EC1D78B08773D1CE546BCF76E6A89B06E3",
+    "evidence": "g2-nsis-redirection-local-2026-11-29.log"
+  },
   "ciDiagnostics": {
-    "status": "added",
-    "change": "Set DEBUG=electron-builder and add the final 80 output lines to the GitHub Actions step summary when the NSIS build fails."
+    "status": "revised, remote run pending",
+    "change": "Set DEBUG=electron-builder, capture builder output without a pipeline, catch PowerShell errors, and add the final 80 output lines to the GitHub Actions step summary on failure.",
+    "run14": "The pipeline-based wrapper failed after about two seconds. Its step summary was not exposed anonymously.",
+    "testedLocally": "The revised redirect capture completed NSIS packaging under GitHub-style ErrorActionPreference=Stop."
   }
 }

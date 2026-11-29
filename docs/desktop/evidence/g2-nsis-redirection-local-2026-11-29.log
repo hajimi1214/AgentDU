@@ -1,0 +1,6 @@
+PowerShell ErrorActionPreference: Stop
+PSNativeCommandUseErrorActionPreference: false
+DEBUG: electron-builder
+Command: pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-redirection-test-2026-11-29
+Result: PASS, installer generated after redirect capture without a pipeline.
+Installer SHA-256: 03E96FC85AE62F1F7770F266D9A686EC1D78B08773D1CE546BCF76E6A89B06E3

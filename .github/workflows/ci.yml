@@ -85,8 +85,14 @@ jobs:
         run: |
           $buildLogPath = Join-Path $env:RUNNER_TEMP "agentdu-nsis-build.log"
           $env:DEBUG = "electron-builder"
-          pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci *>&1 | Tee-Object -FilePath $buildLogPath
-          $buildExitCode = $LASTEXITCODE
+          try {
+            pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci *> $buildLogPath
+            $buildExitCode = $LASTEXITCODE
+          }
+          catch {
+            $buildExitCode = 1
+            $_ | Out-File -FilePath $buildLogPath -Append -Encoding utf8
+          }
           if ($buildExitCode -ne 0) {
             Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '## NSIS build diagnostics'
             Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ''
@@ -97,6 +103,7 @@ jobs:
             Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '````'
             exit $buildExitCode
           }
+          Get-Content -LiteralPath $buildLogPath
 
       - name: Run Python tests with the bundled Python runtime
         env:
