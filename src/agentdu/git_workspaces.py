@@ -71,6 +71,7 @@ class GitWorkspaces:
             [self.executable, *arguments],
             cwd=cwd,
             env=environment,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=timeout,

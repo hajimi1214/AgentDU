@@ -1,12 +1,12 @@
 # G2 Desktop Runtime 集成方案
 
-源码基线为 `aacf3c2a7dc8ba5536079fbc6f848bfffa62b48e`，二次审计日期为 2026-11-27。本文件定义接口与生命周期方案。Desktop Host 仍未接入多 Agent Runtime。
+设计审计基线为 `aacf3c2a7dc8ba5536079fbc6f848bfffa62b48e`，二次审计日期为 2026-11-27。本文件定义接口与生命周期方案。2026-11-29 已开始将现有 Coordinator 接入 Desktop Host，当前实现和测试边界记录在 [G2 进展报告](g2-runtime-progress-2026-11-29.md)。G2 仍为 NOT VERIFIED。
 
 ## 源码审计结论
 
 已验证的现状如下。
 
-- Desktop Host 在 `src/agentdu/desktop_host.py` 的 `RuntimeHost._start_task` 为每个主任务建立 `AgentRuntime`，并以 Host 级单任务限制拒绝第二个活动任务。
+- 在本设计审计对应的源码基线中，Desktop Host 的 `RuntimeHost._start_task` 为每个主任务建立 `AgentRuntime`，并以 Host 级单任务限制拒绝第二个活动任务。
 - Desktop Host 通过 `RuntimeHost._runtime_event` 将主 Runtime 事件映射到版本化 JSONL 事件。父会话由 `SessionStore` 持久化。
 - CLI 在 `src/agentdu/orchestration.py` 的 `AutonomousCoordinator.install` 中向主 Runtime 注册委派、咨询、审核、状态查询、恢复、接管和集成工具。
 - `AutonomousCoordinator` 使用有界线程池，默认并发上限为 2，每会话任务上限为 8，总模型调用预算为 80，每任务调用预算为 20。

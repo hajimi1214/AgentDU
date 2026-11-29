@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { EventMessage, ProviderProfileInput, ProviderTestResult, RuntimeStatus, SessionEvent, SessionMessage, SessionSummary, WorkspaceEntry, WorkspaceFile } from "../shared/protocol";
+import type { AgentTaskRecord, EventMessage, ProviderProfileInput, ProviderTestResult, RuntimeStatus, SessionEvent, SessionMessage, SessionSummary, WorkspaceEntry, WorkspaceFile } from "../shared/protocol";
 
 export type AgentDUDesktopApi = {
   getStatus(): Promise<RuntimeStatus>;
@@ -18,6 +18,9 @@ export type AgentDUDesktopApi = {
   listSessions(): Promise<SessionSummary[]>;
   createSession(): Promise<string>;
   readSession(sessionId: string): Promise<{ sessionId: string; events: SessionEvent[]; messages: SessionMessage[] }>;
+  listAgentTasks(sessionId: string): Promise<AgentTaskRecord[]>;
+  readAgentTask(sessionId: string, taskId: string): Promise<AgentTaskRecord>;
+  cancelAgentTask(sessionId: string, taskId: string): Promise<{ status: string; taskId: string }>;
   runCommand(command: string, sessionId: string): Promise<{ operationId: string; status: string }>;
   startTestTask(): Promise<{ taskId: string; sessionId: string }>;
   startTask(prompt: string, sessionId: string, profile?: string): Promise<{ taskId: string; sessionId: string }>;
@@ -45,6 +48,9 @@ const api: AgentDUDesktopApi = {
   listSessions: () => ipcRenderer.invoke("desktop.listSessions"),
   createSession: () => ipcRenderer.invoke("desktop.createSession"),
   readSession: (sessionId) => ipcRenderer.invoke("desktop.readSession", { sessionId }),
+  listAgentTasks: (sessionId) => ipcRenderer.invoke("desktop.listAgentTasks", { sessionId }),
+  readAgentTask: (sessionId, taskId) => ipcRenderer.invoke("desktop.readAgentTask", { sessionId, taskId }),
+  cancelAgentTask: (sessionId, taskId) => ipcRenderer.invoke("desktop.cancelAgentTask", { sessionId, taskId }),
   runCommand: (command, sessionId) => ipcRenderer.invoke("desktop.runCommand", { command, sessionId }),
   startTestTask: () => ipcRenderer.invoke("desktop.startTestTask"),
   startTask: (prompt, sessionId, profile) => ipcRenderer.invoke("desktop.startTask", { prompt, sessionId, profile }),

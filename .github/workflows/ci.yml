@@ -42,9 +42,6 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q src tests
 
-      - name: Run Python tests
-        run: python -m unittest discover -s tests -v
-
       - name: Install desktop dependencies
         working-directory: desktop
         run: pnpm install --frozen-lockfile
@@ -61,7 +58,7 @@ jobs:
         working-directory: desktop
         run: pnpm run package:win
 
-      - name: Verify AppContainer with the bundled Python runtime
+      - name: Run Python tests with the bundled Python runtime
         env:
           AGENTDU_TEST_PYTHON_RUNTIME: ${{ github.workspace }}\desktop\build\runtime\python
-        run: python -m unittest discover -s tests -p test_windows_sandbox.py -v
+        run: python -m unittest discover -s tests -v

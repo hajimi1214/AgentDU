@@ -26,6 +26,7 @@ class RuntimeHostProcess:
         self.config_path = root / "missing-config.toml"
         self.messages: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.backlog: list[dict[str, Any]] = []
+        self.stderr_output = bytearray()
         environment = {
             "PATH": os.environ.get("PATH", ""),
             "APPDATA": str(root / "appdata"),
@@ -87,8 +88,8 @@ class RuntimeHostProcess:
 
     def _drain_stderr(self) -> None:
         assert self.process.stderr is not None
-        while self.process.stderr.read(4096):
-            pass
+        while chunk := self.process.stderr.read(4096):
+            self.stderr_output.extend(chunk)
 
     def send(
         self,
@@ -189,6 +190,223 @@ class DesktopHostTests(unittest.TestCase):
         response = self.host.request("turn.start", {"prompt": "Check the missing provider configuration."})
 
         self.assertEqual(response["error"]["code"], "PROVIDER_NOT_CONFIGURED")
+
+    def test_desktop_host_installs_coordinator_and_persists_worker_events(self) -> None:
+        state = {
+            "main_requests": 0,
+            "worker_requests": 0,
+            "worker_started": threading.Event(),
+            "worker_release": threading.Event(),
+        }
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if str(body["model"]).startswith("worker-model"):
+                    state["worker_requests"] += 1
+                    state["worker_started"].set()
+                    state["worker_release"].wait(timeout=10)
+                    message = {"role": "assistant", "content": "Independent analysis completed."}
+                    finish = "stop"
+                else:
+                    state["main_requests"] += 1
+                    if state["main_requests"] in {1, 3}:
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                {
+                                    "id": "consult-1",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "consult_model",
+                                        "arguments": json.dumps(
+                                            {
+                                                "profile": "worker",
+                                                "question": "Review the supplied approach.",
+                                                "context": "The implementation uses one shared state store.",
+                                            }
+                                        ),
+                                    },
+                                }
+                            ],
+                        }
+                        finish = "tool_calls"
+                    else:
+                        message = {"role": "assistant", "content": "I completed the main task."}
+                        finish = "stop"
+                response = json.dumps(
+                    {"choices": [{"message": message, "finish_reason": finish}]}
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        try:
+            base_url = f"http://127.0.0.1:{server.server_port}/v1"
+            self.host.config_path.write_text(
+                'default_profile = "main"\n\n'
+                '[profiles.main]\n'
+                'model = "main-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n\n'
+                '[profiles.worker]\n'
+                'model = "worker-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n',
+                encoding="utf-8",
+            )
+            workspace = self.root / "collaboration-workspace"
+            workspace.mkdir()
+            self.host.request("workspace.open", {"path": str(workspace)})
+
+            request_id = self.host.send("turn.start", {"prompt": "Consult another model."})
+            try:
+                started = self.host.wait_for(
+                    lambda item: item.get("type") == "response" and item.get("requestId") == request_id,
+                    timeout=10,
+                )
+            except TimeoutError as error:
+                raise AssertionError(
+                    f"Host did not answer turn.start. stderr={self.host.stderr_output.decode(errors='replace')}"
+                ) from error
+            self.assertNotIn("error", started)
+            session_id = started["result"]["sessionId"]
+            permission = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(permission["payload"]["toolName"], "consult_model")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": permission["payload"]["approvalId"], "decision": "allow"},
+            )
+
+            self.assertTrue(state["worker_started"].wait(timeout=5))
+            parent_completed = self.host.wait_event("task.completed", timeout=5)
+            self.assertEqual(parent_completed["payload"]["sessionId"], session_id)
+            tasks_while_worker_waits = self.host.request(
+                "agentTasks.list",
+                {"sessionId": session_id},
+            )["result"]["tasks"]
+            self.assertEqual(tasks_while_worker_waits[0]["status"], "running")
+            state["worker_release"].set()
+
+            progress = self.host.wait_event("agent.task.completed", timeout=10)
+            self.assertEqual(progress["payload"]["parentSessionId"], session_id)
+            self.assertEqual(progress["payload"]["profile"], "worker")
+            tasks = self.host.request("agentTasks.list", {"sessionId": session_id})["result"]["tasks"]
+            self.assertEqual(len(tasks), 1)
+            self.assertEqual(tasks[0]["status"], "completed")
+            self.assertNotIn("prompt", tasks[0])
+            self.assertEqual(tasks[0]["parent_task_id"], started["result"]["taskId"])
+            self.assertNotEqual(tasks[0]["worker_session_id"], session_id)
+            self.assertEqual(state["main_requests"], 2)
+            self.assertEqual(state["worker_requests"], 1)
+            task_id = tasks[0]["task_id"]
+            self.host.config_path.write_text(
+                'default_profile = "main"\n\n'
+                '[profiles.main]\n'
+                'model = "main-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n\n'
+                '[profiles.worker]\n'
+                'model = "worker-model-v2"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n',
+                encoding="utf-8",
+            )
+
+            state["worker_started"].clear()
+            state["worker_release"].clear()
+            second_request_id = self.host.send(
+                "turn.start",
+                {"prompt": "Start another independent consultation.", "sessionId": session_id},
+            )
+            second_started = self.host.wait_for(
+                lambda item: item.get("type") == "response" and item.get("requestId") == second_request_id,
+                timeout=10,
+            )
+            self.assertNotIn("error", second_started)
+            second_permission = self.host.wait_event("permission.requested", timeout=10)
+            self.host.request(
+                "permission.respond",
+                {"approvalId": second_permission["payload"]["approvalId"], "decision": "allow"},
+            )
+            self.assertTrue(state["worker_started"].wait(timeout=5))
+            self.host.wait_event("task.completed", timeout=5)
+            second_tasks = self.host.request(
+                "agentTasks.list",
+                {"sessionId": session_id},
+            )["result"]["tasks"]
+            running_task = next(task for task in second_tasks if task["task_id"] != task_id)
+            self.assertEqual(running_task["status"], "running")
+            self.assertEqual(running_task["model_identity"]["model"], "worker-model-v2")
+
+            self.host.config_path.write_text(
+                'default_profile = "main"\n\n'
+                '[profiles.main]\n'
+                'model = "main-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n\n'
+                '[profiles.worker]\n'
+                'model = "worker-model-v3"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n',
+                encoding="utf-8",
+            )
+            blocked_turn = self.host.request(
+                "turn.start",
+                {"prompt": "Do not change models while a worker is active.", "sessionId": session_id},
+            )
+            self.assertEqual(blocked_turn["error"]["code"], "COLLABORATION_PROFILE_BUSY")
+
+            cancel_request_id = self.host.send(
+                "agentTasks.cancel",
+                {"sessionId": session_id, "taskId": running_task["task_id"]},
+            )
+            cancelled = self.host.wait_for(
+                lambda item: item.get("type") == "response" and item.get("requestId") == cancel_request_id,
+                timeout=15,
+            )
+            self.assertEqual(cancelled["result"]["status"], "cancelled")
+            self.host.wait_event("agent.task.cancelled", timeout=5)
+            state["worker_release"].set()
+            second_record = self.host.request(
+                "agentTasks.read",
+                {"sessionId": session_id, "taskId": running_task["task_id"]},
+            )["result"]["task"]
+            self.assertEqual(second_record["status"], "cancelled")
+
+            self.host.request("host.shutdown", {})
+            assert self.host.process.stdin is not None
+            self.host.process.stdin.close()
+            self.assertEqual(self.host.process.wait(timeout=5), 0)
+            self.host.close()
+            self.host = RuntimeHostProcess(self.root)
+            self.host.request("workspace.open", {"path": str(workspace)})
+            recovered = self.host.request("agentTasks.read", {"sessionId": session_id, "taskId": task_id})
+            recovered_cancelled = self.host.request(
+                "agentTasks.read",
+                {"sessionId": session_id, "taskId": running_task["task_id"]},
+            )
+            self.assertEqual(recovered["result"]["task"]["status"], "completed")
+            self.assertEqual(recovered_cancelled["result"]["task"]["status"], "cancelled")
+        finally:
+            state["worker_release"].set()
+            if self.host.process.poll() is None:
+                try:
+                    self.host.request("host.shutdown", {})
+                except (EOFError, TimeoutError):
+                    pass
+            server.shutdown()
+            server.server_close()
+            server_thread.join(timeout=2)
 
     def test_profile_without_provider_credentials_is_reported_and_rejected(self) -> None:
         self.host.config_path.write_text(

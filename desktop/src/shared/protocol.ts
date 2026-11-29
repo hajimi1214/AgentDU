@@ -86,6 +86,31 @@ export type SessionEvent = {
   occurred_at: string;
   payload: Record<string, unknown>;
 };
+export type AgentTaskRecord = {
+  task_id: string;
+  parent_task_id?: string | null;
+  worker_session_id?: string;
+  kind: "implementation" | "consultation" | "review" | string;
+  profile: string;
+  model_identity?: { base_url: string; model: string };
+  dependencies: string[];
+  status: string;
+  owner: string;
+  version: number;
+  base_commit?: string | null;
+  result_commit?: string | null;
+  changed_files?: string[];
+  diff_digest?: string | null;
+  workspace?: string | null;
+  report?: string;
+  error?: string | null;
+  model_calls?: number;
+  model_call_limit?: number;
+  usage?: Record<string, number>;
+  estimated_cost_usd?: number | null;
+  acceptance_checks?: Array<Record<string, unknown>>;
+  integration_commit?: string | null;
+};
 export type ProviderProfileInput = {
   name: string;
   baseUrl: string;

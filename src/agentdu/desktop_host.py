@@ -21,6 +21,7 @@ from typing import Any, AsyncIterator
 from .agent import AgentRuntime, RunResult, build_default_runtime
 from .events import AgentEvent
 from .models import AssistantMessage, Message, ModelStreamEvent, ToolSchema
+from .orchestration import AutonomousCoordinator, TaskStateRegistry, TaskStateStore
 from .permissions import PermissionRequest, ReadOnlyPolicy
 from .provider import OpenAICompatibleModel
 from .settings import ModelSettings, default_config_path, resolve_profile_options
@@ -57,6 +58,7 @@ class ActiveTask:
     workspace: Path
     runtime: AgentRuntime
     task: asyncio.Task[None]
+    coordinator: AutonomousCoordinator | None = None
 
 
 class DesktopPermissionPolicy:
@@ -176,6 +178,8 @@ class RuntimeHost:
         self._approval_lock = threading.Lock()
         self._pending_approvals: dict[str, PendingApproval] = {}
         self._tasks: dict[str, ActiveTask] = {}
+        self._task_state_registry = TaskStateRegistry()
+        self._coordinators: dict[tuple[str, str], AutonomousCoordinator] = {}
         self._file_write_tasks: dict[str, asyncio.Task[None]] = {}
         self._terminal_tasks: dict[str, asyncio.Task[None]] = {}
         self._request_cache: OrderedDict[
@@ -462,6 +466,59 @@ class RuntimeHost:
             except (OSError, ValueError, SessionCorruptionError) as error:
                 raise HostRequestError("SESSION_READ_FAILED", str(error)) from error
             return {"sessionId": session_id, "events": events[-500:], "messages": messages[-200:]}
+        if method == "agentTasks.list":
+            session_id = params.get("sessionId")
+            if not isinstance(session_id, str) or not re.fullmatch(r"[a-f0-9-]{16,64}", session_id):
+                raise HostRequestError("INVALID_PARAMS", "A valid session ID is required.")
+            workspace = self._require_workspace()
+            coordinator = self._coordinators.get(self._coordinator_key(workspace, session_id))
+            if coordinator is not None:
+                tasks = coordinator.desktop_task_records(session_id)
+            else:
+                store = self._task_state_store(workspace, session_id)
+                tasks = [AutonomousCoordinator._desktop_record(record) for record in store.list()]
+            return {"tasks": tasks}
+        if method == "agentTasks.read":
+            session_id = params.get("sessionId")
+            task_id = params.get("taskId")
+            if not isinstance(session_id, str) or not re.fullmatch(r"[a-f0-9-]{16,64}", session_id):
+                raise HostRequestError("INVALID_PARAMS", "A valid session ID is required.")
+            if not isinstance(task_id, str) or not re.fullmatch(r"[a-f0-9]{12}", task_id):
+                raise HostRequestError("INVALID_PARAMS", "A valid worker task ID is required.")
+            workspace = self._require_workspace()
+            coordinator = self._coordinators.get(self._coordinator_key(workspace, session_id))
+            try:
+                record = (
+                    coordinator.desktop_task_record(session_id, task_id)
+                    if coordinator is not None
+                    else AutonomousCoordinator._desktop_record(
+                        self._task_state_store(workspace, session_id).get(task_id)
+                    )
+                )
+                return {"task": record}
+            except ValueError as error:
+                raise HostRequestError("TASK_NOT_FOUND", "The worker task was not found.") from error
+        if method == "agentTasks.cancel":
+            session_id = params.get("sessionId")
+            task_id = params.get("taskId")
+            if not isinstance(session_id, str) or not re.fullmatch(r"[a-f0-9-]{16,64}", session_id):
+                raise HostRequestError("INVALID_PARAMS", "A valid session ID is required.")
+            if not isinstance(task_id, str) or not re.fullmatch(r"[a-f0-9]{12}", task_id):
+                raise HostRequestError("INVALID_PARAMS", "A valid worker task ID is required.")
+            coordinator = self._coordinators.get(
+                self._coordinator_key(self._require_workspace(), session_id)
+            )
+            if coordinator is None:
+                try:
+                    status = self._task_state_store(
+                        self._require_workspace(), session_id
+                    ).get(task_id).get("status", "not_found")
+                except (ValueError, HostRequestError):
+                    status = "not_found"
+                return {"status": status, "taskId": task_id}
+            self._resolve_pending_approvals(f"worker:{task_id}", allow=False)
+            status = await asyncio.to_thread(coordinator.cancel_task, session_id, task_id)
+            return {"status": status, "taskId": task_id}
         if method == "task.recoverInterrupted":
             task_id = params.get("taskId")
             session_id = params.get("sessionId")
@@ -549,6 +606,8 @@ class RuntimeHost:
                 permission_policy=None,
                 prompt=prompt.strip(),
                 session_id=session_id,
+                collaboration_settings=settings,
+                model_options=options,
             )
             return {
                 "taskId": active.task_id,
@@ -586,6 +645,8 @@ class RuntimeHost:
         permission_policy: Any,
         prompt: str,
         session_id: str | None = None,
+        collaboration_settings: ModelSettings | None = None,
+        model_options: dict[str, Any] | None = None,
     ) -> ActiveTask:
         if any(not item.task.done() for item in self._tasks.values()):
             raise HostRequestError("TASK_ALREADY_RUNNING", "The D1 Runtime Host supports one active task.")
@@ -609,11 +670,53 @@ class RuntimeHost:
         elif not runtime.sessions.exists(session_id):
             runtime.close()
             raise HostRequestError("SESSION_NOT_FOUND", "The selected session does not exist in this workspace.")
+        coordinator: AutonomousCoordinator | None = None
+        if source == "provider" and collaboration_settings is not None and model_options is not None:
+            key = self._coordinator_key(workspace, session_id)
+            coordinator = self._coordinators.get(key)
+            if coordinator is not None:
+                records = coordinator.desktop_task_records(session_id)
+                has_active_workers = any(
+                    record.get("status") in {"queued", "running", "cancelling"}
+                    for record in records
+                )
+                if has_active_workers and not coordinator.matches_configuration(
+                    collaboration_settings,
+                    model_options,
+                ):
+                    runtime.close()
+                    raise HostRequestError(
+                        "COLLABORATION_PROFILE_BUSY",
+                        "Provider profiles cannot change while collaboration tasks are active.",
+                    )
+                if not has_active_workers:
+                    coordinator.close(wait=True)
+                    self._coordinators.pop(key, None)
+                    coordinator = None
+            if coordinator is None:
+                coordinator = AutonomousCoordinator(
+                    workspace,
+                    collaboration_settings,
+                    model_options,
+                    DesktopPermissionPolicy(self, task_id),
+                    task_state_registry=self._task_state_registry,
+                    worker_permission_factory=lambda worker_id, _role: DesktopPermissionPolicy(
+                        self,
+                        f"worker:{worker_id}",
+                        worker_id,
+                    ),
+                    command_runner=run_appcontainer_command,
+                    parent_task_id=task_id,
+                )
+                self._coordinators[key] = coordinator
+            coordinator.set_parent_task_id(task_id)
+            if coordinator.available:
+                coordinator.install(runtime)
         task = asyncio.create_task(
             self._run_task(task_id, session_id, source, runtime, prompt),
             name=f"agentdu-desktop-{task_id}",
         )
-        active = ActiveTask(task_id, session_id, source, workspace.resolve(), runtime, task)
+        active = ActiveTask(task_id, session_id, source, workspace.resolve(), runtime, task, coordinator)
         self._tasks[task_id] = active
         runtime.event_bus.subscribe(
             lambda event: self._runtime_event(task_id, source, event)
@@ -624,6 +727,16 @@ class RuntimeHost:
         if self.workspace is None:
             raise HostRequestError("WORKSPACE_REQUIRED", "Open a local workspace first.")
         return self.workspace
+
+    def _task_state_store(self, workspace: Path, session_id: str) -> TaskStateStore:
+        if not self._session_store(workspace).exists(session_id):
+            raise HostRequestError("SESSION_NOT_FOUND", "The selected session does not exist in this workspace.")
+        store, _created = self._task_state_registry.get_or_create(
+            workspace,
+            session_id,
+            self._known_secret_values(),
+        )
+        return store
 
     def _recover_session_tasks(
         self,
@@ -866,6 +979,23 @@ class RuntimeHost:
                     "workspacePath": payload.get("workspacePath"),
                 },
             )
+        if event.kind == "collaboration_progress":
+            worker_task_id = payload.get("task_id")
+            progress_kind = payload.get("kind")
+            if isinstance(worker_task_id, str) and isinstance(progress_kind, str):
+                self._write_event(
+                    f"agent.task.{progress_kind.removeprefix('task_')}",
+                    {
+                        **payload,
+                        "taskId": worker_task_id,
+                        "parentTaskId": payload.get("parent_task_id") or task_id,
+                        "agentId": payload.get("agent_id"),
+                        "role": payload.get("role"),
+                        "statusVersion": payload.get("status_version"),
+                        "parentSessionId": event.session_id,
+                        "occurredAt": event.occurred_at,
+                    },
+                )
         self._write_event(event.kind, payload)
 
     async def _cancel_task(self, task_id: str) -> dict[str, str]:
@@ -879,6 +1009,21 @@ class RuntimeHost:
             active.runtime, task_id, active.session_id, active.source, "task.cancel_requested"
         )
         self._write_event("task.cancel_requested", payload)
+        coordinator = active.coordinator or self._coordinators.get(
+            self._coordinator_key(active.workspace, active.session_id)
+        )
+        if coordinator is not None:
+            for record in coordinator.desktop_task_records(active.session_id):
+                if (
+                    record.get("parent_task_id") == active.task_id
+                    and record.get("status") in {"queued", "running", "cancelling"}
+                ):
+                    self._resolve_pending_approvals(f"worker:{record['task_id']}", allow=False)
+            await asyncio.to_thread(
+                coordinator.cancel_parent_task,
+                active.session_id,
+                active.task_id,
+            )
         self._resolve_pending_approvals(task_id, allow=False)
         active.task.cancel()
         try:
@@ -1014,8 +1159,7 @@ class RuntimeHost:
     async def _stop_active_tasks(self) -> None:
         active = [item for item in self._tasks.values() if not item.task.done()]
         for item in active:
-            self._resolve_pending_approvals(item.task_id, allow=False)
-            item.task.cancel()
+            await self._cancel_task(item.task_id)
         file_writes = list(self._file_write_tasks.items())
         for operation_id, _task in file_writes:
             self._resolve_pending_approvals(f"workspace-edit:{operation_id}", allow=False)
@@ -1031,6 +1175,19 @@ class RuntimeHost:
         for item in self._tasks.values():
             if not item.task.done():
                 item.runtime.close()
+        coordinators = list(self._coordinators.items())
+        for (_workspace, session_id), coordinator in coordinators:
+            records = coordinator.desktop_task_records(session_id)
+            for record in records:
+                if record.get("status") in {"queued", "running", "cancelling"}:
+                    self._resolve_pending_approvals(f"worker:{record['task_id']}", allow=False)
+            await asyncio.to_thread(coordinator.cancel_session, session_id)
+        self._coordinators.clear()
+        if coordinators:
+            await asyncio.gather(
+                *(asyncio.to_thread(coordinator.close, True) for _, coordinator in coordinators),
+                return_exceptions=True,
+            )
 
     def publish_from_worker(self, event: str, payload: dict[str, Any]) -> None:
         if self.loop is None or self.loop.is_closed():
@@ -1090,9 +1247,18 @@ class RuntimeHost:
                 sum(not item.task.done() for item in self._tasks.values())
                 + len(self._file_write_tasks)
                 + len(self._terminal_tasks)
+                + sum(
+                    record.get("status") in {"queued", "running", "cancelling"}
+                    for (_workspace, session_id), coordinator in self._coordinators.items()
+                    for record in coordinator.desktop_task_records(session_id)
+                )
             ),
             **provider_state,
         }
+
+    @staticmethod
+    def _coordinator_key(workspace: Path, session_id: str) -> tuple[str, str]:
+        return os.path.normcase(str(workspace.resolve())), session_id
 
     def _write_error(self, request_id: str, code: str, message: str) -> None:
         self._write_message(self._error_message(request_id, code, message))

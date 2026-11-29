@@ -17,11 +17,12 @@ from agentdu.agent import ModelCallBudgetExceeded, build_default_runtime
 from agentdu.git_workspaces import GitWorkspaceError, GitWorkspaces
 from agentdu.events import EventBus
 from agentdu.models import AssistantMessage, ToolCall
-from agentdu.orchestration import AutonomousCoordinator, TaskStateStore
-from agentdu.permissions import AllowAllPolicy
+from agentdu.orchestration import AutonomousCoordinator, TaskStateRegistry, TaskStateStore
+from agentdu.permissions import AllowAllPolicy, PermissionRequest
 from agentdu.provider import OpenAICompatibleModel
 from agentdu.sessions import SessionStore
 from agentdu.settings import ModelProfile, ModelSettings
+from agentdu.tools import ToolResult
 
 
 class QueueModel:
@@ -32,6 +33,18 @@ class QueueModel:
     async def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> AssistantMessage:
         self.requests.append(messages)
         return self.answers.pop(0)
+
+
+class WaitingWorkerModel:
+    streaming_enabled = False
+
+    def __init__(self, started: threading.Event) -> None:
+        self.started = started
+
+    async def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> AssistantMessage:
+        del messages, tools
+        self.started.set()
+        await asyncio.Event().wait()
 
 
 class OrchestrationTests(unittest.TestCase):
@@ -283,6 +296,251 @@ class OrchestrationTests(unittest.TestCase):
             record = reopened.get("b" * 12)
             self.assertEqual(record["status"], "interrupted")
             self.assertIn("process stopped", record["error"])
+
+    def test_task_state_registry_shares_store_and_merges_secret_redactions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            registry = TaskStateRegistry()
+            session_id = "a" * 32
+            first = AutonomousCoordinator(
+                workspace,
+                ModelSettings({}, None),
+                {},
+                AllowAllPolicy(),
+                task_state_registry=registry,
+            )
+            second = AutonomousCoordinator(
+                workspace,
+                ModelSettings({}, None),
+                {"api_key": "registry-secret-value"},
+                AllowAllPolicy(),
+                task_state_registry=registry,
+            )
+            try:
+                first_store = first._store(session_id)
+                first_store.add(
+                    {
+                        "task_id": "b" * 12,
+                        "status": "running",
+                        "report": "registry-secret-value",
+                    }
+                )
+
+                second_store = second._store(session_id)
+
+                self.assertIs(first_store, second_store)
+                self.assertEqual(second_store.get("b" * 12)["status"], "running")
+                self.assertNotIn("registry-secret-value", second_store.get("b" * 12)["report"])
+                self.assertEqual(second._running_count(), 1)
+                other_store, created = registry.get_or_create(workspace, "c" * 32)
+                self.assertTrue(created)
+                self.assertIsNot(other_store, first_store)
+            finally:
+                first.close()
+                second.close()
+
+    def test_shared_task_registry_reserves_worker_model_calls_across_sessions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            registry = TaskStateRegistry()
+            settings = ModelSettings({}, None)
+            first = AutonomousCoordinator(
+                workspace,
+                settings,
+                {},
+                AllowAllPolicy(),
+                task_state_registry=registry,
+                total_model_calls=2,
+            )
+            second = AutonomousCoordinator(
+                workspace,
+                settings,
+                {},
+                AllowAllPolicy(),
+                task_state_registry=registry,
+                total_model_calls=2,
+            )
+            try:
+                first_store = first._store("a" * 32)
+                first_store.add(
+                    {
+                        "task_id": "b" * 12,
+                        "status": "running",
+                        "model_calls": 1,
+                        "model_call_limit": 2,
+                    }
+                )
+                self.assertEqual(second._available_model_calls("c" * 32), 0)
+            finally:
+                first.close()
+                second.close()
+
+    def test_acceptance_check_uses_worker_scoped_approval_and_command_runner(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            approvals: list[tuple[str, str, PermissionRequest]] = []
+            commands: list[tuple[dict[str, Any], Path, tuple[str, ...]]] = []
+
+            class RecordingPolicy:
+                def __init__(self, task_id: str, role: str) -> None:
+                    self.task_id = task_id
+                    self.role = role
+
+                def authorize(self, request: PermissionRequest) -> bool:
+                    approvals.append((self.task_id, self.role, request))
+                    return True
+
+            def policy_factory(task_id: str, role: str) -> RecordingPolicy:
+                return RecordingPolicy(task_id, role)
+
+            def command_runner(
+                arguments: dict[str, Any],
+                command_workspace: Path,
+                secrets: Any,
+            ) -> ToolResult:
+                commands.append((arguments, command_workspace, tuple(secrets)))
+                return ToolResult("exit code: 0\nverified")
+
+            settings = ModelSettings({}, None)
+            coordinator = AutonomousCoordinator(
+                workspace,
+                settings,
+                {},
+                AllowAllPolicy(),
+                worker_permission_factory=policy_factory,
+                command_runner=command_runner,
+            )
+            try:
+                evidence = coordinator._run_acceptance_checks(
+                    ["python -m unittest"],
+                    workspace,
+                    "b" * 12,
+                )
+                self.assertEqual(evidence[0]["passed"], True)
+                self.assertEqual(approvals[0][0:2], ("b" * 12, "acceptance"))
+                self.assertEqual(approvals[0][2].workspace, workspace)
+                self.assertEqual(commands[0][0], {"command": "python -m unittest"})
+                self.assertEqual(commands[0][1], workspace)
+            finally:
+                coordinator.close()
+
+    def test_worker_cancellation_persists_running_and_queued_terminal_states(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            session_id = "a" * 32
+            started = threading.Event()
+            settings = ModelSettings(
+                profiles={
+                    "main": ModelProfile("main", "main-model", "http://main.example/v1"),
+                    "advisor": ModelProfile("advisor", "advisor-model", "http://advisor.example/v1"),
+                },
+                default_profile="main",
+            )
+            runtime = build_default_runtime(workspace, QueueModel([]), AllowAllPolicy())
+            coordinator = AutonomousCoordinator(
+                workspace,
+                settings,
+                {"model": "main-model", "base_url": "http://main.example/v1"},
+                AllowAllPolicy(),
+                max_concurrency=1,
+            )
+            coordinator.install(runtime)
+            runtime.sessions.create(session_id)
+
+            def make_consultation(question: str) -> str:
+                result = asyncio.run(
+                    runtime.tools.execute(
+                        "consult_model",
+                        {"profile": "advisor", "question": question, "context": "isolated context"},
+                        session_id,
+                    )
+                )
+                self.assertFalse(result.is_error, result.text)
+                task = json.loads(result.text)
+                return task["task_id"]
+
+            try:
+                with patch(
+                    "agentdu.orchestration.OpenAICompatibleModel",
+                    side_effect=lambda **_options: WaitingWorkerModel(started),
+                ):
+                    running_id = make_consultation("wait until cancelled")
+                    self.assertTrue(started.wait(timeout=3))
+                    queued_id = make_consultation("remain queued")
+
+                    self.assertEqual(coordinator.cancel_task(session_id, queued_id), "cancelled")
+                    self.assertEqual(coordinator.cancel_task(session_id, running_id), "cancelled")
+
+                store = TaskStateStore(workspace, session_id)
+                self.assertEqual(store.get(queued_id)["status"], "cancelled")
+                self.assertEqual(store.get(running_id)["status"], "cancelled")
+                self.assertEqual(
+                    sum(event["kind"] == "task_cancelled" for event in store.get(running_id)["events"]),
+                    1,
+                )
+            finally:
+                coordinator.close()
+                runtime.close()
+
+    def test_queued_cancellation_blocks_dependents_and_respects_parent_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            session_id = "a" * 32
+            coordinator = AutonomousCoordinator(
+                workspace,
+                ModelSettings({}, None),
+                {},
+                AllowAllPolicy(),
+                max_concurrency=1,
+            )
+            try:
+                store = coordinator._store(session_id)
+                store.add(
+                    {
+                        "task_id": "b" * 12,
+                        "parent_task_id": "parent-one",
+                        "session_id": session_id,
+                        "kind": "consultation",
+                        "status": "running",
+                        "dependencies": [],
+                        "events": [],
+                    }
+                )
+                store.add(
+                    {
+                        "task_id": "c" * 12,
+                        "parent_task_id": "parent-two",
+                        "session_id": session_id,
+                        "kind": "consultation",
+                        "status": "queued",
+                        "dependencies": [],
+                        "events": [],
+                    }
+                )
+                store.add(
+                    {
+                        "task_id": "d" * 12,
+                        "parent_task_id": "parent-three",
+                        "session_id": session_id,
+                        "kind": "consultation",
+                        "status": "queued",
+                        "dependencies": ["c" * 12],
+                        "events": [],
+                    }
+                )
+
+                cancelled = coordinator.cancel_parent_task(session_id, "parent-two")
+
+                self.assertEqual(cancelled, [{"task_id": "c" * 12, "status": "cancelled"}])
+                self.assertEqual(store.get("b" * 12)["status"], "running")
+                self.assertEqual(store.get("c" * 12)["status"], "cancelled")
+                self.assertEqual(store.get("d" * 12)["status"], "blocked")
+                self.assertIn(
+                    "task_blocked",
+                    [event["kind"] for event in store.get("d" * 12)["events"]],
+                )
+            finally:
+                coordinator.close()
 
     def test_finished_unexpected_worker_wakes_session_shutdown(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

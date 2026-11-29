@@ -1,6 +1,19 @@
 # AgentDU 测试与验证记录
 
-最近全量自动化验证日期为 2026-11-29。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`。Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建和 AppContainer 验证通过。G1 A–F 最终矩阵见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-29.md)。真实 Provider 编程与 UI 取消恢复证据来自已验证的隔离安装版，该版应用载荷与最新重建 NSIS 包逐文件哈希一致。详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
+最近全量自动化验证日期为 2026-11-29。当前 G2 工作树的 Python 全量测试 111 项通过，Desktop 测试 19 项通过，TypeScript 检查、Electron 构建和 AppContainer 探针通过。G2 的自动化 Provider 夹具仅验证 Host 控制流，不代表真实模型调用或 Worker 代码集成，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。G1 的真实 Provider 编程与 UI 取消恢复证据来自隔离安装版，详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
+
+## G2 Runtime 集成进展（2026-11-29）
+
+当前 G2 工作树验证记录如下。
+
+| 验证 | 结果 | 日志 |
+| --- | --- | --- |
+| Python 编译和全量测试，使用内嵌 Runtime | PASS，111 项 | [Python 测试](docs/desktop/evidence/g2-python-tests-2026-11-29.log) |
+| Desktop 测试 | PASS，19 项 | [Desktop 测试](docs/desktop/evidence/g2-desktop-tests-2026-11-29.log) |
+| TypeScript 检查和 Electron 生产构建 | PASS | [Desktop 构建](docs/desktop/evidence/g2-desktop-build-2026-11-29.log) |
+| Windows AppContainer 探针 | PASS | [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-2026-11-29.log) |
+
+Remote GitHub Actions run `46219715049` 在首次全量 Python 测试步骤失败。公开页面未给出失败断言。CI 已调整为在打包后使用内嵌 Python 运行全量测试，新的远端运行结果尚未确认。G2 真实 Provider Worker 编程与代码集成保持 NOT VERIFIED。
 
 ## D2/G0 收尾复核（2026-11-29）
 

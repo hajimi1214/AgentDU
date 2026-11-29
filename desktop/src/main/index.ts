@@ -4,7 +4,7 @@ import { access, appendFile, mkdir, readFile, rename, stat, unlink, writeFile } 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { RuntimeHostClient } from "./host-client";
-import type { EventMessage, ProviderTestFailureKind, ProviderTestResult, RuntimeStatus } from "../shared/protocol";
+import type { AgentTaskRecord, EventMessage, ProviderTestFailureKind, ProviderTestResult, RuntimeStatus } from "../shared/protocol";
 
 // Packaged acceptance runs can isolate app data without borrowing the user's profile.
 const isolatedUserDataDirectory = process.env.AGENTDU_DESKTOP_USER_DATA_DIR?.trim();
@@ -29,6 +29,9 @@ const IPC_CHANNELS = [
   "desktop.listSessions",
   "desktop.createSession",
   "desktop.readSession",
+  "desktop.listAgentTasks",
+  "desktop.readAgentTask",
+  "desktop.cancelAgentTask",
   "desktop.runCommand",
   "desktop.startTestTask",
   "desktop.startTask",
@@ -641,6 +644,52 @@ function registerIpcHandlers(): void {
   trustedInvoke("desktop.readSession", async (_event, payload) => {
     if (!isRecord(payload) || typeof payload.sessionId !== "string" || payload.sessionId.length > 128) throw new Error("会话标识无效。");
     return requireHost().request("session.read", { sessionId: payload.sessionId });
+  });
+  trustedInvoke("desktop.listAgentTasks", async (_event, payload) => {
+    if (!isRecord(payload) || typeof payload.sessionId !== "string" || payload.sessionId.length > 128) {
+      throw new Error("会话标识无效。");
+    }
+    const result = await requireHost().request("agentTasks.list", { sessionId: payload.sessionId });
+    if (!Array.isArray(result.tasks)) return [];
+    return result.tasks.filter(isRecord) as unknown as AgentTaskRecord[];
+  });
+  trustedInvoke("desktop.readAgentTask", async (_event, payload) => {
+    if (
+      !isRecord(payload)
+      || typeof payload.sessionId !== "string"
+      || payload.sessionId.length > 128
+      || typeof payload.taskId !== "string"
+      || !/^[a-f0-9]{12}$/.test(payload.taskId)
+    ) {
+      throw new Error("Worker 任务标识无效。");
+    }
+    const result = await requireHost().request("agentTasks.read", {
+      sessionId: payload.sessionId,
+      taskId: payload.taskId,
+    });
+    if (!isRecord(result.task) || typeof result.task.task_id !== "string") {
+      throw new Error("Runtime 未返回有效的 Worker 任务记录。");
+    }
+    return result.task as unknown as AgentTaskRecord;
+  });
+  trustedInvoke("desktop.cancelAgentTask", async (_event, payload) => {
+    if (
+      !isRecord(payload)
+      || typeof payload.sessionId !== "string"
+      || payload.sessionId.length > 128
+      || typeof payload.taskId !== "string"
+      || !/^[a-f0-9]{12}$/.test(payload.taskId)
+    ) {
+      throw new Error("Worker 任务标识无效。");
+    }
+    const result = await requireHost().request("agentTasks.cancel", {
+      sessionId: payload.sessionId,
+      taskId: payload.taskId,
+    }, 135_000);
+    return {
+      status: typeof result.status === "string" ? result.status : "unknown",
+      taskId: typeof result.taskId === "string" ? result.taskId : payload.taskId,
+    };
   });
   trustedInvoke("desktop.runCommand", async (_event, payload) => {
     assertProviderUpdateIdle();

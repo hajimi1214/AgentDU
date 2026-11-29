@@ -6,11 +6,13 @@ import json
 import os
 import re
 import threading
+import time
 import uuid
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .agent import DEFAULT_SYSTEM_PROMPT, AgentRuntime, build_default_runtime
 from .events import AgentEvent, EventBus
@@ -37,8 +39,8 @@ to another agent from a child task. Account for relevant pending work before del
 answer, and state when a task remains pending or could not be integrated."""
 
 _TASK_ID = re.compile(r"^[a-f0-9]{12}$")
-_TERMINAL_STATES = {"completed", "failed", "blocked", "interrupted", "integrated"}
-_FAILED_STATES = {"failed", "blocked", "interrupted"}
+_TERMINAL_STATES = {"completed", "failed", "blocked", "interrupted", "cancelled", "integrated"}
+_FAILED_STATES = {"failed", "blocked", "interrupted", "cancelled"}
 _MAX_TASK_OUTPUT_CHARS = 12_000
 
 
@@ -70,12 +72,22 @@ class TaskStateStore:
 
         changed = False
         for record in self.tasks.values():
-            if record.get("status") in {"running", "queued"}:
+            if record.get("status") in {"running", "queued", "cancelling"}:
                 record["status"] = "interrupted"
                 record["error"] = "The process stopped before this task reached a terminal state"
                 record["updated_at"] = _now()
                 changed = True
         if changed:
+            self._save()
+
+    def add_secret_values(self, secret_values: tuple[str, ...]) -> None:
+        with self.lock:
+            updated = set(self.secret_values)
+            updated.update(value for value in secret_values if len(value) >= 4)
+            if updated == set(self.secret_values):
+                return
+            self.secret_values = tuple(updated)
+            self.tasks = redact_value(self.tasks, self.secret_values)
             self._save()
 
     def add(self, record: dict[str, Any]) -> None:
@@ -136,6 +148,51 @@ class TaskStateStore:
         os.replace(temporary, self.path)
 
 
+class TaskStateRegistry:
+    """Provide one in-memory task-state owner per workspace and session."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self.scheduler_lock = threading.RLock()
+        self._stores: dict[tuple[str, str], TaskStateStore] = {}
+        self._dispatchers: dict[str, Callable[[], None]] = {}
+
+    def get_or_create(
+        self,
+        workspace: Path,
+        session_id: str,
+        secret_values: tuple[str, ...] = (),
+    ) -> tuple[TaskStateStore, bool]:
+        resolved_workspace = workspace.resolve()
+        key = (os.path.normcase(str(resolved_workspace)), session_id)
+        with self._lock:
+            store = self._stores.get(key)
+            if store is not None:
+                store.add_secret_values(secret_values)
+                return store, False
+            store = TaskStateStore(resolved_workspace, session_id, secret_values)
+            self._stores[key] = store
+            return store, True
+
+    def stores(self) -> tuple[TaskStateStore, ...]:
+        with self._lock:
+            return tuple(self._stores.values())
+
+    def register_dispatcher(self, key: str, callback: Callable[[], None]) -> None:
+        with self._lock:
+            self._dispatchers[key] = callback
+
+    def unregister_dispatcher(self, key: str) -> None:
+        with self._lock:
+            self._dispatchers.pop(key, None)
+
+    def dispatch_available_work(self) -> None:
+        with self._lock:
+            dispatchers = tuple(self._dispatchers.values())
+        for callback in dispatchers:
+            callback()
+
+
 class AutonomousCoordinator:
     """Tool-driven bounded scheduler for non-recursive model collaboration."""
 
@@ -151,11 +208,16 @@ class AutonomousCoordinator:
         max_tasks: int = 8,
         total_model_calls: int = 80,
         task_model_calls: int = 20,
+        task_state_registry: TaskStateRegistry | None = None,
+        worker_permission_factory: Callable[[str, str], PermissionPolicy] | None = None,
+        command_runner: Callable[[dict[str, Any], Path, Collection[str]], ToolResult] | None = None,
+        parent_task_id: str | None = None,
     ) -> None:
         if max_concurrency < 1 or max_tasks < 1 or total_model_calls < 1 or task_model_calls < 1:
             raise ValueError("Collaboration limits must be positive")
         self.workspace = workspace.resolve()
         self.settings = settings
+        self.main_options = dict(main_options)
         self.permission_policy = permission_policy
         self.context_tokens = context_tokens
         self.max_steps = max_steps
@@ -163,14 +225,25 @@ class AutonomousCoordinator:
         self.max_tasks = max_tasks
         self.total_model_calls = total_model_calls
         self.task_model_calls = task_model_calls
+        self.worker_permission_factory = worker_permission_factory
+        self.command_runner = command_runner
+        self.parent_task_id = parent_task_id
         self._lock = threading.RLock()
         self._changed = threading.Condition(self._lock)
         self._stores: dict[str, TaskStateStore] = {}
+        self._task_state_registry = task_state_registry or TaskStateRegistry()
         self._futures: dict[str, Any] = {}
+        self._worker_contexts: dict[str, tuple[asyncio.AbstractEventLoop, asyncio.Task[Any]]] = {}
+        self._cancel_requests: set[str] = set()
         self._parent_loops: dict[str, asyncio.AbstractEventLoop] = {}
         self._executor = ThreadPoolExecutor(
             max_workers=max_concurrency,
             thread_name_prefix="agentdu-agent",
+        )
+        self._dispatcher_key = uuid.uuid4().hex
+        self._task_state_registry.register_dispatcher(
+            self._dispatcher_key,
+            self._dispatch_available_work,
         )
         self._parent_events: EventBus | None = None
         self._parent_sessions: SessionStore | None = None
@@ -213,7 +286,8 @@ class AutonomousCoordinator:
         self._parent_sessions = runtime.sessions
         runtime.add_secret_values(self._secret_values)
         runtime.sessions.add_redactions(list(self._secret_values))
-        runtime.system_prompt = f"{runtime.system_prompt}\n\n{AUTONOMOUS_INSTRUCTIONS}"
+        if AUTONOMOUS_INSTRUCTIONS not in runtime.system_prompt:
+            runtime.system_prompt = f"{runtime.system_prompt}\n\n{AUTONOMOUS_INSTRUCTIONS}"
         runtime.tools.register(
             self._tool(
                 "delegate_agent_task",
@@ -320,6 +394,152 @@ class AutonomousCoordinator:
 
     def close(self, wait: bool = True) -> None:
         self._executor.shutdown(wait=wait, cancel_futures=not wait)
+        self._task_state_registry.unregister_dispatcher(self._dispatcher_key)
+
+    def set_parent_task_id(self, task_id: str) -> None:
+        self.parent_task_id = task_id
+
+    def matches_configuration(
+        self,
+        settings: ModelSettings,
+        main_options: dict[str, Any],
+    ) -> bool:
+        return self.settings == settings and self.main_options == main_options
+
+    def _dispatch_available_work(self) -> None:
+        with self._lock:
+            session_ids = tuple(self._stores)
+        for session_id in session_ids:
+            self._launch_queued(session_id)
+
+    def desktop_task_records(self, session_id: str) -> list[dict[str, Any]]:
+        return [self._desktop_record(record) for record in self._store(session_id).list()]
+
+    def desktop_task_record(self, session_id: str, task_id: str) -> dict[str, Any]:
+        return self._desktop_record(self._store(session_id).get(task_id))
+
+    @staticmethod
+    def _desktop_record(record: dict[str, Any]) -> dict[str, Any]:
+        fields = (
+            "task_id",
+            "parent_task_id",
+            "session_id",
+            "worker_session_id",
+            "kind",
+            "profile",
+            "model_identity",
+            "dependencies",
+            "status",
+            "owner",
+            "version",
+            "created_at",
+            "updated_at",
+            "base_commit",
+            "result_commit",
+            "changed_files",
+            "diff_digest",
+            "workspace",
+            "branch",
+            "report",
+            "error",
+            "model_calls",
+            "model_call_limit",
+            "usage",
+            "estimated_cost_usd",
+            "resume_count",
+            "acceptance_checks",
+            "integration_commit",
+        )
+        return {name: record[name] for name in fields if name in record}
+
+    def cancel_task(self, session_id: str, task_id: str) -> str:
+        store = self._store(session_id)
+        cancelled_before_start = False
+        future = None
+        with self._changed:
+            try:
+                record = store.get(task_id)
+            except ValueError:
+                return "not_found"
+            status = record.get("status")
+            if status in _TERMINAL_STATES:
+                return str(status)
+            if status == "queued":
+                self._update(store, task_id, status="cancelled", owner="AgentDU", error=None)
+                self._event(store, task_id, "task_cancelled", {"source": "desktop"})
+                self._publish_progress(session_id, task_id, "task_cancelled", {"role": record["kind"]})
+                cancelled_before_start = True
+            else:
+                if status != "cancelling":
+                    self._update(store, task_id, status="cancelling", owner="AgentDU")
+                    self._event(store, task_id, "task_cancel_requested", {"source": "desktop"})
+                    self._publish_progress(session_id, task_id, "task_cancel_requested", {"role": record["kind"]})
+                self._cancel_requests.add(task_id)
+                context = self._worker_contexts.get(task_id)
+                future = self._futures.get(task_id)
+                if context is not None:
+                    loop, task = context
+                    if loop.is_running():
+                        loop.call_soon_threadsafe(task.cancel)
+                elif future is not None and future.cancel():
+                    self._update(store, task_id, status="cancelled", owner="AgentDU", error=None)
+                    self._event(store, task_id, "task_cancelled", {"source": "desktop"})
+                    self._publish_progress(session_id, task_id, "task_cancelled", {"role": record["kind"]})
+                    self._cancel_requests.discard(task_id)
+                    cancelled_before_start = True
+        if cancelled_before_start:
+            self._task_state_registry.dispatch_available_work()
+            return "cancelled"
+        if future is not None:
+            try:
+                future.result(timeout=130)
+            except TimeoutError:
+                return "cancelling"
+            except BaseException:
+                pass
+        return str(store.get(task_id).get("status", "cancelling"))
+
+    def cancel_session(self, session_id: str) -> list[dict[str, Any]]:
+        store = self._store(session_id)
+        task_ids = [
+            record["task_id"]
+            for record in store.list()
+            if record.get("status") in {"queued", "running", "cancelling"}
+        ]
+        return self._cancel_tasks(session_id, task_ids)
+
+    def cancel_parent_task(self, session_id: str, parent_task_id: str) -> list[dict[str, Any]]:
+        store = self._store(session_id)
+        task_ids = [
+            record["task_id"]
+            for record in store.list()
+            if record.get("parent_task_id") == parent_task_id
+            and record.get("status") in {"queued", "running", "cancelling"}
+        ]
+        return self._cancel_tasks(session_id, task_ids)
+
+    def _cancel_tasks(self, session_id: str, task_ids: list[str]) -> list[dict[str, Any]]:
+        results: dict[str, str] = {}
+        workers = [
+            threading.Thread(
+                target=lambda identifier=task_id: results.__setitem__(
+                    identifier,
+                    self.cancel_task(session_id, identifier),
+                ),
+                name=f"agentdu-cancel-{task_id}",
+                daemon=True,
+            )
+            for task_id in task_ids
+        ]
+        for worker in workers:
+            worker.start()
+        deadline = time.monotonic() + 135
+        for worker in workers:
+            worker.join(timeout=max(0.0, deadline - time.monotonic()))
+        return [
+            {"task_id": task_id, "status": results.get(task_id, "cancelling")}
+            for task_id in task_ids
+        ]
 
     def finish_session(self, session_id: str) -> list[dict[str, Any]]:
         store = self._store(session_id)
@@ -329,7 +549,7 @@ class AutonomousCoordinator:
                 records = store.list()
                 self._reconcile_finished_workers(store, records)
                 records = store.list()
-                if not any(record.get("status") == "running" for record in records):
+                if not any(record.get("status") in {"running", "cancelling"} for record in records):
                     for record in records:
                         if record.get("status") == "queued":
                             self._update(
@@ -643,6 +863,7 @@ class AutonomousCoordinator:
             task_id = uuid.uuid4().hex[:12]
             record = {
                 "task_id": task_id,
+                "parent_task_id": self.parent_task_id,
                 "session_id": session_id,
                 "kind": kind,
                 "profile": profile,
@@ -679,12 +900,18 @@ class AutonomousCoordinator:
             }
             store.add(record)
             self._event(store, task_id, "task_queued", {"kind": kind, "profile": profile})
+            self._publish_progress(
+                session_id,
+                task_id,
+                "task_queued",
+                {"role": kind, "profile": profile, "dependencies": list(dependencies)},
+            )
             self._launch_queued(session_id)
             current = store.get(task_id)
             return _render_task_summary(current)
 
     def _launch_queued(self, session_id: str) -> None:
-        with self._changed:
+        with self._task_state_registry.scheduler_lock, self._changed:
             store = self._store(session_id)
             records = store.list()
             by_id = {record["task_id"]: record for record in records}
@@ -693,13 +920,26 @@ class AutonomousCoordinator:
                     continue
                 dependency_state = self._dependency_state(record["dependencies"], by_id)
                 if dependency_state == "failed":
-                    self._update(
+                    blocked = self._update(
                         store,
                         record["task_id"],
                         status="blocked",
                         owner="AgentDU",
                         error="A prerequisite task failed or was interrupted",
                     )
+                    self._event(
+                        store,
+                        record["task_id"],
+                        "task_blocked",
+                        {"reason": "dependency_failed"},
+                    )
+                    self._publish_progress(
+                        session_id,
+                        record["task_id"],
+                        "task_blocked",
+                        {"reason": "dependency_failed"},
+                    )
+                    by_id[record["task_id"]] = blocked
                     continue
                 if dependency_state == "waiting":
                     continue
@@ -708,7 +948,10 @@ class AutonomousCoordinator:
 
                 remaining = self._available_model_calls(session_id)
                 if remaining < 1:
-                    if not any(item.get("status") == "running" for item in records):
+                    if not any(
+                        item.get("status") in {"running", "cancelling"}
+                        for item in records
+                    ):
                         self._update(
                             store,
                             record["task_id"],
@@ -746,6 +989,17 @@ class AutonomousCoordinator:
                     record["task_id"],
                     "task_started",
                     {"model_call_limit": call_limit, "workspace": str(workspace)},
+                )
+                self._publish_progress(
+                    session_id,
+                    record["task_id"],
+                    "task_started",
+                    {
+                        "role": record["kind"],
+                        "profile": record["profile"],
+                        "workspace": str(workspace),
+                        "model_call_limit": call_limit,
+                    },
                 )
                 future = self._executor.submit(
                     self._run_task,
@@ -808,23 +1062,34 @@ class AutonomousCoordinator:
             asyncio.run(self._execute_task(session_id, task_id))
         except BaseException as error:
             store = self._store(session_id)
-            status = "interrupted" if isinstance(error, asyncio.CancelledError) else "failed"
+            status = "cancelled" if isinstance(error, asyncio.CancelledError) else "failed"
             detail = f"{type(error).__name__}: {error}"[:2_000]
             self._update(
                 store,
                 task_id,
                 status=status,
                 owner="AgentDU",
-                error=detail,
+                error=None if status == "cancelled" else detail,
+            )
+            self._event(
+                store,
+                task_id,
+                "task_cancelled" if status == "cancelled" else "task_failed",
+                {"source": "worker"} if status == "cancelled" else {"error": detail},
             )
             self._publish_progress(
                 session_id,
                 task_id,
-                "task_interrupted" if status == "interrupted" else "task_failed",
-                {"error": detail[:500]},
+                "task_cancelled" if status == "cancelled" else "task_failed",
+                {"role": "worker"} if status == "cancelled" else {"error": detail[:500]},
             )
         finally:
+            with self._changed:
+                self._worker_contexts.pop(task_id, None)
+                self._cancel_requests.discard(task_id)
+                self._changed.notify_all()
             self._launch_queued(session_id)
+            self._task_state_registry.dispatch_available_work()
 
     def _reconcile_finished_workers(
         self,
@@ -832,14 +1097,14 @@ class AutonomousCoordinator:
         records: list[dict[str, Any]],
     ) -> None:
         for record in records:
-            if record.get("status") != "running":
+            if record.get("status") not in {"running", "cancelling"}:
                 continue
             future = self._futures.get(record["task_id"])
             if future is None or not future.done():
                 continue
             if future.cancelled():
-                status = "interrupted"
-                detail = "The worker was cancelled before it recorded a terminal task state"
+                status = "cancelled"
+                detail = "The worker task was cancelled before it started"
             else:
                 error = future.exception()
                 status = "failed"
@@ -861,6 +1126,13 @@ class AutonomousCoordinator:
             self._changed.notify_all()
 
     async def _execute_task(self, session_id: str, task_id: str) -> None:
+        worker_loop = asyncio.get_running_loop()
+        worker_task = asyncio.current_task()
+        assert worker_task is not None
+        with self._changed:
+            self._worker_contexts[task_id] = (worker_loop, worker_task)
+            if task_id in self._cancel_requests:
+                worker_task.cancel()
         store = self._store(session_id)
         task = store.get(task_id)
         profile = task["profile"]
@@ -881,7 +1153,11 @@ class AutonomousCoordinator:
                 "Do not change files or claim tests that you did not run."
             )
         else:
-            worker_policy = self.permission_policy
+            worker_policy = (
+                self.worker_permission_factory(task_id, kind)
+                if self.worker_permission_factory is not None
+                else self.permission_policy
+            )
             instructions = (
                 "You are an implementation subagent working on one bounded task. Work only in "
                 "your assigned worktree. Do not create other agents, switch branches, create "
@@ -908,6 +1184,7 @@ class AutonomousCoordinator:
             system_prompt=f"{DEFAULT_SYSTEM_PROMPT}\n\n{instructions}",
             include_builtin_tools=kind != "consultation",
             secret_values=self._secret_values,
+            command_runner=self.command_runner,
         )
 
         async def forward_event(event: AgentEvent) -> None:
@@ -1058,7 +1335,7 @@ class AutonomousCoordinator:
         with self._lock:
             store = self._stores.get(session_id)
             if store is None:
-                store = TaskStateStore(
+                store, _created = self._task_state_registry.get_or_create(
                     self.workspace,
                     session_id,
                     tuple(self._secret_values),
@@ -1113,19 +1390,23 @@ class AutonomousCoordinator:
 
     def _running_count(self) -> int:
         return sum(
-            record.get("status") == "running"
-            for store in self._stores.values()
+            record.get("status") in {"running", "cancelling"}
+            for store in self._task_state_registry.stores()
             for record in store.list()
         )
 
     def _available_model_calls(self, session_id: str) -> int:
-        store = self._store(session_id)
-        records = store.list()
+        self._store(session_id)
+        records = [
+            record
+            for store in self._task_state_registry.stores()
+            for record in store.list()
+        ]
         spent = sum(int(record.get("model_calls", 0)) for record in records)
         reserved = sum(
             max(0, int(record.get("model_call_limit", 0)) - int(record.get("model_calls", 0)))
             for record in records
-            if record.get("status") == "running"
+            if record.get("status") in {"running", "cancelling"}
         )
         return self.total_model_calls - spent - reserved
 
@@ -1186,7 +1467,19 @@ class AutonomousCoordinator:
         kind: str,
         payload: dict[str, Any],
     ) -> AgentEvent:
-        progress = {"task_id": task_id, "kind": kind, **payload}
+        try:
+            record = self._store(session_id).get(task_id)
+        except ValueError:
+            record = {}
+        progress = {
+            "task_id": task_id,
+            "parent_task_id": record.get("parent_task_id"),
+            "agent_id": f"worker:{task_id}",
+            "role": record.get("kind"),
+            "status_version": record.get("version"),
+            "kind": kind,
+            **payload,
+        }
         if self._parent_sessions is not None:
             progress = self._parent_sessions.redact(progress)
         return AgentEvent.create(session_id, "collaboration_progress", progress)
@@ -1334,7 +1627,7 @@ class AutonomousCoordinator:
                 )
 
                 def check_candidate(candidate: Path) -> list[dict[str, Any]]:
-                    evidence = self._run_acceptance_checks(checks, candidate)
+                    evidence = self._run_acceptance_checks(checks, candidate, task_id)
                     self._update(store, task_id, acceptance_checks=evidence)
                     return evidence
 
@@ -1403,8 +1696,18 @@ class AutonomousCoordinator:
             task["diff_digest"],
         )
 
-    def _run_acceptance_checks(self, checks: list[str], workspace: Path) -> list[dict[str, Any]]:
+    def _run_acceptance_checks(
+        self,
+        checks: list[str],
+        workspace: Path,
+        task_id: str,
+    ) -> list[dict[str, Any]]:
         evidence: list[dict[str, Any]] = []
+        permission_policy = (
+            self.worker_permission_factory(task_id, "acceptance")
+            if self.worker_permission_factory is not None
+            else self.permission_policy
+        )
         for command in checks:
             request = PermissionRequest(
                 permission="execute",
@@ -1412,16 +1715,23 @@ class AutonomousCoordinator:
                 arguments={"command": command},
                 workspace=workspace,
             )
-            if not self.permission_policy.authorize(request):
+            if not permission_policy.authorize(request):
                 evidence.append(
                     {"command": command, "passed": False, "output": "Execution was not authorized"}
                 )
                 break
-            result = _run_command(
-                {"command": command},
-                workspace,
-                tuple(self._secret_values),
-            )
+            if self.command_runner is None:
+                result = _run_command(
+                    {"command": command},
+                    workspace,
+                    tuple(self._secret_values),
+                )
+            else:
+                result = self.command_runner(
+                    {"command": command},
+                    workspace,
+                    tuple(self._secret_values),
+                )
             evidence.append(
                 {
                     "command": command,

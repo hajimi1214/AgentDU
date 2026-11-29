@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-29",
+  "installer": "desktop/release/g2-runtime-integration-2026-11-29/AgentDU-Setup-0.1.0-x64.exe",
+  "sha256": "9DD3B321F1985EC4A2AF1995C1833CD59EF387E9DD6C78D3C1C25AD66108CCE5",
+  "sizeBytes": 134525699,
+  "runtimeSourceFilesMatched": 25,
+  "packagedRuntimeSourceFilesMatched": 25,
+  "hostSmoke": "initialize_workspace_health_clean_shutdown_pass",
+  "hostRuntimeVersion": "0.6.0",
+  "smokeLog": "docs/desktop/evidence/g2-packaged-host-smoke-2026-11-29.log"
+}
