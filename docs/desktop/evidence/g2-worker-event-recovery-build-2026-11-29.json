@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "sourceHead": "9d57e87041d4501f7dd3a043329af4f13235a192",
+  "sourceWorkingTree": "contains uncommitted Worker recovery event implementation and D2/G0/G2 documentation updates",
+  "buildCommand": "pnpm exec electron-builder --win dir --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/g2-worker-event-recovery-2026-11-29/packaged",
+  "artifact": "desktop/release/g2-worker-event-recovery-2026-11-29/packaged/win-unpacked",
+  "packageType": "Windows unpacked directory",
+  "signed": false,
+  "files": {
+    "agentduExecutableSha256": "495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457",
+    "appAsarSha256": "7EFEF80AF6C7BD5350ED3DFC76A057B05F7D5E902C0C1BED0B6E90FA5EB23CC6",
+    "embeddedPythonExecutableSha256": "D718435B892DB4AD5B547D12FEC61BE7BAA7FAF7A58D857EA58053BE24C7A000"
+  },
+  "runtimeSourceComparison": {
+    "sourceFiles": 25,
+    "packagedRuntimeFiles": 25,
+    "sha256Mismatches": 0
+  },
+  "runtimeLaunch": "NOT VERIFIED for this rebuilt artifact",
+  "windowWorkflow": "NOT VERIFIED because Computer Use did not grant access to the AgentDU window",
+  "providerRequests": 0
+}

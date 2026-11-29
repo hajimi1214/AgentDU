@@ -72,10 +72,31 @@ class TaskStateStore:
 
         changed = False
         for record in self.tasks.values():
-            if record.get("status") in {"running", "queued", "cancelling"}:
+            previous_status = record.get("status")
+            if previous_status in {"running", "queued", "cancelling"}:
+                try:
+                    version = int(record.get("version", 0))
+                except (TypeError, ValueError):
+                    version = 0
+                recovered_at = _now()
+                version += 1
                 record["status"] = "interrupted"
                 record["error"] = "The process stopped before this task reached a terminal state"
-                record["updated_at"] = _now()
+                record["version"] = version
+                record["updated_at"] = recovered_at
+                events = record.setdefault("events", [])
+                events.append(
+                    {
+                        "at": recovered_at,
+                        "kind": "task_interrupted",
+                        "payload": {
+                            "source": "host_recovery",
+                            "previous_status": previous_status,
+                            "status_version": version,
+                        },
+                    }
+                )
+                del events[:-100]
                 changed = True
         if changed:
             self._save()

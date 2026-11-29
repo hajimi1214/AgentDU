@@ -1,0 +1,6 @@
+test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call (test_desktop_host.DesktopHostTests.test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.844s
+
+OK

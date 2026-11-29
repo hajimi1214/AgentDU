@@ -1,0 +1,9 @@
+$ vitest run
+
+ RUN  v4.1.12 C:/AgentDU/desktop
+
+
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+   Start at  17:04:44
+   Duration  218ms (transform 152ms, setup 0ms, import 209ms, tests 17ms, environment 0ms)

@@ -19,14 +19,19 @@
 
 | 验证 | 结果 | 证据 |
 | --- | --- | --- |
-| Python 全量测试，含内嵌 Python AppContainer 测试 | PASS，111 项 | [Python 测试日志](evidence/g2-python-tests-2026-11-29.log) |
+| Python 全量测试，含内嵌 Python AppContainer 测试 | 历史首轮 PASS，111 项 | [首轮 Python 测试日志](evidence/g2-python-tests-2026-11-29.log) |
 | Desktop 测试 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-2026-11-29.log) |
 | TypeScript 检查和 Electron 生产构建 | PASS | [Desktop 构建日志](evidence/g2-desktop-build-2026-11-29.log) |
 | Windows AppContainer 探针 | PASS，项目文件访问、loopback 和子进程边界均有实际结果 | [AppContainer 日志](evidence/g2-appcontainer-probe-2026-11-29.log) |
 | 当前源码 NSIS 包与内嵌 Host | PASS，25 个 Runtime 源文件哈希匹配。受限 PATH 下使用隔离 userData 完成 JSONL 初始化、工作区打开、健康检查与正常关闭 | [包与 Host 记录](evidence/g2-packaged-host-smoke-2026-11-29.json)和[Host 日志](evidence/g2-packaged-host-smoke-2026-11-29.log) |
 | Desktop Host Worker 流程 | PASS，本地 HTTP Provider 夹具完成咨询 Worker、父 session 事件、任务读取、配置刷新、取消和 Host 重启读取 | 见 `test_desktop_host_installs_coordinator_and_persists_worker_events` |
 | Worker 取消和依赖状态 | PASS，覆盖运行、排队、父任务 owner 和取消后依赖阻断 | 见 `test_worker_cancellation_persists_running_and_queued_terminal_states` 与 `test_queued_cancellation_blocks_dependents_and_respects_parent_owner` |
-| 活动 Worker Host 崩溃恢复 | PASS，Host 被强制终止后任务转为 `interrupted`，重复读取不重放 Worker 模型请求 | [崩溃恢复记录](evidence/g2-worker-host-crash-recovery-2026-11-29.json)，本地 Provider 夹具 |
+| 活动 Worker Host 崩溃恢复 | PASS，Host 被强制终止后任务转为 `interrupted`，重复读取不重放 Worker 模型请求，并幂等补写父 Session 的恢复事件 | [崩溃恢复记录](evidence/g2-worker-host-crash-recovery-2026-11-29.json)、[Host 恢复事件测试](evidence/g2-worker-crash-event-host-test-2026-11-29.log)和[状态存储恢复测试](evidence/g2-worker-state-recovery-test-2026-11-29.log)，本地 Provider 夹具 |
+| 最新 Python 全量复测 | PASS，112 项运行，110 项通过，2 项系统 Python ACL 跳过 | [正常 Windows 用户上下文日志](evidence/g2-python-tests-user-context-2026-11-29.log) |
+| Worker 恢复事件修复后的 Desktop 回归 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-post-worker-event-recovery-2026-11-29.log) |
+| Worker 恢复事件修复后的生产构建 | PASS，TypeScript 检查、Renderer 和 Electron 构建 | [Desktop 构建日志](evidence/g2-desktop-build-post-worker-event-recovery-2026-11-29.log) |
+| 恢复事件修复后的 Windows unpacked 包 | 已构建，尚未完成窗口级验收 | [构建清单](evidence/g2-worker-event-recovery-build-2026-11-29.json)。启动过的较早隔离包 Host 在线，但本轮 Computer Use 未获 AgentDU 窗口控制授权，没有通过界面打开项目或发送模型请求。 |
+| 内嵌 Python AppContainer 专项复测 | 2 项 PASS，2 项因 Runtime ACL 跳过 | [复测日志](evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。G1 有独立打包 Runtime 的 4/4 通过证据。 |
 
 自动化 Provider 夹具只验证协议和控制流。测试没有发送真实 Provider 请求，也没有让 Worker 修改代码。
 
@@ -37,11 +42,11 @@
 | 真实 Provider 的桌面 Main 委派 Worker | NOT VERIFIED | 隔离配置当前仅有一个可用模型档案，尚无第二个不同模型身份。 |
 | Worker 生成实际代码变更，Main 获取并验证结果 | NOT VERIFIED | 本轮 Worker 是咨询任务，没有文件变更、Worktree Diff、验收命令或集成记录。 |
 | Main 与 Worker 使用不同真实 Provider | NOT VERIFIED | 没有使用第二个真实 Provider。 |
-| 活动 Worker 遇到 Host 崩溃后的恢复处理 | NOT VERIFIED | 已验证正常关闭和终态记录读取，没有注入活动 Worker 崩溃。 |
+| 活动 Worker 遇到 Host 崩溃后的恢复处理 | 自动化夹具 PASS，真实 Provider 场景 NOT VERIFIED | 本地 HTTP Provider 故障注入已验证任务恢复、父 Session 终态事件和不重放。尚无真实 Provider Worker 崩溃恢复记录。 |
 | Renderer 多 Agent 任务界面 | NOT IMPLEMENTED | 本轮只加入 Main/Preload IPC API，Renderer 尚无 Worker 卡片、审批、Diff 或集成视图。该界面属于后续桌面工作。 |
 | 跨 Host 进程的 TaskStateStore 所有权 | NOT VERIFIED | Registry 只在单个 Host 进程内保证唯一 Store，没有实现跨进程文件锁或多 Host 租约。 |
 
-由于当前隔离 Provider 档案没有第二个模型身份，本轮没有改写凭据档案，也没有发起额外模型请求。真实 Worker 编程和结果验收仍是 G2 的关键准入项。
+隔离 profile 副本现在包含 `OpenAI / gpt-6.2-astra` 与 `OpenAIWorker / gpt-6.1-sol` 两个配置，两个加密凭据副本来源相同。本轮启动了使用该 profile 的打包应用，Runtime Host 在线，但 Computer Use 未获 AgentDU 窗口控制授权，因此没有打开测试项目或发送真实模型请求，也没有读取或写出凭据值。真实 Worker 编程、Main 验收和结果集成仍是 G2 的关键准入项。
 
 ## CI 结果
 
@@ -53,7 +58,7 @@
 
 为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。该检查尚未由新的远端运行执行，状态待验证。机器可读的本轮本机证据见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
 
-远端 CI 运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。提交 `a0526ca` 已触发新运行，提交 Checks 页显示其 `windows-validation` 正在运行，尚无结论可记录。不得将该状态记录为通过。后续需取得失败步骤的详细错误，并检查此提交的新 Actions 运行。
+远端 CI 运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。提交 `a0526ca` 曾触发后续运行。本次复核尝试通过 GitHub 页面读取 CI 详情，被应用访问审批拦截，未改用其他方式。该提交及后续 Actions 的当前状态未核实，不记录为通过。后续需在允许的 GitHub 访问路径下检查失败步骤详情与最新运行。
 
 ## 后续 G2 验收条件
 

@@ -225,6 +225,10 @@ class SessionStore:
             "task.failed",
             "task.cancelled",
             "task.interrupted",
+            "agent.task.completed",
+            "agent.task.failed",
+            "agent.task.cancelled",
+            "agent.task.interrupted",
         }
         task_id = payload.get("taskId")
         if kind not in terminal_kinds or not isinstance(task_id, str):

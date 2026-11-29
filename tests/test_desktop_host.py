@@ -27,6 +27,14 @@ class RuntimeHostProcess:
         self.messages: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.backlog: list[dict[str, Any]] = []
         self.stderr_output = bytearray()
+        python_executable = os.environ.get("AGENTDU_TEST_PYTHON")
+        runtime_directory = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")
+        if not python_executable and runtime_directory:
+            bundled_python = Path(runtime_directory) / (
+                "python.exe" if os.name == "nt" else "python"
+            )
+            if bundled_python.is_file():
+                python_executable = str(bundled_python)
         environment = {
             "PATH": os.environ.get("PATH", ""),
             "APPDATA": str(root / "appdata"),
@@ -47,7 +55,7 @@ class RuntimeHostProcess:
         }
         self.process = subprocess.Popen(
             [
-                os.environ.get("AGENTDU_TEST_PYTHON", sys.executable),
+                python_executable or sys.executable,
                 "-X",
                 "utf8",
                 "-m",
@@ -518,6 +526,32 @@ class DesktopHostTests(unittest.TestCase):
             state["worker_release"].set()
             self.host = RuntimeHostProcess(self.root)
             self.assertNotIn("error", self.host.request("workspace.open", {"path": str(workspace)}))
+
+            recovered_session = self.host.request(
+                "session.read", {"sessionId": session_id}
+            )["result"]
+            interrupted_events = [
+                event
+                for event in recovered_session["events"]
+                if event["kind"] == "agent.task.interrupted"
+                and event["payload"].get("taskId") == worker_task_id
+            ]
+            self.assertEqual(len(interrupted_events), 1)
+            self.assertEqual(interrupted_events[0]["payload"]["profile"], "worker")
+            self.assertEqual(interrupted_events[0]["payload"]["role"], "consultation")
+            self.assertTrue(interrupted_events[0]["payload"]["recovered"])
+
+            self.assertNotIn("error", self.host.request("workspace.open", {"path": str(workspace)}))
+            repeated_session = self.host.request(
+                "session.read", {"sessionId": session_id}
+            )["result"]
+            repeated_interrupted_events = [
+                event
+                for event in repeated_session["events"]
+                if event["kind"] == "agent.task.interrupted"
+                and event["payload"].get("taskId") == worker_task_id
+            ]
+            self.assertEqual(len(repeated_interrupted_events), 1)
 
             recovered = self.host.request(
                 "agentTasks.read",

@@ -70,6 +70,7 @@ const EVENT_LABELS: Record<string, string> = {
   "task.cancelled": "任务已取消",
   "task.interrupted": "任务已中断",
   "task.failed": "任务失败",
+  "agent.task.interrupted": "Worker 任务已中断",
   "protocol.error": "协议错误",
 };
 

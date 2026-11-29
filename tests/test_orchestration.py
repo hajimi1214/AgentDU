@@ -296,6 +296,16 @@ class OrchestrationTests(unittest.TestCase):
             record = reopened.get("b" * 12)
             self.assertEqual(record["status"], "interrupted")
             self.assertIn("process stopped", record["error"])
+            self.assertEqual(record["version"], 1)
+            self.assertEqual(
+                [event["kind"] for event in record["events"]],
+                ["task_interrupted"],
+            )
+
+            reopened_again = TaskStateStore(workspace, session_id)
+            repeated = reopened_again.get("b" * 12)
+            self.assertEqual(repeated["version"], record["version"])
+            self.assertEqual(len(repeated["events"]), 1)
 
     def test_task_state_registry_shares_store_and_merges_secret_redactions(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

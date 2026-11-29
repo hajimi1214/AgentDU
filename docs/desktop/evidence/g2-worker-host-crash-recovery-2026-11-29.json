@@ -1,6 +1,7 @@
 {
   "date": "2026-11-29",
-  "sourceBaseline": "a0526cafe3e50d9783c8540665982ade7c5a5a31",
+  "sourceBaseline": "9d57e87041d4501f7dd3a043329af4f13235a192",
+  "sourceWorkingTree": "Worker recovery event implementation and regression tests were uncommitted during verification",
   "test": "tests.test_desktop_host.DesktopHostTests.test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call",
   "provider": "local HTTP test fixture",
   "realProviderRequest": false,
@@ -11,17 +12,21 @@
     "hostTermination": "forced process termination while Worker request was pending",
     "workerStateAfterRestart": "interrupted",
     "repeatedReadStateVersionStable": true,
+    "parentSessionRecoveryEvent": "agent.task.interrupted appended exactly once with recovered=true",
     "workerRequestsAfterRestart": 0,
     "automaticReplay": false
   },
   "pythonSuite": {
     "status": "pass",
-    "passed": 112,
-    "durationSeconds": 144.07,
-    "log": "g2-python-tests-after-worker-crash-recovery-2026-11-29.log"
+    "run": 112,
+    "passed": 110,
+    "skipped": 2,
+    "durationSeconds": 172.383,
+    "log": "g2-python-tests-user-context-2026-11-29.log"
   },
   "limitations": [
     "This verifies Desktop Runtime Host recovery using an automated local provider fixture.",
-    "Real Provider Worker code changes, Main acceptance, Git diff integration, and two real model identities remain NOT VERIFIED."
+    "This evidence uses a local HTTP Provider fixture and does not verify real-provider Worker programming.",
+    "Main acceptance and Git diff integration remain NOT VERIFIED."
   ]
 }

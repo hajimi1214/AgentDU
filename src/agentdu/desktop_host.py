@@ -772,6 +772,52 @@ class RuntimeHost:
             except (OSError, ValueError, SessionCorruptionError):
                 LOG.exception("Failed to recover task state for session %s", session_id)
 
+        agent_state_root = workspace / ".agentdu" / "agents"
+        if not agent_state_root.is_dir() or agent_state_root.is_symlink():
+            return
+        for task_state_path in agent_state_root.glob("*/tasks.json"):
+            session_id = task_state_path.parent.name
+            if not re.fullmatch(r"[a-f0-9-]{16,64}", session_id) or not store.exists(session_id):
+                continue
+            try:
+                task_state = self._task_state_store(workspace, session_id)
+                for record in task_state.list():
+                    recovery_event = next(
+                        (
+                            event
+                            for event in reversed(record.get("events", []))
+                            if event.get("kind") == "task_interrupted"
+                            and event.get("payload", {}).get("source") == "host_recovery"
+                        ),
+                        None,
+                    )
+                    task_id = record.get("task_id")
+                    if recovery_event is None or not isinstance(task_id, str):
+                        continue
+                    recovery_payload = recovery_event.get("payload", {})
+                    occurred_at = recovery_event.get("at")
+                    payload = {
+                        "taskId": task_id,
+                        "parentTaskId": record.get("parent_task_id"),
+                        "agentId": f"worker:{task_id}",
+                        "role": record.get("kind"),
+                        "profile": record.get("profile"),
+                        "status": "interrupted",
+                        "statusVersion": recovery_payload.get("status_version", record.get("version")),
+                        "parentSessionId": session_id,
+                        "workerSessionId": record.get("worker_session_id"),
+                        "occurredAt": occurred_at,
+                        "recovered": True,
+                        "message": "Worker execution was interrupted when the Runtime Host stopped.",
+                    }
+                    store.append_task_terminal_if_missing(
+                        session_id,
+                        "agent.task.interrupted",
+                        payload,
+                    )
+            except (OSError, RuntimeError, ValueError, SessionCorruptionError):
+                LOG.exception("Failed to recover Worker task events for session %s", session_id)
+
     @staticmethod
     def _session_store(workspace: Path) -> SessionStore:
         store = SessionStore(workspace / ".agentdu")

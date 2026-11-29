@@ -11,7 +11,7 @@
 | G0 仓库审计与基线 | CONDITIONAL PASS | 当前代码、分支、远端、测试基线、真实 Provider 工作流及隔离 profile 验收均有证据。原用户 profile 相对 2026-11-28 清单的 1 个新增文件和 20 个哈希差异早于本轮隔离验收，历史来源未归因。本轮隔离 profile 验收没有修改源 profile，详见 D2/G0 收尾报告。 |
 | G1 桌面基础能力稳定化 | PASS | A–F 全部通过。源码基线 Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建、AppContainer 验证、最新重建 NSIS 包隔离安装、Provider 安全和注入、Main/Host 崩溃恢复、真实 Responses 请求、跨文件编程、UI 取消与后续恢复均有证据。最新安装包应用载荷与已做崩溃和编程验证的载荷逐文件哈希一致。详见 2026-11-29 G1 报告。 |
 | D2 单模型桌面编程工作台 | PASS | 独立验收通过。真实 Provider 跨文件任务、测试与 Diff、流式取消后继续请求、真实模型任务崩溃恢复、已有模型会话重启恢复及最新 NSIS 隔离启动均有证据，详见 D2/G0 收尾报告。 |
-| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 已接入现有 `AutonomousCoordinator` 的首段运行流程，提供任务查询和取消 IPC，并以本地 Provider 夹具验证咨询 Worker、会话事件、任务存储、配置刷新和重启读取。真实 Provider 编程 Worker、实际代码集成、活动 Worker 崩溃恢复及 Renderer 任务界面尚未验证。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 已接入现有 `AutonomousCoordinator` 的首段运行流程，提供任务查询和取消 IPC，并以本地 Provider 夹具验证咨询 Worker、会话事件、任务存储、配置刷新、重启读取及活动 Worker Host 崩溃恢复。真实 Provider 编程 Worker、Main 验收和集成，以及 Renderer 中可监督的 Worker 任务界面尚未验证。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
 | G3 多 Agent 并行执行 | NOT VERIFIED | CLI 协调器有 Worker、依赖和隔离 Worktree 逻辑。桌面并行执行未验收。 |
 | G4 桌面多 Agent 工作台 | NOT VERIFIED | 桌面 Agent、Worker、任务依赖、审批与集成审查界面未完整实现。 |
 | G5 自主协作与独立验证 | NOT VERIFIED | 桌面端和真实 Provider 组合未通过自主委派、审核、整合与重新规划验收。 |
@@ -26,7 +26,7 @@
 - Handoff 使用版本、owner、快照和验收证据。
 - Desktop 使用 Electron、React、TypeScript 和独立 Python Host，通过版本化 JSONL 通信。
 - Desktop Host 持久化主任务的 accepted、completed、failed、cancelled 与 interrupted 生命周期事件。Host 恢复扫描会话并恢复未终结任务，不重放不确定的模型或工具操作。
-- Desktop Host 已开始接入 `AutonomousCoordinator`。Host 内共享 `TaskStateRegistry`、Worker 独立 session 和任务权限身份、父 session 进度事件以及 Worker 任务查询和取消 API 已有本机自动化测试。G2 尚未通过真实 Provider 编程和代码集成验收。
+- Desktop Host 已开始接入 `AutonomousCoordinator`。Host 内共享 `TaskStateRegistry`、Worker 独立 session 和任务权限身份、父 session 进度事件、Worker 任务查询和取消 API，以及活动 Worker Host 崩溃后恢复为 `interrupted` 且不重放请求的路径均有本机自动化测试。G2 尚未通过真实 Provider 编程和代码集成验收。
 - Windows AppContainer 探针确认项目读写限制、loopback 网络限制和子进程限制。
 - 当前源码安装包已在含空格路径下启动，进程映像指向安装目录中的 Embedded Python。隔离 profile 中的合成 Provider 档案、Runtime 配置与最近项目在重启后可见。
 
@@ -38,4 +38,4 @@
 - `/v1/models` 曾返回 Cloudflare 1010/HTTP 403。通过 AgentDU 凭据注入路径执行的真实 Responses API 请求返回 HTTP 200，随后模型在隔离安装版中完成跨文件编程和 4 项独立测试。GET 403 与 Responses POST 的结果分别保留。
 - 最新隔离安装版 UI 中的真实长响应任务在部分正文流式显示时被取消，产生唯一 `task.cancelled`。同一会话后续请求成功，证明 Runtime 和 Provider 可继续工作。
 
-G1 已完成。本记录不表示 D2 独立验收状态已改变，也不表示 G2 已开始。
+G1 已完成。本节仅记录 G1 范围，不代替其他阶段的验收结论。当前 D2 为 PASS、G0 为 CONDITIONAL PASS，G2 为 NOT VERIFIED。

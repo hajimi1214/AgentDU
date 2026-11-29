@@ -1,0 +1,6 @@
+test_task_state_marks_running_work_interrupted_after_restart (test_orchestration.OrchestrationTests.test_task_state_marks_running_work_interrupted_after_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+OK
