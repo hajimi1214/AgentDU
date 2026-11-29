@@ -16,6 +16,12 @@
     "agentduHostImport": "PASS",
     "sitecustomizeImport": "PASS"
   },
+  "appContainerTests": {
+    "status": "PASS",
+    "passed": 4,
+    "skipped": 0,
+    "log": "g2-appcontainer-post-corrupt-cache-recovery-2026-11-29.log"
+  },
   "log": "g2-runtime-corrupt-cache-recovery-2026-11-29.log",
   "remoteCi": "NOT VERIFIED"
 }
