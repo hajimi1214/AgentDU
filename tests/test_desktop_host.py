@@ -23,6 +23,9 @@ class RuntimeHostProcess:
         self.root = root
         self.data_dir = root / "runtime-data"
         self.data_dir.mkdir(parents=True, exist_ok=True)
+        (root / "appdata").mkdir(parents=True, exist_ok=True)
+        local_app_data = root / "local-appdata"
+        local_app_data.mkdir(parents=True, exist_ok=True)
         self.config_path = root / "missing-config.toml"
         self.messages: queue.Queue[dict[str, Any] | None] = queue.Queue()
         self.backlog: list[dict[str, Any]] = []
@@ -407,6 +410,299 @@ class DesktopHostTests(unittest.TestCase):
             self.assertEqual(recovered_cancelled["result"]["task"]["status"], "cancelled")
         finally:
             state["worker_release"].set()
+            if self.host.process.poll() is None:
+                try:
+                    self.host.request("host.shutdown", {})
+                except (EOFError, TimeoutError):
+                    pass
+            server.shutdown()
+            server.server_close()
+            server_thread.join(timeout=2)
+
+    def test_desktop_host_runs_implementation_worker_and_integrates_verified_result(self) -> None:
+        git_executable = REPOSITORY_ROOT / ".tools" / "mingit" / "cmd" / "git.exe"
+        if not git_executable.is_file():
+            self.skipTest("Bundled Git is unavailable")
+
+        state: dict[str, Any] = {
+            "main_requests": 0,
+            "worker_requests": 0,
+            "task_id": None,
+            "main_saw_worker_diff": False,
+        }
+
+        def tool_call(call_id: str, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+            return {
+                "id": call_id,
+                "type": "function",
+                "function": {"name": name, "arguments": json.dumps(arguments)},
+            }
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                model = request["model"]
+                if model == "worker-model":
+                    state["worker_requests"] += 1
+                    if state["worker_requests"] == 1:
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                tool_call(
+                                    "worker-write-result",
+                                    "write_file",
+                                    {
+                                        "path": "worker-result.txt",
+                                        "content": "written by the worker\n",
+                                    },
+                                )
+                            ],
+                        }
+                        finish = "tool_calls"
+                    else:
+                        message = {
+                            "role": "assistant",
+                            "content": "Created worker-result.txt with the requested content.",
+                        }
+                        finish = "stop"
+                else:
+                    state["main_requests"] += 1
+                    request_number = state["main_requests"]
+                    if request_number == 1:
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                tool_call(
+                                    "delegate-implementation",
+                                    "delegate_agent_task",
+                                    {
+                                        "profile": "worker",
+                                        "task": "Create worker-result.txt containing the exact requested line.",
+                                        "acceptance_criteria": "The file contains the exact requested line.",
+                                    },
+                                )
+                            ],
+                        }
+                        finish = "tool_calls"
+                    elif request_number == 2:
+                        message = {
+                            "role": "assistant",
+                            "content": "I delegated the implementation and will verify its result.",
+                        }
+                        finish = "stop"
+                    elif request_number == 3:
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                tool_call(
+                                    "read-worker-result",
+                                    "get_agent_task_result",
+                                    {"task_id": state["task_id"], "include_diff": True},
+                                )
+                            ],
+                        }
+                        finish = "tool_calls"
+                    elif request_number == 4:
+                        result_messages = [
+                            item
+                            for item in request["messages"]
+                            if item.get("role") == "tool"
+                            and item.get("name") == "get_agent_task_result"
+                        ]
+                        if result_messages:
+                            result = json.loads(result_messages[-1]["content"])
+                            state["main_saw_worker_diff"] = (
+                                "worker-result.txt" in result.get("changed_files", [])
+                                and "written by the worker" in result.get("diff", "")
+                            )
+                        message = {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                tool_call(
+                                    "integrate-worker-result",
+                                    "integrate_agent_task",
+                                    {
+                                        "task_id": state["task_id"],
+                                        "checks": ["echo g2-worker-acceptance"],
+                                    },
+                                )
+                            ],
+                        }
+                        finish = "tool_calls"
+                    else:
+                        message = {
+                            "role": "assistant",
+                            "content": "The worker diff passed acceptance and was integrated.",
+                        }
+                        finish = "stop"
+
+                response = json.dumps(
+                    {"choices": [{"message": message, "finish_reason": finish}]}
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        workspace = self.root / "implementation-workspace"
+        workspace.mkdir()
+        (workspace / "README.md").write_text("G2 worker acceptance fixture\n", encoding="utf-8")
+        subprocess.run(
+            [str(git_executable), "-C", str(workspace), "init", "--quiet"],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [str(git_executable), "-C", str(workspace), "config", "--local", "user.name", "AgentDU Test"],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [
+                str(git_executable),
+                "-C",
+                str(workspace),
+                "config",
+                "--local",
+                "user.email",
+                "agentdu-test@example.invalid",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [str(git_executable), "-C", str(workspace), "add", "README.md"],
+            check=True,
+            capture_output=True,
+        )
+        subprocess.run(
+            [
+                str(git_executable),
+                "-C",
+                str(workspace),
+                "-c",
+                "user.name=AgentDU Test",
+                "-c",
+                "user.email=agentdu-test@example.invalid",
+                "commit",
+                "--quiet",
+                "-m",
+                "baseline",
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+        try:
+            base_url = f"http://127.0.0.1:{server.server_port}/v1"
+            self.host.config_path.write_text(
+                'default_profile = "main"\n\n'
+                '[profiles.main]\n'
+                'model = "main-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n\n'
+                '[profiles.worker]\n'
+                'model = "worker-model"\n'
+                f'base_url = "{base_url}"\n'
+                'streaming = false\n',
+                encoding="utf-8",
+            )
+            self.host.request("workspace.open", {"path": str(workspace)})
+
+            start_id = self.host.send("turn.start", {"prompt": "Create and verify a small text file."})
+            started = self.host.wait_for(
+                lambda item: item.get("type") == "response" and item.get("requestId") == start_id,
+                timeout=10,
+            )
+            self.assertNotIn("error", started)
+            session_id = started["result"]["sessionId"]
+
+            delegation_approval = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(delegation_approval["payload"]["toolName"], "delegate_agent_task")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": delegation_approval["payload"]["approvalId"], "decision": "allow"},
+            )
+
+            worker_approval = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(worker_approval["payload"]["toolName"], "write_file")
+            self.assertTrue(worker_approval["payload"]["taskId"].startswith("worker:"))
+            self.assertEqual(worker_approval["payload"]["permission"], "write")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": worker_approval["payload"]["approvalId"], "decision": "allow"},
+            )
+
+            self.host.wait_event("agent.task.completed", timeout=15)
+            task = self.host.request("agentTasks.list", {"sessionId": session_id})["result"]["tasks"][0]
+            state["task_id"] = task["task_id"]
+            self.assertEqual(task["kind"], "implementation")
+            self.assertEqual(task["profile"], "worker")
+            self.assertEqual(task["status"], "completed")
+            self.assertEqual(task["changed_files"], ["worker-result.txt"])
+            self.assertFalse((workspace / "worker-result.txt").exists())
+            self.assertTrue((Path(task["workspace"]) / "worker-result.txt").is_file())
+
+            verify_id = self.host.send(
+                "turn.start",
+                {
+                    "prompt": "Inspect the Worker diff and integrate it after the acceptance check passes.",
+                    "sessionId": session_id,
+                },
+            )
+            verify_started = self.host.wait_for(
+                lambda item: item.get("type") == "response" and item.get("requestId") == verify_id,
+                timeout=10,
+            )
+            self.assertNotIn("error", verify_started)
+
+            integration_approval = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(integration_approval["payload"]["toolName"], "integrate_agent_task")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": integration_approval["payload"]["approvalId"], "decision": "allow"},
+            )
+
+            check_approval = self.host.wait_event("permission.requested", timeout=10)
+            self.assertEqual(check_approval["payload"]["toolName"], "agentdu_acceptance_check")
+            self.assertEqual(check_approval["payload"]["command"], "echo g2-worker-acceptance")
+            self.host.request(
+                "permission.respond",
+                {"approvalId": check_approval["payload"]["approvalId"], "decision": "allow"},
+            )
+
+            completed = self.host.wait_for(
+                lambda item: item.get("type") == "event"
+                and item.get("event") == "task.completed"
+                and item.get("payload", {}).get("taskId") == verify_started["result"]["taskId"],
+                timeout=60,
+            )
+            self.assertTrue(state["main_saw_worker_diff"])
+            task = self.host.request("agentTasks.read", {"sessionId": session_id, "taskId": state["task_id"]})["result"]["task"]
+            self.assertEqual(task["status"], "integrated", json.dumps(task, ensure_ascii=False, indent=2))
+            self.assertTrue((workspace / "worker-result.txt").is_file())
+            self.assertEqual(
+                (workspace / "worker-result.txt").read_text(encoding="utf-8"),
+                "written by the worker\n",
+            )
+            self.assertTrue(task["integration_commit"])
+            self.assertEqual(task["acceptance_checks"][0]["command"], "echo g2-worker-acceptance")
+            self.assertTrue(task["acceptance_checks"][0]["passed"])
+            self.assertEqual(state["worker_requests"], 2)
+            self.assertEqual(state["main_requests"], 5)
+            self.assertEqual(completed["payload"]["sessionId"], session_id)
+        finally:
             if self.host.process.poll() is None:
                 try:
                     self.host.request("host.shutdown", {})

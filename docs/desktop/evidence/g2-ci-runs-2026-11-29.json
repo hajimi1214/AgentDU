@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-11-29",
+  "repository": "https://github.com/hajimi1214/AgentDU",
+  "workflow": "AgentDU CI",
+  "runs": [
+    {
+      "runId": "46236989612",
+      "runNumber": 5,
+      "commit": "a0526ca",
+      "status": "failure",
+      "failedStep": "Prepare embedded Python Runtime and verify cache recovery",
+      "job": "windows-validation",
+      "jobDuration": "1m 32s",
+      "details": "GitHub's public run and job pages expose the failed step and exit code. Full logs require GitHub sign-in and were not available to this check.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46236989612"
+    },
+    {
+      "runId": "46247905987",
+      "runNumber": 10,
+      "commit": "7a839ce",
+      "status": "failure",
+      "failedStep": "Prepare embedded Python Runtime and verify cache recovery",
+      "job": "windows-validation",
+      "jobDuration": "1m 28s",
+      "details": "GitHub's public run and job pages expose the failed step and exit code. Full logs require GitHub sign-in and were not available to this check.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46247905987"
+    }
+  ],
+  "localCorruptCacheRecovery": {
+    "status": "pass",
+    "evidence": "g2-runtime-corrupt-cache-recovery-2026-11-29.log",
+    "interpretation": "The local recovery test does not identify the hosted-runner failure cause."
+  }
+}

@@ -263,9 +263,11 @@ class GitWorkspaces:
             evidence = acceptance_check(candidate)
             if not evidence or any(not item.get("passed", False) for item in evidence):
                 raise GitWorkspaceError("Acceptance checks did not all pass")
-            if self.status(candidate) != before_checks:
+            after_checks = self.status(candidate)
+            if after_checks != before_checks:
                 raise GitWorkspaceError(
-                    "Acceptance checks changed the integration worktree"
+                    "Acceptance checks changed the integration worktree "
+                    f"(before={before_checks!r}, after={after_checks!r})"
                 )
             candidate_commit = self.commit_changes(candidate, message)
             if (

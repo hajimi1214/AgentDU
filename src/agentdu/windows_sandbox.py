@@ -47,8 +47,21 @@ def run_appcontainer_command(
     environment["PATH"] = os.pathsep.join(
         part for part in (str(python_runtime), environment.get("PATH", "")) if part
     )
-    environment["TEMP"] = str(temporary_directory)
-    environment["TMP"] = str(temporary_directory)
+    local_app_data = environment.get("LOCALAPPDATA")
+    if local_app_data:
+        environment["PSModuleAnalysisCachePath"] = str(
+            Path(local_app_data)
+            / "Microsoft"
+            / "Windows"
+            / "PowerShell"
+            / "ModuleAnalysisCache"
+        )
+        host_temp_directory = Path(local_app_data) / "Temp"
+        if host_temp_directory.is_dir():
+            # PowerShell compiles the trusted launcher in the host process. Keep its
+            # scratch path short because candidate Git worktrees are deeply nested.
+            environment["TEMP"] = str(host_temp_directory)
+            environment["TMP"] = str(host_temp_directory)
     process: subprocess.Popen[bytes] | None = None
     try:
         process = subprocess.Popen(

@@ -25,34 +25,35 @@
 | Windows AppContainer 探针 | PASS，项目文件访问、loopback 和子进程边界均有实际结果 | [AppContainer 日志](evidence/g2-appcontainer-probe-2026-11-29.log) |
 | 当前源码 NSIS 包与内嵌 Host | PASS，25 个 Runtime 源文件哈希匹配。受限 PATH 下使用隔离 userData 完成 JSONL 初始化、工作区打开、健康检查与正常关闭 | [包与 Host 记录](evidence/g2-packaged-host-smoke-2026-11-29.json)和[Host 日志](evidence/g2-packaged-host-smoke-2026-11-29.log) |
 | Desktop Host Worker 流程 | PASS，本地 HTTP Provider 夹具完成咨询 Worker、父 session 事件、任务读取、配置刷新、取消和 Host 重启读取 | 见 `test_desktop_host_installs_coordinator_and_persists_worker_events` |
+| Desktop Host 编码 Worker 闭环 | PASS，本地 Provider 夹具驱动 Worker 在隔离 Worktree 写入文件，Main 读取真实 Diff，审批验收命令后集成，且主工作区只在集成后出现文件 | 见 `test_desktop_host_runs_implementation_worker_and_integrates_verified_result`，完整回归日志见[Python 测试日志](evidence/g2-python-tests-after-host-coding-worker-2026-11-29.log) |
 | Worker 取消和依赖状态 | PASS，覆盖运行、排队、父任务 owner 和取消后依赖阻断 | 见 `test_worker_cancellation_persists_running_and_queued_terminal_states` 与 `test_queued_cancellation_blocks_dependents_and_respects_parent_owner` |
 | 活动 Worker Host 崩溃恢复 | PASS，Host 被强制终止后任务转为 `interrupted`，重复读取不重放 Worker 模型请求，并幂等补写父 Session 的恢复事件 | [崩溃恢复记录](evidence/g2-worker-host-crash-recovery-2026-11-29.json)、[Host 恢复事件测试](evidence/g2-worker-crash-event-host-test-2026-11-29.log)和[状态存储恢复测试](evidence/g2-worker-state-recovery-test-2026-11-29.log)，本地 Provider 夹具 |
-| 最新 Python 全量复测 | PASS，112 项运行，110 项通过，2 项系统 Python ACL 跳过 | [正常 Windows 用户上下文日志](evidence/g2-python-tests-user-context-2026-11-29.log) |
-| Worker 恢复事件修复后的 Desktop 回归 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-post-worker-event-recovery-2026-11-29.log) |
-| Worker 恢复事件修复后的生产构建 | PASS，TypeScript 检查、Renderer 和 Electron 构建 | [Desktop 构建日志](evidence/g2-desktop-build-post-worker-event-recovery-2026-11-29.log) |
-| 恢复事件修复后的 Windows unpacked 包 | 已构建，尚未完成窗口级验收 | [构建清单](evidence/g2-worker-event-recovery-build-2026-11-29.json)。启动过的较早隔离包 Host 在线，但本轮 Computer Use 未获 AgentDU 窗口控制授权，没有通过界面打开项目或发送模型请求。 |
-| 新 unpacked 包内嵌 Python Host 回归 | PASS，25 项 | [打包 Runtime Host 测试](evidence/g2-packaged-runtime-host-tests-2026-11-29.log)。测试进程使用新包内 Python 3.14.10 启动 Host，覆盖协议、Worker 持久化与崩溃事件恢复。 |
+| 最新 Python 全量复测 | PASS，113 项运行，111 项通过，2 项因系统 Python 3.12.10 运行目录 ACL 无法临时授权而跳过。使用独立临时目录，在正常 Windows 用户上下文执行 | [本轮复测日志](evidence/g2-python-tests-after-appcontainer-cache-fix-2026-11-29.log) |
+| Worker 恢复和集成修复后的 Desktop 回归 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-post-worker-integration-fix-2026-11-29.log) |
+| Worker 集成修复后的生产构建 | PASS，TypeScript 检查、Renderer 和 Electron 构建 | [Desktop 构建日志](evidence/g2-desktop-build-post-worker-integration-fix-2026-11-29.log) |
+| 最新 Windows unpacked 包 | 已构建，尚未完成窗口级验收。`AgentDU.exe` SHA-256 为 `495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457` | [Electron 构建日志](evidence/g2-electron-unpacked-build-2026-11-29.log)。旧版隔离实例仍在运行。Computer Use 尚未获准控制 AgentDU，因此未在桌面打开项目或发送真实模型请求。 |
+| 最新 unpacked 包内嵌 Python Host 回归 | PASS，26 项 | [打包 Runtime Host 测试](evidence/g2-packaged-runtime-host-tests-after-cache-fix-2026-11-29.log)。测试进程使用最新包内 Python 3.14.10 启动 Host，覆盖协议、Worker 持久化与崩溃事件恢复。 |
 | 内嵌 Python AppContainer 专项复测 | 2 项 PASS，2 项因 Runtime ACL 跳过 | [复测日志](evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。G1 有独立打包 Runtime 的 4/4 通过证据。 |
 | 损坏缓存恢复后 AppContainer 专项复测 | PASS，4/4 | [复测日志](evidence/g2-appcontainer-post-corrupt-cache-recovery-2026-11-29.log)。使用 `desktop/build/runtime/python` 中刚由缓存恢复脚本准备的 Runtime，四项均通过。 |
 
-自动化 Provider 夹具只验证协议和控制流。测试没有发送真实 Provider 请求，也没有让 Worker 修改代码。
+自动化 Provider 夹具不发送真实 Provider 请求。新增编码闭环测试在临时仓库中验证了 Worker 文件变更、隔离 Worktree Diff、Main 结果读取、权限审批、AppContainer 验收命令和结果集成，不作为真实 Provider 验收证据。
 
 ## 未通过或未验证的 G2 门槛
 
 | 验收项 | 状态 | 缺少的证据 |
 | --- | --- | --- |
-| 真实 Provider 的桌面 Main 委派 Worker | NOT VERIFIED | 隔离配置当前仅有一个可用模型档案，尚无第二个不同模型身份。 |
-| Worker 生成实际代码变更，Main 获取并验证结果 | NOT VERIFIED | 本轮 Worker 是咨询任务，没有文件变更、Worktree Diff、验收命令或集成记录。 |
-| Main 与 Worker 使用不同真实 Provider | NOT VERIFIED | 没有使用第二个真实 Provider。 |
-| 活动 Worker 遇到 Host 崩溃后的恢复处理 | 自动化夹具 PASS，真实 Provider 场景 NOT VERIFIED | 本地 HTTP Provider 故障注入已验证任务恢复、父 Session 终态事件和不重放。尚无真实 Provider Worker 崩溃恢复记录。 |
-| Renderer 多 Agent 任务界面 | NOT IMPLEMENTED | 本轮只加入 Main/Preload IPC API，Renderer 尚无 Worker 卡片、审批、Diff 或集成视图。该界面属于后续桌面工作。 |
+| 真实 Provider 的桌面 Main 委派 Worker | NOT VERIFIED | 隔离 profile 配置了 Main `gpt-6.2-astra` 与 Worker `gpt-6.1-sol` 两个模型身份。真实桌面任务尚未执行。 |
+| Worker 生成实际代码变更，Main 获取并验证结果 | NOT VERIFIED | 本地 Provider 夹具已有闭环证据。仍需真实桌面任务的文件变更、Diff、验收命令和集成记录。 |
+| 跨 Provider 协作 | 未纳入 G2 准入 | 当前获批 profile 的两个模型使用同一 Provider endpoint。G2 验收聚焦真实 Worker 委派闭环，不要求跨 Provider；跨模型 Provider 差异仍需后续评估。 |
+| 真实 Provider Worker 的崩溃恢复 | 尚未实测 | 本地 HTTP Provider 故障注入已验证恢复事件和不重放。G2 当前真实验收任务不注入崩溃。 |
+| Renderer 多 Agent 任务界面 | NOT IMPLEMENTED | 当前提供 Main/Preload IPC API，Renderer 尚无 Worker 卡片、审批、Diff 或集成视图。统一多 Agent 工作台属于 G4 范围。 |
 | 跨 Host 进程的 TaskStateStore 所有权 | NOT VERIFIED | Registry 只在单个 Host 进程内保证唯一 Store，没有实现跨进程文件锁或多 Host 租约。 |
 
-隔离 profile 副本现在包含 `OpenAI / gpt-6.2-astra` 与 `OpenAIWorker / gpt-6.1-sol` 两个配置，两个加密凭据副本来源相同。本轮启动了使用该 profile 的打包应用，Runtime Host 在线，但 Computer Use 未获 AgentDU 窗口控制授权，因此没有打开测试项目或发送真实模型请求，也没有读取或写出凭据值。真实 Worker 编程、Main 验收和结果集成仍是 G2 的关键准入项。
+隔离 profile 副本包含 `OpenAI / gpt-6.2-astra` 与 `OpenAIWorker / gpt-6.1-sol` 两个配置，两个配置使用同一 Provider endpoint，凭据副本来源相同。用户已批准在该 profile 中最多发起 6 次真实模型请求。桌面窗口控制请求尚未获准，尚未打开测试项目或发送模型请求，也没有读取或写出凭据值。最新包已重建，内嵌 `windows_sandbox.py` 与源码哈希一致。真实 Worker 编程、Main 验收和结果集成仍是 G2 的关键准入项。
 
 ## CI 结果
 
-远端 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败。公开页面只展示退出码，日志读取受匿名 API 限流和登录状态限制。运行 `46230971729` 在安装包构建步骤失败，拆分后的运行 `46232530680` 确认失败发生在内嵌 Python Runtime 准备步骤。本机同一源码的 NSIS 构建和打包 Host 冒烟测试通过，Python.org 上的 Runtime 包 SHA-256 匹配项目预期。`3f06eb3` 加入下载重试后，运行 `46233379755` 仍在相同步骤失败。失败页面未公开具体异常，本轮无法确认远端失败根因。
+较早的 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败，`46230971729` 在安装包构建步骤失败。`3f06eb3` 增加下载重试后，运行 `46233379755` 的公开错误指向内嵌 Python Runtime 准备步骤。本机损坏缓存恢复、NSIS 构建和打包 Host 回归均通过，但不能据此推断托管 Runner 的失败原因。
 
 本机复核发现准备脚本只在缓存文件不存在时下载。若已有缓存损坏，脚本会直接进入摘要校验并退出，重试分支不会运行。脚本现先校验缓存 SHA-256，丢弃不匹配缓存，并在每次下载后立即校验摘要。下载错误和摘要不匹配均进入三次有限重试，超时、失败残片清理和明确错误输出继续保留。该改动修复了缓存及下载结果的可恢复性，但不能单独证明它就是 GitHub Runner 上此次失败的原因。
 
@@ -62,7 +63,7 @@
 
 为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。本地同脚本故障注入通过。该检查尚未由新的可见远端运行确认，远端状态保持 NOT VERIFIED。既有机器可读准备记录见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
 
-远端 CI 运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。提交 `a0526ca` 曾触发后续运行。本次复核尝试通过 GitHub 页面读取 CI 详情，被应用访问审批拦截，未改用其他方式。该提交及后续 Actions 的当前状态未核实，不记录为通过。后续需在允许的 GitHub 访问路径下检查失败步骤详情与最新运行。
+GitHub Actions 公开页面确认 `a0526ca` 对应 run #5（`46236989612`）和当前基线 `7a839ce` 对应 run #10（`46247905987`）均在 `Prepare embedded Python Runtime and verify cache recovery` 失败，退出码为 1。匿名 API 返回 403 rate limit，GitHub 页面显示完整日志需登录，因此托管 Runner 的具体异常仍未核实。相同损坏缓存场景在本机通过，不能据此确定 CI 根因。[CI 状态记录](evidence/g2-ci-runs-2026-11-29.json)。
 
 ## 后续 G2 验收条件
 

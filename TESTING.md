@@ -1,12 +1,12 @@
 # AgentDU 测试与验证记录
 
-最近全量自动化验证日期为 2026-11-29。G2 Worker 崩溃事件修复后的 Python 全量复测运行 112 项，110 项通过，2 项因系统 Python Runtime 目录 ACL 限制跳过，详见[用户上下文测试日志](docs/desktop/evidence/g2-python-tests-user-context-2026-11-29.log)。同一工作树的 Desktop 测试 19/19 通过，TypeScript 检查及 Electron 生产构建通过，日志见[Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-worker-event-recovery-2026-11-29.log)和[生产构建](docs/desktop/evidence/g2-desktop-build-post-worker-event-recovery-2026-11-29.log)。损坏缓存恢复后，使用重新准备的 Python 3.14.10 Runtime 运行 AppContainer 专项测试 4/4 通过，日志见[最新 AppContainer Runtime 测试](docs/desktop/evidence/g2-appcontainer-post-corrupt-cache-recovery-2026-11-29.log)。较早一次直接使用 release 目录 Runtime 的专项检查因该目录 ACL 有 2 项跳过，记录见[历史 ACL 复测](docs/desktop/evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。Windows AppContainer 探针通过。Runtime 下载与摘要校验修复后的历史回归日志位于 [Python 测试](docs/desktop/evidence/g2-python-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 构建](docs/desktop/evidence/g2-desktop-build-post-runtime-prep-fix-2026-11-29.log)和 [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-post-runtime-prep-fix-2026-11-29.log)。本机 NSIS 构建成功，安装包 SHA-256 为 `E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E`。最新可见的远端失败记录为运行 `46233379755`，失败步骤为 `Prepare embedded Python Runtime`，具体日志尚不可读。新的损坏缓存恢复 CI 结果未核实。G2 自动化 Provider 夹具只验证 Host 控制流，不代表真实模型调用或 Worker 代码集成，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。G1 的真实 Provider 编程与 UI 取消恢复证据来自隔离安装版，详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
+最近全量自动化验证日期为 2026-11-29。桌面 Host 编码 Worker 闭环测试及 AppContainer 缓存修复后的 Python 全量复测运行 113 项，111 项通过，2 项因系统 Python 3.12.10 运行目录 ACL 限制跳过，详见[最新测试日志](docs/desktop/evidence/g2-python-tests-after-appcontainer-cache-fix-2026-11-29.log)。闭环测试使用本地 Provider 夹具，验证隔离 Worktree 文件变更、Main 读取 Diff、审批验收命令和结果集成，不代表真实 Provider 调用。最新 Desktop 测试 19/19 通过，TypeScript 检查及 Electron 生产构建通过，日志见[Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-worker-integration-fix-2026-11-29.log)和[生产构建](docs/desktop/evidence/g2-desktop-build-post-worker-integration-fix-2026-11-29.log)。最新 unpacked 包内嵌 Python Runtime 的 Desktop Host 测试 26/26 通过，日志见[打包 Host 测试](docs/desktop/evidence/g2-packaged-runtime-host-tests-after-cache-fix-2026-11-29.log)。损坏缓存恢复后，使用重新准备的 Python 3.14.10 Runtime 运行 AppContainer 专项测试 4/4 通过，日志见[AppContainer Runtime 测试](docs/desktop/evidence/g2-appcontainer-post-corrupt-cache-recovery-2026-11-29.log)。较早一次直接使用 release 目录 Runtime 的专项检查因该目录 ACL 有 2 项跳过，记录见[历史 ACL 复测](docs/desktop/evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。Windows AppContainer 探针通过。Runtime 下载与摘要校验修复后的历史回归日志位于 [Python 测试](docs/desktop/evidence/g2-python-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-runtime-prep-fix-2026-11-29.log)、[Desktop 构建](docs/desktop/evidence/g2-desktop-build-post-runtime-prep-fix-2026-11-29.log)和 [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-post-runtime-prep-fix-2026-11-29.log)。本机 NSIS 构建成功，安装包 SHA-256 为 `E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E`。最新 unpacked 包位于 `desktop/release/g2-worker-coding-fix-2026-11-29/win-unpacked`，`AgentDU.exe` SHA-256 为 `495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457`，尚未完成桌面窗口验收。GitHub Actions run #5 (`a0526ca`) 和 run #10 (当前远端基线 `7a839ce`) 都失败在损坏缓存 Runtime 准备步骤，公开日志未包含具体异常；详见 [CI 状态证据](docs/desktop/evidence/g2-ci-runs-2026-11-29.json)。G2 自动化 Provider 夹具仍不代表真实模型调用，真实 Worker 编程和 Main 集成仍待桌面实测，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。G1 的真实 Provider 编程与 UI 取消恢复证据来自隔离安装版，详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
 
 本机按 CI 工作流写入损坏的 Python Runtime ZIP 缓存并执行 `pnpm run prepare:runtime`，恢复脚本首轮重新下载成功，文件摘要与预期一致，打包 Host 导入探针通过。此项本地复现结果见[运行日志](docs/desktop/evidence/g2-runtime-corrupt-cache-recovery-2026-11-29.log)和[结构化证据](docs/desktop/evidence/g2-runtime-cache-recovery-local-2026-11-29.json)。远端 Actions 结果仍待核实。
 
-Worker 恢复事件修复后的新 unpacked 包使用包内 Python 3.14.10 Runtime 启动 Desktop Host 专项回归，25/25 通过，日志见[打包 Runtime Host 测试](docs/desktop/evidence/g2-packaged-runtime-host-tests-2026-11-29.log)。这验证了新包的 Host 与协议测试路径，仍不替代 Electron Renderer 的 Worker 派发、真实 Provider 请求或窗口级集成验收。
+Worker 恢复和集成修复后的新 unpacked 包使用包内 Python 3.14.10 Runtime 启动 Desktop Host 专项回归，26/26 通过，日志见[打包 Runtime Host 测试](docs/desktop/evidence/g2-packaged-runtime-host-tests-after-cache-fix-2026-11-29.log)。这验证了新包的 Host 与协议测试路径，仍不替代 Electron Renderer 的 Worker 派发、真实 Provider 请求或窗口级集成验收。
 
-新增的活动 Worker Host 崩溃恢复故障注入通过，当前 Python 全量套件 112/112 通过。日志见 [112 项 Python 回归](docs/desktop/evidence/g2-python-tests-after-worker-crash-recovery-2026-11-29.log)，脱敏状态摘要见 [Worker 恢复证据](docs/desktop/evidence/g2-worker-host-crash-recovery-2026-11-29.json)。测试使用本地 HTTP Provider 夹具，不代表真实 Provider 编程验收。
+活动 Worker Host 崩溃恢复故障注入的历史 Python 全量套件运行 112 项，112 项通过。日志见 [112 项 Python 回归](docs/desktop/evidence/g2-python-tests-after-worker-crash-recovery-2026-11-29.log)，脱敏状态摘要见 [Worker 恢复证据](docs/desktop/evidence/g2-worker-host-crash-recovery-2026-11-29.json)。测试使用本地 HTTP Provider 夹具，不代表真实 Provider 编程验收。
 
 ## G2 Runtime 集成进展（2026-11-29）
 
@@ -15,11 +15,14 @@ Worker 恢复事件修复后的新 unpacked 包使用包内 Python 3.14.10 Runti
 | 验证 | 结果 | 日志 |
 | --- | --- | --- |
 | Python 编译和全量测试，使用内嵌 Runtime | 历史首轮 PASS，111 项 | [Python 测试](docs/desktop/evidence/g2-python-tests-2026-11-29.log) |
-| Desktop 测试 | PASS，19 项 | [Desktop 测试](docs/desktop/evidence/g2-desktop-tests-2026-11-29.log) |
-| TypeScript 检查和 Electron 生产构建 | PASS | [Desktop 构建](docs/desktop/evidence/g2-desktop-build-2026-11-29.log) |
+| Python 全量测试，正常 Windows 用户上下文 | PASS，113 项运行，111 项通过，2 项系统 Python ACL 跳过 | [最新回归日志](docs/desktop/evidence/g2-python-tests-after-appcontainer-cache-fix-2026-11-29.log) |
+| Desktop Host 编码 Worker 闭环，Provider 夹具 | PASS，隔离 Worktree、权限审批、Diff 读取、AppContainer 验收和集成 | `test_desktop_host_runs_implementation_worker_and_integrates_verified_result`，见上方日志 |
+| 打包 Runtime Desktop Host 回归 | PASS，26 项 | [Host 测试](docs/desktop/evidence/g2-packaged-runtime-host-tests-after-cache-fix-2026-11-29.log) |
+| Desktop 测试 | PASS，19 项 | [最新 Desktop 测试](docs/desktop/evidence/g2-desktop-tests-post-worker-integration-fix-2026-11-29.log) |
+| TypeScript 检查和 Electron 生产构建 | PASS | [最新 Desktop 构建](docs/desktop/evidence/g2-desktop-build-post-worker-integration-fix-2026-11-29.log) |
 | Windows AppContainer 探针 | PASS | [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-2026-11-29.log) |
 
-Worker Host 崩溃恢复事件改动后的最新 Python 全量复测运行 112 项，110 项通过，2 项因系统 Python Runtime 目录 ACL 无法临时调整而跳过。使用打包 Python 3.14.10 Runtime 重跑同一 AppContainer 专项时仍有 2 项因 Runtime 目录 ACL 跳过，另 2 项通过。G1 的独立打包 Runtime AppContainer 四项全通过证据仍保留在 G1 报告中。上述情况分别记录于[Python 全量测试](docs/desktop/evidence/g2-python-tests-user-context-2026-11-29.log)和[当前 AppContainer Runtime 专项](docs/desktop/evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。
+Worker 恢复和集成修复后的最新 Python 全量复测运行 113 项，111 项通过，2 项因系统 Python Runtime 目录 ACL 无法临时调整而跳过。使用打包 Python 3.14.10 Runtime 重跑同一 AppContainer 专项时仍有 2 项因 Runtime 目录 ACL 跳过，另 2 项通过。G1 的独立打包 Runtime AppContainer 四项全通过证据仍保留在 G1 报告中。全量测试与 AppContainer Runtime 专项分别记录于[Python 全量测试](docs/desktop/evidence/g2-python-tests-after-appcontainer-cache-fix-2026-11-29.log)和[当前 AppContainer Runtime 专项](docs/desktop/evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。
 
 Remote GitHub Actions run `46219715049` 在首次全量 Python 测试步骤失败。run `46230971729` 在安装包构建步骤失败。拆分步骤后的 run `46232530680` 将失败定位到内嵌 Python Runtime 准备。下载脚本已加入有限重试和失败残片清理，新远端运行结果尚待核对。本机相同源码的 NSIS 构建通过。G2 真实 Provider Worker 编程与代码集成保持 NOT VERIFIED。
 
@@ -75,7 +78,7 @@ Python 自动化包含本地 HTTP Provider 夹具、Runtime、会话、工具、
 
 ## 尚待验收
 
-G1 A–F 已全部通过。G2 仍为未验证，桌面多 Agent Runtime 集成尚未实现。D1 与 D2 的独立阶段状态继续见各自的验收记录。
+G1 A–F 已全部通过。G2 Host 集成和本地 Provider 夹具下的编码 Worker 闭环已有自动化验证，真实 Provider 桌面任务和窗口级协作结果仍未验证。D1 与 D2 的独立阶段状态继续见各自的验收记录。
 
 ## G1 同一应用载荷真实 Provider 任务
 
