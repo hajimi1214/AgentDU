@@ -31,7 +31,7 @@
 | 最新 Python 全量复测 | PASS，113 项运行，111 项通过，2 项因系统 Python 3.12.10 运行目录 ACL 无法临时授权而跳过。使用独立临时目录，在正常 Windows 用户上下文执行 | [本轮复测日志](evidence/g2-python-tests-after-appcontainer-cache-fix-2026-11-29.log) |
 | Worker 恢复和集成修复后的 Desktop 回归 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-post-worker-integration-fix-2026-11-29.log) |
 | Worker 集成修复后的生产构建 | PASS，TypeScript 检查、Renderer 和 Electron 构建 | [Desktop 构建日志](evidence/g2-desktop-build-post-worker-integration-fix-2026-11-29.log) |
-| 最新 Windows unpacked 包 | 已构建，尚未完成窗口级验收。`AgentDU.exe` SHA-256 为 `495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457` | [Electron 构建日志](evidence/g2-electron-unpacked-build-2026-11-29.log)。旧版隔离实例仍在运行。Computer Use 尚未获准控制 AgentDU，因此未在桌面打开项目或发送真实模型请求。 |
+| 最新 Windows unpacked 包 | 已构建并由系统窗口清单确认正在运行，尚未完成窗口级验收。`AgentDU.exe` SHA-256 为 `495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457` | [Electron 构建日志](evidence/g2-electron-unpacked-build-2026-11-29.log)。用户已批准隔离 profile 启动和最多 6 次真实请求，但 Computer Use 在选取 AgentDU 窗口时返回 `Computer Use was not approved to use AgentDU`。尚未在桌面打开项目或发送请求。 |
 | 最新 unpacked 包内嵌 Python Host 回归 | PASS，26 项 | [打包 Runtime Host 测试](evidence/g2-packaged-runtime-host-tests-after-cache-fix-2026-11-29.log)。测试进程使用最新包内 Python 3.14.10 启动 Host，覆盖协议、Worker 持久化与崩溃事件恢复。 |
 | 内嵌 Python AppContainer 专项复测 | 2 项 PASS，2 项因 Runtime ACL 跳过 | [复测日志](evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。G1 有独立打包 Runtime 的 4/4 通过证据。 |
 | 损坏缓存恢复后 AppContainer 专项复测 | PASS，4/4 | [复测日志](evidence/g2-appcontainer-post-corrupt-cache-recovery-2026-11-29.log)。使用 `desktop/build/runtime/python` 中刚由缓存恢复脚本准备的 Runtime，四项均通过。 |
@@ -49,7 +49,7 @@
 | Renderer 多 Agent 任务界面 | NOT IMPLEMENTED | 当前提供 Main/Preload IPC API，Renderer 尚无 Worker 卡片、审批、Diff 或集成视图。统一多 Agent 工作台属于 G4 范围。 |
 | 跨 Host 进程的 TaskStateStore 所有权 | NOT VERIFIED | Registry 只在单个 Host 进程内保证唯一 Store，没有实现跨进程文件锁或多 Host 租约。 |
 
-隔离 profile 副本包含 `OpenAI / gpt-6.2-astra` 与 `OpenAIWorker / gpt-6.1-sol` 两个配置，两个配置使用同一 Provider endpoint，凭据副本来源相同。用户已批准在该 profile 中最多发起 6 次真实模型请求。桌面窗口控制请求尚未获准，尚未打开测试项目或发送模型请求，也没有读取或写出凭据值。最新包已重建，内嵌 `windows_sandbox.py` 与源码哈希一致。真实 Worker 编程、Main 验收和结果集成仍是 G2 的关键准入项。
+隔离 profile 副本包含 `OpenAI / gpt-6.2-astra` 与 `OpenAIWorker / gpt-6.1-sol` 两个配置，两个配置使用同一 Provider endpoint，凭据副本来源相同。用户已批准启动该隔离 profile 并最多发起 6 次真实模型请求。系统窗口清单显示 G2 隔离版已运行，但 Computer Use 在选取 AgentDU 窗口时拒绝控制，错误为 `Computer Use was not approved to use AgentDU`。本轮尚未打开测试项目或发送模型请求，也没有读取或写出凭据值。最新包已重建，内嵌 `windows_sandbox.py` 与源码哈希一致。真实 Worker 编程、Main 验收和结果集成仍是 G2 的关键准入项。
 
 ## CI 结果
 
@@ -63,7 +63,7 @@
 
 为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。本地同脚本故障注入通过。该检查尚未由新的可见远端运行确认，远端状态保持 NOT VERIFIED。既有机器可读准备记录见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
 
-GitHub Actions 公开页面确认 `a0526ca` 对应 run #5（`46236989612`）和当前基线 `7a839ce` 对应 run #10（`46247905987`）均在 `Prepare embedded Python Runtime and verify cache recovery` 失败，退出码为 1。匿名 API 返回 403 rate limit，GitHub 页面显示完整日志需登录，因此托管 Runner 的具体异常仍未核实。相同损坏缓存场景在本机通过，不能据此确定 CI 根因。[CI 状态记录](evidence/g2-ci-runs-2026-11-29.json)。
+GitHub Actions 的 run #5、#10 和基线 `6ed1d03` 对应的 run #11 均在 `Prepare embedded Python Runtime and verify cache recovery` 步骤失败。已读取的托管 Runner 日志显示，`Expand-Archive` 调用了 Runner 所带 .NET Framework 不支持的 `ZipFile.ExtractToDirectory` 三参数重载。`prepare-runtime.ps1` 现改用 `runtime-archive.psm1` 逐项解压，并在写入前拒绝绝对路径、盘符路径及逃逸目标目录的 ZIP 条目。Windows PowerShell 5.1.26100.9818 与 PowerShell Core 7.6.9 的解压和路径穿越回归均通过，完整 Runtime 准备在两者下均成功，Python 3.14.10 SHA-256 为 `90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159`。使用该 Runtime 的 Python 全量测试为 113/113 通过。修复尚未推送，新的 GitHub Actions 结果待复核。[CI 状态记录](evidence/g2-ci-runs-2026-11-29.json)、[PowerShell 解压测试](evidence/g2-runtime-extraction-windows-powershell-2026-11-29.log)、[PowerShell Core 解压测试](evidence/g2-runtime-extraction-powershell-core-2026-11-29.log)、[完整 Python 测试](evidence/g2-python-tests-runtime-extraction-fix-2026-11-29.log)。
 
 ## 后续 G2 验收条件
 
@@ -71,7 +71,7 @@ GitHub Actions 公开页面确认 `a0526ca` 对应 run #5（`46236989612`）和�
 2. 通过桌面 Host 完成一个有限范围的 Worker 编程任务，并证明 Main 收到 Worker 结果。
 3. 让 Main 对真实 Diff 执行独立验收，记录基线 SHA、结果 SHA、测试退出码和集成决定。
 4. 对活动 Worker 执行 Host 崩溃注入，确认任务恢复为 `interrupted`，且不会重放模型或工具副作用。
-5. 检查新的 GitHub Actions 运行结果。只有实际运行通过才能记录 CI PASS。
+5. 推送 Runtime 解压修复并检查新的 GitHub Actions 运行结果。只有实际运行通过才能记录 CI PASS。
 
 G2 保持 **NOT VERIFIED**，本报告不授权进入 G3。
 

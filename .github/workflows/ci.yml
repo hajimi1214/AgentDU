@@ -58,6 +58,16 @@ jobs:
         working-directory: desktop
         run: pnpm run build
 
+      - name: Test Runtime archive extraction with Windows PowerShell
+        working-directory: desktop
+        shell: powershell
+        run: .\scripts\tests\test-runtime-archive-extraction.ps1
+
+      - name: Test Runtime archive extraction with PowerShell Core
+        working-directory: desktop
+        shell: pwsh
+        run: ./scripts/tests/test-runtime-archive-extraction.ps1
+
       - name: Seed invalid embedded Python cache for recovery check
         shell: pwsh
         run: |

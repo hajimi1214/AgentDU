@@ -1,0 +1,1 @@
+PASS: nested archive entries extract correctly and path traversal is rejected.

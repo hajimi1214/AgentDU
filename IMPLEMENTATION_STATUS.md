@@ -11,7 +11,7 @@
 | G0 仓库审计与基线 | CONDITIONAL PASS | 当前代码、分支、远端、测试基线、真实 Provider 工作流及隔离 profile 验收均有证据。原用户 profile 相对 2026-11-28 清单的 1 个新增文件和 20 个哈希差异早于本轮隔离验收，历史来源未归因。本轮隔离 profile 验收没有修改源 profile，详见 D2/G0 收尾报告。 |
 | G1 桌面基础能力稳定化 | PASS | A–F 全部通过。源码基线 Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建、AppContainer 验证、最新重建 NSIS 包隔离安装、Provider 安全和注入、Main/Host 崩溃恢复、真实 Responses 请求、跨文件编程、UI 取消与后续恢复均有证据。最新安装包应用载荷与已做崩溃和编程验证的载荷逐文件哈希一致。详见 2026-11-29 G1 报告。 |
 | D2 单模型桌面编程工作台 | PASS | 独立验收通过。真实 Provider 跨文件任务、测试与 Diff、流式取消后继续请求、真实模型任务崩溃恢复、已有模型会话重启恢复及最新 NSIS 隔离启动均有证据，详见 D2/G0 收尾报告。 |
-| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 已接入现有 `AutonomousCoordinator`，以本地 Provider 夹具验证咨询 Worker、编码 Worker 隔离 Worktree 文件变更、Main 读取 Diff、审批验收和结果集成，以及会话事件、任务存储、配置刷新、重启读取和 Host 崩溃恢复。真实 Provider 桌面编程任务尚未验证。Renderer 多 Agent 监督界面属于 G4。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 已接入现有 `AutonomousCoordinator`，以本地 Provider 夹具验证咨询 Worker、编码 Worker 隔离 Worktree 文件变更、Main 读取 Diff、审批验收和结果集成，以及会话事件、任务存储、配置刷新、重启读取和 Host 崩溃恢复。真实 Provider 桌面编程任务尚未验证。Runtime ZIP 解压 CI 根因已定位并完成本机修复，远端重跑待提交后核实。Renderer 多 Agent 监督界面属于 G4。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
 | G3 多 Agent 并行执行 | NOT VERIFIED | CLI 协调器有 Worker、依赖和隔离 Worktree 逻辑。桌面并行执行未验收。 |
 | G4 桌面多 Agent 工作台 | NOT VERIFIED | 桌面 Agent、Worker、任务依赖、审批与集成审查界面未完整实现。 |
 | G5 自主协作与独立验证 | NOT VERIFIED | 桌面端和真实 Provider 组合未通过自主委派、审核、整合与重新规划验收。 |

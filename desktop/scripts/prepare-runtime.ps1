@@ -68,7 +68,8 @@ if (Test-Path -LiteralPath $runtimeRoot) {
 }
 
 New-Item -ItemType Directory -Path $pythonRoot -Force | Out-Null
-Expand-Archive -LiteralPath $archivePath -DestinationPath $pythonRoot -Force
+Import-Module (Join-Path $PSScriptRoot "runtime-archive.psm1") -Force
+Expand-AgentDuRuntimeArchive -ArchivePath $archivePath -DestinationPath $pythonRoot
 
 $pythonPathFile = Join-Path $pythonRoot "python314._pth"
 if (-not (Test-Path -LiteralPath $pythonPathFile -PathType Leaf)) {

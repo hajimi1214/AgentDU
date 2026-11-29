@@ -29,6 +29,27 @@
   "localCorruptCacheRecovery": {
     "status": "pass",
     "evidence": "g2-runtime-corrupt-cache-recovery-2026-11-29.log",
-    "interpretation": "The local recovery test does not identify the hosted-runner failure cause."
+    "interpretation": "This earlier local recovery test did not identify the hosted-runner failure cause. Run 11 detailed logs later identified a PowerShell/.NET ZIP extraction overload mismatch."
+  },
+  "latestFailureDiagnosis": {
+    "runNumber": 11,
+    "commit": "6ed1d03",
+    "status": "failure",
+    "job": "windows-validation",
+    "failedStep": "Prepare embedded Python Runtime and verify cache recovery",
+    "error": "Expand-Archive invoked a ZipFile.ExtractToDirectory overload with an Encoding parameter that is unsupported by the runner's .NET Framework.",
+    "runId": null,
+    "details": "The detailed job log was inspected during the 2026-11-29 audit. Its run ID was not retained in this evidence file."
+  },
+  "localRuntimeExtractionFix": {
+    "status": "pass",
+    "pythonRuntime": "3.14.10",
+    "pythonRuntimeSha256": "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159",
+    "windowsPowerShell": "5.1.26100.9818",
+    "powerShellCore": "7.6.9",
+    "archiveExtractionTest": "pass in both PowerShell versions, including path traversal rejection",
+    "runtimePreparation": "pass in both PowerShell versions",
+    "pythonTests": "113/113 passed",
+    "remoteRerun": "pending push"
   }
 }
