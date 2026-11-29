@@ -1,0 +1,169 @@
+  • electron-builder  version=26.18.0 os=10.0.26200
+  • loaded configuration  file=package.json ("build" field)
+  • effective config  config=directories:
+  output: release/ci-debug-local-2026-11-29
+  buildResources: build
+appId: com.agentdu.desktop
+productName: AgentDU
+asar: true
+files:
+  - filter:
+      - dist-electron/**/*
+      - dist/renderer/**/*
+      - package.json
+extraResources:
+  - from: build/runtime
+    to: agentdu-runtime
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: AgentDU-Setup-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+electronDist: ./node_modules/electron/dist
+
+  • author is missed in the package.json  appPackageFile=C:\AgentDU\desktop\package.json
+  • identified pnpm workspace root  path=C:\AgentDU\desktop
+  • detected workspace root for project using lock file  pm=pnpm config=undefined resolved=C:\AgentDU\desktop projectDir=C:\AgentDU\desktop
+  • no event listeners found  event=beforePack
+  • executing @electron/rebuild  electronVersion=45.4.1 arch=x64 buildFromSource=false workspaceRoot=C:\AgentDU\desktop projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=45.4.1 appOutDir=release\ci-debug-local-2026-11-29\win-unpacked
+  • using custom unpacked Electron distribution  electronDist=node_modules\electron\dist
+  • copying unpacked Electron  source=C:\AgentDU\desktop\node_modules\electron\dist destination=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\win-unpacked
+  • copying         src=C:\AgentDU\desktop\node_modules\electron\dist destination=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\win-unpacked
+  • no event listeners found  event=afterExtract
+  • searching for node modules  pm=pnpm searchDir=C:\AgentDU\desktop
+  • node modules collection complete  packageName=agentdu-desktop depCount=5
+  • collected node modules  pm=pnpm searchDir=C:\AgentDU\desktop depCount=5
+  • identified module  dep=@fontsource-variable/dm-sans from=node_modules\.pnpm\@fontsource-variable+dm-sans@5.3.0\node_modules\@fontsource-variable\dm-sans to=release\ci-debug-local-2026-11-29\win-unpacked\resources\app\node_modules\@fontsource-variable\dm-sans filesCount=26
+  • identified module  dep=@fontsource/ibm-plex-mono from=node_modules\.pnpm\@fontsource+ibm-plex-mono@5.3.0\node_modules\@fontsource\ibm-plex-mono to=release\ci-debug-local-2026-11-29\win-unpacked\resources\app\node_modules\@fontsource\ibm-plex-mono filesCount=242
+  • identified module  dep=react from=node_modules\.pnpm\react@19.2.0\node_modules\react to=release\ci-debug-local-2026-11-29\win-unpacked\resources\app\node_modules\react filesCount=26
+  • identified module  dep=react-dom from=node_modules\.pnpm\react-dom@19.2.0_react@19.2.0\node_modules\react-dom to=release\ci-debug-local-2026-11-29\win-unpacked\resources\app\node_modules\react-dom filesCount=42
+  • identified module  dep=scheduler from=node_modules\.pnpm\scheduler@0.27.0\node_modules\scheduler to=release\ci-debug-local-2026-11-29\win-unpacked\resources\app\node_modules\scheduler filesCount=14
+  • updating asar integrity executable resource  executablePath=release\ci-debug-local-2026-11-29\win-unpacked\AgentDU.exe
+  • copying files using pattern  matcher=from: C:\AgentDU\desktop\build\runtime, to: C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\win-unpacked\resources\agentdu-runtime, patterns: **/*
+  • copying         src=C:\AgentDU\desktop\build\runtime destination=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\win-unpacked\resources\agentdu-runtime
+  • no code signing certificate configured, signing is skipped  path=release\ci-debug-local-2026-11-29\win-unpacked\resources\agentdu-runtime\python\python.exe
+  • no code signing certificate configured, signing is skipped  path=release\ci-debug-local-2026-11-29\win-unpacked\resources\agentdu-runtime\python\pythonw.exe
+  • getPublishConfigsForUpdateInfo: no publishConfigs, detect using repository info
+  • default Electron icon is used  reason=application icon is not set
+  • no code signing certificate configured, signing is skipped  path=release\ci-debug-local-2026-11-29\win-unpacked\AgentDU.exe
+resource-edit&sign: 0s 320ms
+  • no event listeners found  event=afterSign
+  • building        target=nsis file=release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe archs=x64 oneClick=false perMachine=false
+  • no event listeners found  event=artifactBuildStarted
+  • using cached artifact - cache valid  file=7zip-win-x64.tar.gz path=C:\Users\ASUS\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt
+  • executing       file=C:\Users\ASUS\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=a -bd -mx=9 -md=1m -mtc=off -ms=off -mf=BCJ -mtm=off -mta=off C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z . -xr!*.avi -xr!*.mov -xr!*.m4v -xr!*.mp4 -xr!*.m4p -xr!*.qt -xr!*.mkv -xr!*.webm -xr!*.vmdk cwd=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\win-unpacked
+nsis package, x64: 14s 909ms
+  • using cached artifact - cache valid  file=nsis-3.0.4.1.7z path=C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n
+  • no code signing certificate configured, signing is skipped  path=C:\Users\ASUS\AppData\Local\Temp\t-vVt56h\elevate-staging-2\resources\elevate.exe
+  • executing       file=C:\Users\ASUS\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=a -bd -mx=9 -md=1m -mtc=off -ms=off -mf=BCJ -mtm=off -mta=off C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z resources/elevate.exe cwd=C:\Users\ASUS\AppData\Local\Temp\t-vVt56h\elevate-staging-2
+  • using cached artifact - cache valid  file=nsis-resources-3.4.1.7z path=C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-resources-3.4.1\nsis-resources-3.4.1-2jx2y
+  • spawning        command=C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\Bin\makensis.exe -WX -INPUTCHARSET UTF8 -DAPP_ID=com.agentdu.desktop -DAPP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DUNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DPRODUCT_NAME=AgentDU -DPRODUCT_FILENAME=AgentDU -DAPP_FILENAME=AgentDU -DAPP_DESCRIPTION=AgentDU local-first desktop application -DVERSION=0.1.0 -DPROJECT_DIR=C:\AgentDU\desktop -DBUILD_RESOURCES_DIR=C:\AgentDU\desktop\build -DAPP_PACKAGE_NAME=agentdu-desktop -DAPP_64=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_HASH=5F3B9DDF7C357CE216A350A993B3C9F52DACDFC43920DF6331FAFCB0F792EF13267DF1451F05CEBF0B04A844573B7AEB16309B4415DA0D63194DECE6FF260218 -DAPP_64_UNPACKED_SIZE=400287 -DAPP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe -DCOMPRESSION_METHOD=7z -DMULTIUSER_INSTALLMODE_ALLOW_ELEVATION -DINSTALL_MODE_PER_ALL_USERS_REQUIRED -DallowToChangeInstallationDirectory -DSHORTCUT_NAME=AgentDU -DUNINSTALL_DISPLAY_NAME=AgentDU 0.1.0 -DMUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DMUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DESTIMATED_SIZE=400287 -DCOMPRESS=auto -DBUILD_UNINSTALLER -DUNINSTALLER_OUT_FILE=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.__uninstaller.exe -XOutFile "C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe" -XVIProductVersion 0.1.0.0 -XVIAddVersionKey /LANG=1033 ProductName "AgentDU" -XVIAddVersionKey /LANG=1033 ProductVersion "0.1.0" -XVIAddVersionKey /LANG=1033 LegalCopyright "Copyright © 2026 AgentDU" -XVIAddVersionKey /LANG=1033 FileDescription "AgentDU local-first desktop application" -XVIAddVersionKey /LANG=1033 FileVersion "0.1.0" -XUnicode true -XSetCompressor zlib - cwd=C:\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\templates\nsis
+Command line defined: "APP_ID=com.agentdu.desktop"
+Command line defined: "APP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+Command line defined: "UNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+Command line defined: "PRODUCT_NAME=AgentDU"
+Command line defined: "PRODUCT_FILENAME=AgentDU"
+Command line defined: "APP_FILENAME=AgentDU"
+Command line defined: "APP_DESCRIPTION=AgentDU local-first desktop application"
+Command line defined: "VERSION=0.1.0"
+Command line defined: "PROJECT_DIR=C:\AgentDU\desktop"
+Command line defined: "BUILD_RESOURCES_DIR=C:\AgentDU\desktop\build"
+Command line defined: "APP_PACKAGE_NAME=agentdu-desktop"
+Command line defined: "APP_64=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z"
+Command line defined: "APP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z"
+Command line defined: "APP_64_HASH=5F3B9DDF7C357CE216A350A993B3C9F52DACDFC43920DF6331FAFCB0F792EF13267DF1451F05CEBF0B04A844573B7AEB16309B4415DA0D63194DECE6FF260218"
+Command line defined: "APP_64_UNPACKED_SIZE=400287"
+Command line defined: "APP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe"
+Command line defined: "COMPRESSION_METHOD=7z"
+Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+Command line defined: "allowToChangeInstallationDirectory"
+Command line defined: "SHORTCUT_NAME=AgentDU"
+Command line defined: "UNINSTALL_DISPLAY_NAME=AgentDU 0.1.0"
+Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "ESTIMATED_SIZE=400287"
+Command line defined: "COMPRESS=auto"
+Command line defined: "BUILD_UNINSTALLER"
+Command line defined: "UNINSTALLER_OUT_FILE=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.__uninstaller.exe"
+Processing config: C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\nsisconf.nsh
+Processing script file: "<stdin>" (UTF8)
+
+Processed 1 file, 9 command line commands, writing output (x86-unicode):
+
+Output: "C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe"
+Install: 0 pages (0 bytes), 1 section (16408 bytes), 31 instructions (868 bytes), 2928 strings (24064 bytes), 26 language tables (4316 bytes).
+Uninstall: 4 pages (320 bytes), 1 section (16408 bytes), 2105 instructions (58940 bytes), 8556 strings (110088 bytes), 26 language tables (8788 bytes).
+
+Using zlib compression.
+
+EXE header size:               57856 / 39424 bytes
+Install code:                   9823 / 46056 bytes
+Install data:                      0 / 8 bytes
+Uninstall code+data:          122106 / 127406 bytes
+CRC (0x442826EC):                  4 / 4 bytes
+
+Total size:                   189789 / 212898 bytes (89.1%)
+  • executing       file=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe args= env={
+  "__COMPAT_LAYER": "RunAsInvoker"
+}
+  • executed        file=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe
+  • no code signing certificate configured, signing is skipped  path=release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.__uninstaller.exe
+  • spawning        command=C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\Bin\makensis.exe -WX -INPUTCHARSET UTF8 -DAPP_ID=com.agentdu.desktop -DAPP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DUNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DPRODUCT_NAME=AgentDU -DPRODUCT_FILENAME=AgentDU -DAPP_FILENAME=AgentDU -DAPP_DESCRIPTION=AgentDU local-first desktop application -DVERSION=0.1.0 -DPROJECT_DIR=C:\AgentDU\desktop -DBUILD_RESOURCES_DIR=C:\AgentDU\desktop\build -DAPP_PACKAGE_NAME=agentdu-desktop -DAPP_64=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_HASH=5F3B9DDF7C357CE216A350A993B3C9F52DACDFC43920DF6331FAFCB0F792EF13267DF1451F05CEBF0B04A844573B7AEB16309B4415DA0D63194DECE6FF260218 -DAPP_64_UNPACKED_SIZE=400287 -DAPP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe -DCOMPRESSION_METHOD=7z -DMULTIUSER_INSTALLMODE_ALLOW_ELEVATION -DINSTALL_MODE_PER_ALL_USERS_REQUIRED -DallowToChangeInstallationDirectory -DSHORTCUT_NAME=AgentDU -DUNINSTALL_DISPLAY_NAME=AgentDU 0.1.0 -DMUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DMUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DESTIMATED_SIZE=400287 -DCOMPRESS=auto -DUNINSTALLER_OUT_FILE=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.__uninstaller.exe -XOutFile "C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe" -XVIProductVersion 0.1.0.0 -XVIAddVersionKey /LANG=1033 ProductName "AgentDU" -XVIAddVersionKey /LANG=1033 ProductVersion "0.1.0" -XVIAddVersionKey /LANG=1033 LegalCopyright "Copyright © 2026 AgentDU" -XVIAddVersionKey /LANG=1033 FileDescription "AgentDU local-first desktop application" -XVIAddVersionKey /LANG=1033 FileVersion "0.1.0" -XUnicode true -XSetCompressor zlib - cwd=C:\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\templates\nsis
+Command line defined: "APP_ID=com.agentdu.desktop"
+Command line defined: "APP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+Command line defined: "UNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+Command line defined: "PRODUCT_NAME=AgentDU"
+Command line defined: "PRODUCT_FILENAME=AgentDU"
+Command line defined: "APP_FILENAME=AgentDU"
+Command line defined: "APP_DESCRIPTION=AgentDU local-first desktop application"
+Command line defined: "VERSION=0.1.0"
+Command line defined: "PROJECT_DIR=C:\AgentDU\desktop"
+Command line defined: "BUILD_RESOURCES_DIR=C:\AgentDU\desktop\build"
+Command line defined: "APP_PACKAGE_NAME=agentdu-desktop"
+Command line defined: "APP_64=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\agentdu-desktop-0.1.0-x64.nsis.7z"
+Command line defined: "APP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z"
+Command line defined: "APP_64_HASH=5F3B9DDF7C357CE216A350A993B3C9F52DACDFC43920DF6331FAFCB0F792EF13267DF1451F05CEBF0B04A844573B7AEB16309B4415DA0D63194DECE6FF260218"
+Command line defined: "APP_64_UNPACKED_SIZE=400287"
+Command line defined: "APP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe"
+Command line defined: "COMPRESSION_METHOD=7z"
+Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+Command line defined: "allowToChangeInstallationDirectory"
+Command line defined: "SHORTCUT_NAME=AgentDU"
+Command line defined: "UNINSTALL_DISPLAY_NAME=AgentDU 0.1.0"
+Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+Command line defined: "ESTIMATED_SIZE=400287"
+Command line defined: "COMPRESS=auto"
+Command line defined: "UNINSTALLER_OUT_FILE=C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.__uninstaller.exe"
+Processing config: C:\Users\ASUS\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\nsisconf.nsh
+Processing script file: "<stdin>" (UTF8)
+
+Processed 1 file, 9 command line commands, writing output (x86-unicode):
+
+Output: "C:\AgentDU\desktop\release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe"
+Install: 4 pages (256 bytes), 1 section (16408 bytes), 2281 instructions (63868 bytes), 10251 strings (123218 bytes), 26 language tables (9412 bytes).
+
+Using zlib compression.
+
+EXE header size:               59904 / 39424 bytes
+Install code:                  48047 / 213626 bytes
+Install data:              134575135 / 135023862 bytes
+CRC (0x902573F9):                  4 / 4 bytes
+
+Total size:                134683090 / 135276916 bytes (99.5%)
+  • no code signing certificate configured, signing is skipped  path=release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe
+  • building block map  blockMapFile=release\ci-debug-local-2026-11-29\AgentDU-Setup-0.1.0-x64.exe.blockmap
+  • no event listeners found  event=artifactBuildCompleted
+  • no event listeners found  event=artifactBuildCompleted
+  • getPublishConfigsForUpdateInfo: no publishConfigs, detect using repository info

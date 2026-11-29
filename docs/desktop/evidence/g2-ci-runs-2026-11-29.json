@@ -46,6 +46,17 @@
       "jobDuration": "1m 32s",
       "details": "The public job page exposes the failed step and exit code 1. Detailed logs require GitHub sign-in.",
       "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46257567527"
+    },
+    {
+      "runId": "46259502790",
+      "runNumber": 13,
+      "commit": "6a80326",
+      "status": "failure",
+      "failedStep": "Build Windows NSIS installer",
+      "job": "windows-validation",
+      "jobId": "141335691969",
+      "details": "The public job page confirms Runtime preparation and both archive extraction tests passed. The NSIS installer step failed with exit code 1. Detailed logs require GitHub sign-in.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46259502790"
     }
   ],
   "localCorruptCacheRecovery": {
@@ -72,13 +83,23 @@
     "archiveExtractionTest": "pass in both PowerShell versions, including path traversal rejection",
     "runtimePreparation": "pass in both PowerShell versions",
     "pythonTests": "113/113 passed",
-    "remoteRerun": "run 12 passed Runtime preparation and failed at the NSIS installer build"
+    "remoteRerun": "runs 12 and 13 passed Runtime preparation and failed at the NSIS installer build"
   },
   "localNsisBuild": {
     "status": "pass",
     "command": "pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-repro-g2-2026-11-29",
     "installerSha256": "625CE323EF5717C66168D36C1E9959CE94A0BA1413A4F854ACC2184538BA94AA",
     "evidence": "g2-nsis-local-ci-repro-2026-11-29.log",
-    "interpretation": "The same electron-builder command succeeds locally. This does not identify the hosted-runner failure cause."
+    "interpretation": "The same electron-builder command succeeds locally. This does not identify the hosted-runner failure cause. Run 14 adds debug output and a step-summary tail for diagnosis."
+  },
+  "localNsisDebugBuild": {
+    "status": "pass",
+    "debugEnvironment": "DEBUG=electron-builder",
+    "installerSha256": "D2E30E9F945AE096654BE50F56F57D812EA321F73422674A1DBB512F66130E53",
+    "evidence": "g2-nsis-debug-local-verified-2026-11-29.log"
+  },
+  "ciDiagnostics": {
+    "status": "added",
+    "change": "Set DEBUG=electron-builder and add the final 80 output lines to the GitHub Actions step summary when the NSIS build fails."
   }
 }
