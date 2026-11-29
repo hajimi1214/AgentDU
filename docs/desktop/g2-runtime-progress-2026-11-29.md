@@ -43,7 +43,7 @@
 
 ## CI 结果
 
-远端 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败。公开页面只展示退出码，日志读取受匿名 API 限流和 Windows 浏览器自动审查限制。运行 `46230971729` 在安装包构建步骤失败，本机同一源码的 NSIS 构建和打包 Host 冒烟测试通过。CI 已把 Desktop 构建、内嵌 Python Runtime 准备和 NSIS 构建拆成独立步骤，并使用 `release/ci` 输出路径，等待新的远端运行定位结果。工作流在打包后使用内嵌 Python Runtime 运行全量 Python 测试。本机相同环境的全量测试为 111/111 通过。
+远端 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败。公开页面只展示退出码，日志读取受匿名 API 限流和 Windows 浏览器自动审查限制。运行 `46230971729` 在安装包构建步骤失败，拆分后的运行 `46232530680` 确认失败发生在内嵌 Python Runtime 准备步骤。本机同一源码的 NSIS 构建和打包 Host 冒烟测试通过，Python.org 上的 Runtime 包 SHA-256 匹配项目预期。下载脚本现增加三次有限重试、超时、失败残片清理和明确错误输出。CI 使用独立 `release/ci` 输出路径，并在打包后通过内嵌 Runtime 执行全量 Python 套件。新的远端结果待验证，本机全量 Python 套件为 111/111 通过。
 
 ## 后续 G2 验收条件
 

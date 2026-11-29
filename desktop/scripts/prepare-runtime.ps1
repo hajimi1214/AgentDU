@@ -12,7 +12,22 @@ $expectedSha256 = "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4
 
 New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
 if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
-    Invoke-WebRequest -Uri $pythonUrl -OutFile $archivePath
+    $maximumDownloadAttempts = 3
+    for ($attempt = 1; $attempt -le $maximumDownloadAttempts; $attempt++) {
+        try {
+            Write-Output "Downloading the embedded Python Runtime package (attempt $attempt of $maximumDownloadAttempts)."
+            Invoke-WebRequest -Uri $pythonUrl -OutFile $archivePath -TimeoutSec 120 -UseBasicParsing -ErrorAction Stop
+            break
+        } catch {
+            if (Test-Path -LiteralPath $archivePath -PathType Leaf) {
+                Remove-Item -LiteralPath $archivePath -Force
+            }
+            if ($attempt -eq $maximumDownloadAttempts) {
+                throw "Could not download the embedded Python Runtime package after $maximumDownloadAttempts attempts: $($_.Exception.Message)"
+            }
+            Start-Sleep -Seconds (3 * $attempt)
+        }
+    }
 }
 
 $hashAlgorithm = [System.Security.Cryptography.SHA256]::Create()
@@ -24,6 +39,7 @@ try {
     $hashAlgorithm.Dispose()
 }
 if ($actualSha256 -ne $expectedSha256) {
+    Remove-Item -LiteralPath $archivePath -Force
     throw "Python embeddable package SHA-256 mismatch. Expected $expectedSha256, got $actualSha256."
 }
 
