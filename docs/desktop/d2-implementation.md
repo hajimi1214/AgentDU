@@ -2,9 +2,11 @@
 
 日期：2026-11-27（Asia/Shanghai）
 
-## 状态
+> 2026-11-29 独立复核已使用 G1 后续证据完成 D2 验收，当前结论为 PASS。本文保留 2026-11-27 的实施过程和当日未验收状态。最终需求追踪与 G0 遗留处置见 [D2/G0 收尾报告](d2-closeout-2026-11-29.md)。
 
-**D2 尚未通过独立验收。** 本地工作区已实现单模型工作台主要路径，自动化与 Windows AppContainer 集成测试通过。修复了真实冷启动时的 Runtime 就绪竞态，并生成、安装和启动了 D2 Windows 包。针对当前配置增加了 OpenAI-compatible Responses API 支持，覆盖文本输入、流式事件、函数调用和函数结果续传，同时保留 Chat Completions 默认行为。Renderer UI 取消先后在较早 NSIS 包和当前源码包的 unpacked 分发副本中验证，2026-11-27 又在最新 NSIS 安装版中通过 UI 取消受控自检任务，并核对会话 JSONL 终态和 Host 关闭日志。AgentDU 当前没有真实 Provider 档案或凭据。新源码包副本已验证最近项目与空白会话恢复。真实 Provider 任务、已有模型对话恢复仍未完成。受控自检不能作为真实 Provider 任务证据。
+## 2026-11-27 状态（历史）
+
+**当日 D2 尚未通过独立验收。** 本地工作区已实现单模型工作台主要路径，自动化与 Windows AppContainer 集成测试通过。修复了真实冷启动时的 Runtime 就绪竞态，并生成、安装和启动了 D2 Windows 包。针对当时配置增加了 OpenAI-compatible Responses API 支持，覆盖文本输入、流式事件、函数调用和函数结果续传，同时保留 Chat Completions 默认行为。Renderer UI 取消先后在较早 NSIS 包和当前源码包的 unpacked 分发副本中验证，2026-11-27 又在最新 NSIS 安装版中通过 UI 取消受控自检任务，并核对会话 JSONL 终态和 Host 关闭日志。当日 AgentDU 没有真实 Provider 档案或凭据。新源码包副本已验证最近项目与空白会话恢复。真实 Provider 任务、已有模型对话恢复仍未完成。受控自检不能作为真实 Provider 任务证据。
 
 本轮修复从 `c61933a667b6e044cc9cf2e50a732288824eea72` 开始。D2 仍未通过独立验收。
 
@@ -98,13 +100,15 @@
 - 恢复后的 [会话 JSONL](evidence/d2-nsis-active-task-recovery-2026-11-27-session.jsonl) 记录唯一的 `task.interrupted` 终态。打包 Host 协议复核记录见 [Host 协议 JSONL](evidence/d2-nsis-active-task-recovery-2026-11-27-host-protocol.jsonl)，连续两次恢复请求均返回 `already_terminal`。对应 Host stderr 记录见 [Host 日志](evidence/d2-nsis-active-task-recovery-2026-11-27-host-stderr.log)。Python 回归测试也覆盖重复恢复、保留已有终态、Host 重启后的会话恢复和单一终态事件。
 - 该安装版故障注入使用受控测试任务，没有调用真实 Provider 或修改真实项目代码。真实模型任务中的故障恢复仍待验证。
 
-## 仍未验证的 D2 验收项
+## 截至 2026-11-27 仍未验证的 D2 验收项
+
+以下缺项是该日记录的历史状态，后续补充证据和独立结论见本页开头的收尾报告。
 
 - AgentDU 当前 Windows 安全 Provider 档案为空。用户提供的 Codex 配置使用 `wire_api = "responses"`，现已实现对应适配。用户给定 Endpoint 的未认证 `/models` 请求返回 HTTP 401。未读取或复用 Codex 凭据。真实 Provider 连通性、跨文件模型修改、真实测试修复、真实 Git Diff 审查和已有模型对话恢复均未执行。
 - 较早 NSIS 安装版的 Electron 主进程和 Runtime Host 已联合启动，Runtime 在线。安装版最近项目和 Git 状态已复验并保存截图。新源码包的 Provider 设置表单和 Responses 选项已目视复核。
 - 已验证较早 NSIS 包安装、带空格路径、embedded Python 启动、Host 初始化和关闭，以及最近项目与 Git 状态恢复。新源码 NSIS 包已安装到隔离的含空格路径并启动，受限 `PATH` 下 Runtime 在线且使用包内 Python。较早的人工取消包使用 60 秒间隔，当前源码使用 6 秒间隔。
 - 已验证最新 NSIS 安装版正常关闭、Runtime 有序退出、空闲 Host 异常退出后的 UI 重启与重新连接、Renderer UI 取消受控任务，以及受控活动任务在 Host 崩溃后的终态恢复。真实 Provider 任务、真实模型运行中断恢复和已有模型对话恢复仍未验证。
 
-## 当前结论
+## 截至 2026-11-27 的历史结论
 
-D2 的主要桌面工作流和 Runtime IPC 已经落地，Python 94 项测试、Desktop 19 项测试和生产构建通过。最新 NSIS 安装版已验证空闲 Host 重启恢复，也通过受控活动任务的 Host 崩溃注入验证 `task.interrupted` 持久化、重复恢复幂等和任务不自动重放。新源码包隔离 profile 恢复了最近项目与空白会话。真实 Provider 编程任务、真实模型运行中断恢复和已有模型对话恢复仍未完成，因此 D2 继续为 NOT VERIFIED，不进入 D3。
+D2 的主要桌面工作流和 Runtime IPC 已经落地，Python 94 项测试、Desktop 19 项测试和生产构建通过。最新 NSIS 安装版已验证空闲 Host 重启恢复，也通过受控活动任务的 Host 崩溃注入验证 `task.interrupted` 持久化、重复恢复幂等和任务不自动重放。新源码包隔离 profile 恢复了最近项目与空白会话。真实 Provider 编程任务、真实模型运行中断恢复和已有模型对话恢复当时尚未完成，因此当日 D2 状态为 NOT VERIFIED。2026-11-29 的最终验收证据见 [D2/G0 收尾报告](d2-closeout-2026-11-29.md)。

@@ -2,6 +2,12 @@
 
 最近全量自动化验证日期为 2026-11-29。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`。Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建和 AppContainer 验证通过。G1 A–F 最终矩阵见 [G1 验收报告](docs/desktop/g1-closeout-2026-11-29.md)。真实 Provider 编程与 UI 取消恢复证据来自已验证的隔离安装版，该版应用载荷与最新重建 NSIS 包逐文件哈希一致。详情见[编程验收记录](docs/desktop/evidence/g1-real-provider-current-main-2026-11-29.json)和[取消恢复记录](docs/desktop/evidence/g1-real-provider-cancel-recovery-2026-11-29.json)。
 
+## D2/G0 收尾复核（2026-11-29）
+
+D2 独立验收状态为 PASS，G0 保持 CONDITIONAL PASS。需求追踪、真实 Provider 中断恢复、profile 差异处置和本轮新增 CI 见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。新增 [Windows GitHub Actions 工作流](.github/workflows/ci.yml) 会运行 Python、Desktop、TypeScript、AppContainer 和 NSIS 打包检查。
+
+当前工作树复核结果为 Python 编译通过，Python 全量 105 项运行结束且 103 项通过、2 项因系统 Python Runtime 目录 ACL 无法调整而跳过。使用内嵌 Runtime 的 AppContainer 专项测试 4/4 通过，Desktop 测试 19/19 通过，`pnpm run build` 与 Windows AppContainer 探针通过。最新 NSIS 实际安装证据引用同一实现源码基线的 G1 安装复验记录。新 CI 的远端运行结果以 GitHub Actions 实际运行状态为准。
+
 ## G1 2026-11-29 最终复验
 
 - Python 全量测试为 105/105，Desktop 测试为 19/19。TypeScript、Electron 构建、AppContainer 安全探针和内嵌 Python AppContainer 测试均通过。初次临时目录测试失败日志与修复后 4/4 通过日志均保留。

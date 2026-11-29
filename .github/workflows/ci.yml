@@ -1,0 +1,67 @@
+name: AgentDU CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-validation:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.0
+        with:
+          version: 11.25.0
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: Compile Python sources
+        run: python -m compileall -q src tests
+
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Run desktop tests
+        working-directory: desktop
+        run: pnpm test
+
+      - name: Verify Windows AppContainer isolation
+        working-directory: desktop
+        run: pnpm run verify:appcontainer
+
+      - name: Build Windows desktop installer
+        working-directory: desktop
+        run: pnpm run package:win
+
+      - name: Verify AppContainer with the bundled Python runtime
+        env:
+          AGENTDU_TEST_PYTHON_RUNTIME: ${{ github.workspace }}\desktop\build\runtime\python
+        run: python -m unittest discover -s tests -p test_windows_sandbox.py -v
