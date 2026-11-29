@@ -1,0 +1,4 @@
+$ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1
+Removing cached embedded Python Runtime package with unexpected SHA-256 e58bd8f49d5b7b148821788df93e546e466dee7632b465dad270d46f5d85b765.
+Downloading and validating the embedded Python Runtime package (attempt 1 of 3).
+Prepared isolated AgentDU Runtime with Python 3.14.10 (90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159).

@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "68a1fa3b82d5c95bc348b29d27d29454d1fbd435",
+  "test": "Local reproduction of the CI invalid embedded Python cache recovery step",
+  "result": "PASS",
+  "cacheFixture": {
+    "originalArchiveSha256": "90905E64A840557D8C1BC4F5B74DB3D7EE85E3FFB217611CAC1C7813ACEA4159",
+    "injectedInvalidArchiveSha256": "E58BD8F49D5B7B148821788DF93E546E466DEE7632B465DAD270D46F5D85B765",
+    "recoveredArchiveSha256": "90905E64A840557D8C1BC4F5B74DB3D7EE85E3FFB217611CAC1C7813ACEA4159",
+    "temporaryBackupRemoved": true
+  },
+  "prepareScript": {
+    "downloadAttempts": 1,
+    "pythonVersion": "3.14.10",
+    "isolatedMode": true,
+    "agentduHostImport": "PASS",
+    "sitecustomizeImport": "PASS"
+  },
+  "log": "g2-runtime-corrupt-cache-recovery-2026-11-29.log",
+  "remoteCi": "NOT VERIFIED"
+}

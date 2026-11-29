@@ -55,9 +55,11 @@
 
 本机复核发现准备脚本只在缓存文件不存在时下载。若已有缓存损坏，脚本会直接进入摘要校验并退出，重试分支不会运行。脚本现先校验缓存 SHA-256，丢弃不匹配缓存，并在每次下载后立即校验摘要。下载错误和摘要不匹配均进入三次有限重试，超时、失败残片清理和明确错误输出继续保留。该改动修复了缓存及下载结果的可恢复性，但不能单独证明它就是 GitHub Runner 上此次失败的原因。
 
+2026-11-29 本机按 CI 步骤注入了损坏的 Python Runtime ZIP 缓存。准备脚本识别错误摘要、删除缓存、首轮重新下载，并验证期望 SHA-256 与 Python Host 导入，结果 PASS。[运行日志](evidence/g2-runtime-corrupt-cache-recovery-2026-11-29.log)和[机器可读记录](evidence/g2-runtime-cache-recovery-local-2026-11-29.json)保存了实际摘要。该本地结果不替代 GitHub-hosted Runner 的运行结果。
+
 本轮在同一源码上运行 PowerShell Runtime 准备脚本，使用 SHA-256 为 `90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159` 的 Python 3.14.10 Runtime 完成准备与 Host 导入检查。Python 全量测试 111/111 通过，Desktop 测试 19/19 通过，TypeScript/Electron 构建及 Windows AppContainer 探针通过。Windows NSIS 安装包构建成功，SHA-256 为 `E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E`。各项本机日志见本目录下 `g2-*-post-runtime-prep-fix-2026-11-29.log`。本地成功不能替代远端运行结果。对故意损坏缓存的端到端故障注入未执行，因此重试恢复分支仍需验证。
 
-为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。该检查尚未由新的远端运行执行，状态待验证。机器可读的本轮本机证据见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
+为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。本地同脚本故障注入通过。该检查尚未由新的可见远端运行确认，远端状态保持 NOT VERIFIED。既有机器可读准备记录见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
 
 远端 CI 运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。提交 `a0526ca` 曾触发后续运行。本次复核尝试通过 GitHub 页面读取 CI 详情，被应用访问审批拦截，未改用其他方式。该提交及后续 Actions 的当前状态未核实，不记录为通过。后续需在允许的 GitHub 访问路径下检查失败步骤详情与最新运行。
 
