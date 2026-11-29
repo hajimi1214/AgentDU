@@ -13,7 +13,7 @@
 | TypeScript 检查和 Electron 生产构建 | PASS | [Desktop 构建](docs/desktop/evidence/g2-desktop-build-2026-11-29.log) |
 | Windows AppContainer 探针 | PASS | [AppContainer 探针](docs/desktop/evidence/g2-appcontainer-probe-2026-11-29.log) |
 
-Remote GitHub Actions run `46219715049` 在首次全量 Python 测试步骤失败。公开页面未给出失败断言。CI 已调整为在打包后使用内嵌 Python 运行全量测试，新的远端运行结果尚未确认。G2 真实 Provider Worker 编程与代码集成保持 NOT VERIFIED。
+Remote GitHub Actions run `46219715049` 在首次全量 Python 测试步骤失败。后续 run `46230971729` 在安装包构建步骤失败。本机相同源码的 NSIS 构建通过。CI 已拆分 Desktop 构建、内嵌 Runtime 准备和 NSIS 打包步骤，并使用独立 `release/ci` 输出路径。新运行结果尚待核对。G2 真实 Provider Worker 编程与代码集成保持 NOT VERIFIED。
 
 ## D2/G0 收尾复核（2026-11-29）
 

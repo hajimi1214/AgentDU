@@ -54,9 +54,17 @@ jobs:
         working-directory: desktop
         run: pnpm run verify:appcontainer
 
-      - name: Build Windows desktop installer
+      - name: Build Desktop application
         working-directory: desktop
-        run: pnpm run package:win
+        run: pnpm run build
+
+      - name: Prepare embedded Python Runtime
+        working-directory: desktop
+        run: pnpm run prepare:runtime
+
+      - name: Build Windows NSIS installer
+        working-directory: desktop
+        run: pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci
 
       - name: Run Python tests with the bundled Python runtime
         env:
