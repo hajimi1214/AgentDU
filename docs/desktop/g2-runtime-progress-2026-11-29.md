@@ -31,6 +31,7 @@
 | Worker 恢复事件修复后的 Desktop 回归 | PASS，19 项 | [Desktop 测试日志](evidence/g2-desktop-tests-post-worker-event-recovery-2026-11-29.log) |
 | Worker 恢复事件修复后的生产构建 | PASS，TypeScript 检查、Renderer 和 Electron 构建 | [Desktop 构建日志](evidence/g2-desktop-build-post-worker-event-recovery-2026-11-29.log) |
 | 恢复事件修复后的 Windows unpacked 包 | 已构建，尚未完成窗口级验收 | [构建清单](evidence/g2-worker-event-recovery-build-2026-11-29.json)。启动过的较早隔离包 Host 在线，但本轮 Computer Use 未获 AgentDU 窗口控制授权，没有通过界面打开项目或发送模型请求。 |
+| 新 unpacked 包内嵌 Python Host 回归 | PASS，25 项 | [打包 Runtime Host 测试](evidence/g2-packaged-runtime-host-tests-2026-11-29.log)。测试进程使用新包内 Python 3.14.10 启动 Host，覆盖协议、Worker 持久化与崩溃事件恢复。 |
 | 内嵌 Python AppContainer 专项复测 | 2 项 PASS，2 项因 Runtime ACL 跳过 | [复测日志](evidence/g2-appcontainer-bundled-runtime-post-worker-recovery-2026-11-29.log)。G1 有独立打包 Runtime 的 4/4 通过证据。 |
 
 自动化 Provider 夹具只验证协议和控制流。测试没有发送真实 Provider 请求，也没有让 Worker 修改代码。

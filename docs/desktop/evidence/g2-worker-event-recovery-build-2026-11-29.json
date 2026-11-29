@@ -16,7 +16,7 @@
     "packagedRuntimeFiles": 25,
     "sha256Mismatches": 0
   },
-  "runtimeLaunch": "NOT VERIFIED for this rebuilt artifact",
+  "runtimeLaunch": "PASS for the packaged Python Host test suite, 25/25 tests",
   "windowWorkflow": "NOT VERIFIED because Computer Use did not grant access to the AgentDU window",
   "providerRequests": 0
 }
