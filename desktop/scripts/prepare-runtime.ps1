@@ -10,37 +10,52 @@ $archivePath = Join-Path $cacheRoot "python-3.14.10-embed-amd64.zip"
 $pythonUrl = "https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip"
 $expectedSha256 = "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"
 
+function Get-ArchiveSha256([string]$path) {
+    $hashAlgorithm = [System.Security.Cryptography.SHA256]::Create()
+    $archiveStream = [System.IO.File]::OpenRead($path)
+    try {
+        return -join ($hashAlgorithm.ComputeHash($archiveStream) | ForEach-Object { $_.ToString("x2") })
+    } finally {
+        $archiveStream.Dispose()
+        $hashAlgorithm.Dispose()
+    }
+}
+
 New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
-if (-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) {
+$actualSha256 = $null
+if (Test-Path -LiteralPath $archivePath -PathType Leaf) {
+    $cachedSha256 = Get-ArchiveSha256 $archivePath
+    if ($cachedSha256 -eq $expectedSha256) {
+        $actualSha256 = $cachedSha256
+    } else {
+        Write-Output "Removing cached embedded Python Runtime package with unexpected SHA-256 $cachedSha256."
+        Remove-Item -LiteralPath $archivePath -Force
+    }
+}
+
+if ($null -eq $actualSha256) {
     $maximumDownloadAttempts = 3
     for ($attempt = 1; $attempt -le $maximumDownloadAttempts; $attempt++) {
         try {
-            Write-Output "Downloading the embedded Python Runtime package (attempt $attempt of $maximumDownloadAttempts)."
+            Write-Output "Downloading and validating the embedded Python Runtime package (attempt $attempt of $maximumDownloadAttempts)."
             Invoke-WebRequest -Uri $pythonUrl -OutFile $archivePath -TimeoutSec 120 -UseBasicParsing -ErrorAction Stop
+            $actualSha256 = Get-ArchiveSha256 $archivePath
+            if ($actualSha256 -ne $expectedSha256) {
+                throw "Python embeddable package SHA-256 mismatch. Expected $expectedSha256, got $actualSha256."
+            }
             break
         } catch {
+            $attemptError = $_.Exception.Message
+            Write-Output "Embedded Python Runtime attempt $attempt failed: $attemptError"
             if (Test-Path -LiteralPath $archivePath -PathType Leaf) {
                 Remove-Item -LiteralPath $archivePath -Force
             }
             if ($attempt -eq $maximumDownloadAttempts) {
-                throw "Could not download the embedded Python Runtime package after $maximumDownloadAttempts attempts: $($_.Exception.Message)"
+                throw "Could not download and validate the embedded Python Runtime package after $maximumDownloadAttempts attempts: $attemptError"
             }
             Start-Sleep -Seconds (3 * $attempt)
         }
     }
-}
-
-$hashAlgorithm = [System.Security.Cryptography.SHA256]::Create()
-$archiveStream = [System.IO.File]::OpenRead($archivePath)
-try {
-    $actualSha256 = -join ($hashAlgorithm.ComputeHash($archiveStream) | ForEach-Object { $_.ToString("x2") })
-} finally {
-    $archiveStream.Dispose()
-    $hashAlgorithm.Dispose()
-}
-if ($actualSha256 -ne $expectedSha256) {
-    Remove-Item -LiteralPath $archivePath -Force
-    throw "Python embeddable package SHA-256 mismatch. Expected $expectedSha256, got $actualSha256."
 }
 
 if (Test-Path -LiteralPath $runtimeRoot) {

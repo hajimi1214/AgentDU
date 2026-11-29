@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-29",
+  "sourceBaseline": "3f06eb3507e38f6a32a65581c3446f78626ebf33",
+  "runtimePreparation": {
+    "status": "pass",
+    "pythonVersion": "3.14.10",
+    "sha256": "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159",
+    "hostImportProbe": "pass",
+    "corruptCacheRecoveryCiTest": "pending"
+  },
+  "pythonTests": {
+    "status": "pass",
+    "passed": 111,
+    "log": "g2-python-tests-post-runtime-prep-fix-2026-11-29.log"
+  },
+  "desktopTests": {
+    "status": "pass",
+    "passed": 19,
+    "log": "g2-desktop-tests-post-runtime-prep-fix-2026-11-29.log"
+  },
+  "desktopBuild": {
+    "status": "pass",
+    "log": "g2-desktop-build-post-runtime-prep-fix-2026-11-29.log"
+  },
+  "appContainerProbe": {
+    "status": "pass",
+    "log": "g2-appcontainer-probe-post-runtime-prep-fix-2026-11-29.log"
+  },
+  "windowsInstaller": {
+    "status": "pass",
+    "path": "desktop/release/g2-ci-prepare-runtime-fix-2026-11-29/AgentDU-Setup-0.1.0-x64.exe",
+    "sha256": "E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E",
+    "sizeBytes": 134525642
+  },
+  "remoteCi": {
+    "status": "fail",
+    "runId": "46233379755",
+    "failedStep": "Prepare embedded Python Runtime",
+    "details": "The public run page exposes only exit code 1. Detailed logs were unavailable because unauthenticated GitHub API access was rate limited and the run page requires sign-in.",
+    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46233379755"
+  },
+  "limitations": [
+    "The retry branch for a deliberately corrupt cache has not yet been verified by a new remote CI run.",
+    "Local success does not verify the GitHub-hosted runner result.",
+    "G2 real Provider Worker code changes, Main acceptance, and integration remain NOT VERIFIED."
+  ]
+}

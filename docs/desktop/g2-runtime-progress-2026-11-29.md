@@ -1,6 +1,6 @@
 # G2 Desktop Runtime 集成进展
 
-复核日期为 2026-11-29。实现基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`。当前结论为 **NOT VERIFIED**。
+复核日期为 2026-11-29。Runtime 集成首段基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`，后续 CI 修复当前工作树基线记录于本报告更新提交。当前结论为 **NOT VERIFIED**。
 
 本轮完成 Desktop Host 与现有 `AutonomousCoordinator` 的首段集成。当前结果只证明本机 Provider 夹具下的 Host、Worker 和任务存储流程，不构成真实模型协作或 G2 验收通过证据。
 
@@ -43,7 +43,15 @@
 
 ## CI 结果
 
-远端 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败。公开页面只展示退出码，日志读取受匿名 API 限流和 Windows 浏览器自动审查限制。运行 `46230971729` 在安装包构建步骤失败，拆分后的运行 `46232530680` 确认失败发生在内嵌 Python Runtime 准备步骤。本机同一源码的 NSIS 构建和打包 Host 冒烟测试通过，Python.org 上的 Runtime 包 SHA-256 匹配项目预期。下载脚本现增加三次有限重试、超时、失败残片清理和明确错误输出。CI 使用独立 `release/ci` 输出路径，并在打包后通过内嵌 Runtime 执行全量 Python 套件。新的远端结果待验证，本机全量 Python 套件为 111/111 通过。
+远端 GitHub Actions 运行 `46219715049` 在 Python 测试步骤失败。公开页面只展示退出码，日志读取受匿名 API 限流和登录状态限制。运行 `46230971729` 在安装包构建步骤失败，拆分后的运行 `46232530680` 确认失败发生在内嵌 Python Runtime 准备步骤。本机同一源码的 NSIS 构建和打包 Host 冒烟测试通过，Python.org 上的 Runtime 包 SHA-256 匹配项目预期。`3f06eb3` 加入下载重试后，运行 `46233379755` 仍在相同步骤失败。失败页面未公开具体异常，本轮无法确认远端失败根因。
+
+本机复核发现准备脚本只在缓存文件不存在时下载。若已有缓存损坏，脚本会直接进入摘要校验并退出，重试分支不会运行。脚本现先校验缓存 SHA-256，丢弃不匹配缓存，并在每次下载后立即校验摘要。下载错误和摘要不匹配均进入三次有限重试，超时、失败残片清理和明确错误输出继续保留。该改动修复了缓存及下载结果的可恢复性，但不能单独证明它就是 GitHub Runner 上此次失败的原因。
+
+本轮在同一源码上运行 PowerShell Runtime 准备脚本，使用 SHA-256 为 `90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159` 的 Python 3.14.10 Runtime 完成准备与 Host 导入检查。Python 全量测试 111/111 通过，Desktop 测试 19/19 通过，TypeScript/Electron 构建及 Windows AppContainer 探针通过。Windows NSIS 安装包构建成功，SHA-256 为 `E3A0A3AEF1620FC7DF2491AF829E2BFD4157301D5588C911DB8CC8658C25B17E`。各项本机日志见本目录下 `g2-*-post-runtime-prep-fix-2026-11-29.log`。本地成功不能替代远端运行结果。对故意损坏缓存的端到端故障注入未执行，因此重试恢复分支仍需验证。
+
+为验证缓存恢复分支，Windows CI 新增步骤在临时 Runner 工作区写入无效 Python Runtime 缓存，再执行 Runtime 准备脚本。该检查尚未由新的远端运行执行，状态待验证。机器可读的本轮本机证据见[Runtime 准备复测摘要](evidence/g2-runtime-prep-fix-2026-11-29.json)。
+
+远端 CI 当前状态为 **FAIL**，最新可见运行 `46233379755` 在 `Prepare embedded Python Runtime` 退出码 1。匿名 GitHub API 达到速率限制，运行页面要求登录后查看详细日志。不得将该状态记录为通过。后续需取得该步骤的详细错误，并检查此次修复触发的新 Actions 运行。
 
 ## 后续 G2 验收条件
 

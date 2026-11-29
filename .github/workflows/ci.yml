@@ -58,7 +58,14 @@ jobs:
         working-directory: desktop
         run: pnpm run build
 
-      - name: Prepare embedded Python Runtime
+      - name: Seed invalid embedded Python cache for recovery check
+        shell: pwsh
+        run: |
+          $cachePath = Join-Path $env:GITHUB_WORKSPACE "desktop\build\cache\python-3.14.10-embed-amd64.zip"
+          New-Item -ItemType Directory -Path (Split-Path -Parent $cachePath) -Force | Out-Null
+          [System.IO.File]::WriteAllText($cachePath, "invalid-cache-fixture")
+
+      - name: Prepare embedded Python Runtime and verify cache recovery
         working-directory: desktop
         run: pnpm run prepare:runtime
 
