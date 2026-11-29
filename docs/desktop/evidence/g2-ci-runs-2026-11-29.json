@@ -24,6 +24,28 @@
       "jobDuration": "1m 28s",
       "details": "GitHub's public run and job pages expose the failed step and exit code. Full logs require GitHub sign-in and were not available to this check.",
       "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46247905987"
+    },
+    {
+      "runId": "46254264158",
+      "runNumber": 11,
+      "commit": "6ed1d03",
+      "status": "failure",
+      "failedStep": "Prepare embedded Python Runtime and verify cache recovery",
+      "job": "windows-validation",
+      "details": "Detailed job log identified an unsupported ZipFile.ExtractToDirectory overload in Expand-Archive.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46254264158"
+    },
+    {
+      "runId": "46257567527",
+      "runNumber": 12,
+      "commit": "363a16f",
+      "status": "failure",
+      "failedStep": "Build Windows NSIS installer",
+      "job": "windows-validation",
+      "jobId": "141329598209",
+      "jobDuration": "1m 32s",
+      "details": "The public job page exposes the failed step and exit code 1. Detailed logs require GitHub sign-in.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46257567527"
     }
   ],
   "localCorruptCacheRecovery": {
@@ -33,13 +55,13 @@
   },
   "latestFailureDiagnosis": {
     "runNumber": 11,
+    "runId": "46254264158",
     "commit": "6ed1d03",
     "status": "failure",
     "job": "windows-validation",
     "failedStep": "Prepare embedded Python Runtime and verify cache recovery",
     "error": "Expand-Archive invoked a ZipFile.ExtractToDirectory overload with an Encoding parameter that is unsupported by the runner's .NET Framework.",
-    "runId": null,
-    "details": "The detailed job log was inspected during the 2026-11-29 audit. Its run ID was not retained in this evidence file."
+    "details": "The detailed job log was inspected during the 2026-11-29 audit."
   },
   "localRuntimeExtractionFix": {
     "status": "pass",
@@ -50,6 +72,13 @@
     "archiveExtractionTest": "pass in both PowerShell versions, including path traversal rejection",
     "runtimePreparation": "pass in both PowerShell versions",
     "pythonTests": "113/113 passed",
-    "remoteRerun": "pending push"
+    "remoteRerun": "run 12 passed Runtime preparation and failed at the NSIS installer build"
+  },
+  "localNsisBuild": {
+    "status": "pass",
+    "command": "pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-repro-g2-2026-11-29",
+    "installerSha256": "625CE323EF5717C66168D36C1E9959CE94A0BA1413A4F854ACC2184538BA94AA",
+    "evidence": "g2-nsis-local-ci-repro-2026-11-29.log",
+    "interpretation": "The same electron-builder command succeeds locally. This does not identify the hosted-runner failure cause."
   }
 }
