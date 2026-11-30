@@ -12,8 +12,8 @@
 | --- | --- | --- | --- |
 | G0 | 现有仓库审计与基线 | CONDITIONAL PASS | 当前代码、真实 Provider 工作流与隔离 profile 验收均有证据。原用户 profile 的历史哈希差异来源未归因，本轮隔离验收没有修改该 profile。处置见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。 |
 | G1 | 桌面基础能力稳定化 | PASS | A–F 全部通过。最新源码完整回归、隔离 NSIS 安装、Provider 安全、凭据清理、Main/Host 崩溃恢复、真实 Responses 编程、流式取消与取消后恢复均有证据。 |
-| D2 | 单模型桌面编程工作台 | PASS | 历史独立验收通过，真实 Provider UI 证据基线为 `c38cba7`。当前 HEAD 的真实 Provider 桌面端到端回归尚未复验。本机 NSIS、Host 协议和 AppContainer 回归通过。远端 Actions #16 的 NSIS 步骤失败，job log API 不含 `NSIS build diagnostics` 摘要，具体原因未核实。详见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。 |
-| G2 | 多 Agent Runtime 集成 | NOT VERIFIED | [集成方案](docs/desktop/g2-runtime-integration.md) 已完成二次设计审计。Desktop Host 本地 Provider 夹具验证了编码 Worker 隔离 Worktree、Main Diff 审查、审批验收和集成。2026-11-30 内嵌 Runtime 全量 Python 114/114 通过，嵌入式 Python 项目导入、AppContainer、NSIS 与 Host 协议冒烟均有本机证据。GitHub Actions #16 在 NSIS 步骤失败；#17 在诊断回归步骤因残留 `$LASTEXITCODE` 失败，已在 Actions 启动包装下本机通过修复，新的托管 CI 复验待提交推送后进行。真实 Provider 桌面 Worker 编程仍未验证，Renderer 多 Agent 工作台属于 G4，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| D2 | 单模型桌面编程工作台 | PASS（历史独立验收） | 真实 Provider UI 证据基线为 `c38cba7`。当前 HEAD 的真实 Provider 桌面端到端回归尚未复验。Windows Actions #20 已通过 bundled Runtime 测试与 NSIS 打包，不能替代真实 Provider UI 回归。详见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。 |
+| G2 | 多 Agent Runtime 集成 | NOT VERIFIED | [集成方案](docs/desktop/g2-runtime-integration.md) 已完成二次设计审计。Desktop Host 本地 Provider 夹具验证了编码 Worker 隔离 Worktree、Main Diff 审查、审批验收和集成。GitHub Actions #20 的 AppContainer、Electron 下载、NSIS 与 bundled Python 114 项全量测试通过，其中 8 项按环境条件跳过。真实 Provider 桌面 Worker 编程仍未验证，Renderer 多 Agent 工作台属于 G4，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
 | G3 | 多 Agent 并行执行 | NOT VERIFIED | 验证独立工作区、依赖调度、结果检查、冲突处理和集成恢复。 |
 | G4 | 桌面多 Agent 工作台 | NOT VERIFIED | 将 Agent、任务、依赖、事件、审批和结果审查接入桌面交互。 |
 | G5 | 自主协作与独立验证 | NOT VERIFIED | 通过真实多模型任务验证自主委派、审查、整合和重新规划。 |
@@ -23,4 +23,4 @@
 
 ## 当前推进门槛
 
-G1 和 D2 的历史阶段验收已通过。旧版 `GET /v1/models` 检查的 Cloudflare 1010/HTTP 403 与真实 Responses API HTTP 200 和真实编程结果分别记录。G0 保持 CONDITIONAL PASS，因为原用户 profile 的历史差异来源未归因。当前 HEAD 的真实 Provider D2 桌面端到端回归尚未验证。GitHub Actions #16 的 NSIS 步骤失败，job log API 不含写入 Actions 步骤摘要的详细构建错误。G2 Runtime 已接入桌面 Host，真实 Provider Worker 编程仍未验收。当前 HEAD 复核见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。
+G1 和 D2 的历史阶段验收已通过。旧版 `GET /v1/models` 检查的 Cloudflare 1010/HTTP 403 与真实 Responses API HTTP 200 和真实编程结果分别记录。G0 保持 CONDITIONAL PASS，因为原用户 profile 的历史差异来源未归因。当前 HEAD 的真实 Provider D2 桌面端到端回归尚未验证。GitHub Actions #20 的 Windows 验证已通过，历史 NSIS 和 AppContainer 超时问题已经由新 run 复验。G2 Runtime 已接入桌面 Host，真实 Provider Worker 编程仍未验收。当前 HEAD 复核见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。

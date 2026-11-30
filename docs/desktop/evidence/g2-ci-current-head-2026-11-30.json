@@ -3,8 +3,8 @@
   "verifiedAt": "2026-11-30",
   "repository": "hajimi1214/AgentDU",
   "branch": "main",
-  "headSha": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
-  "originMainShaAfterFetch": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
+  "headSha": "3ceae26bef1e5f806db828b04efbe3c491579368",
+  "originMainShaAfterFetch": "3ceae26bef1e5f806db828b04efbe3c491579368",
   "historicalStageStatus": {
     "d2": "PASS",
     "evidenceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
@@ -21,104 +21,88 @@
   },
   "localCurrentHeadNsis": {
     "status": "PASS",
-    "command": "pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-sim-exact-local-2026-11-30",
-    "ciEnvironment": ["CI=true", "GITHUB_ACTIONS=true", "DEBUG=electron-builder"],
+    "command": "pnpm exec electron-builder --win nsis --x64 --publish never --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-electron-explicit-check-2026-11-30",
+    "electronDistributionPreparation": "PASS, pnpm exec install-electron, version 45.4.1",
     "node": "24.22.3",
     "pnpm": "11.25.0",
     "powerShellCore": "7.6.9",
-    "windowsBuild": "26200",
-    "installerBytes": 134631695,
-    "installerSha256": "D112D1465C36482ACC61C541A2CFA788322ACD6B5D33C70BA04C8294F3092286",
-    "log": "g2-nsis-ci-local-repro-2026-11-30.log"
+    "installerBytes": 134631690,
+    "installerSha256": "726C404F108B8C6805BED3A1FF809FA8C7D43CAFCBAFD27537C37AB9325C982C",
+    "output": "desktop/release/ci-electron-explicit-check-2026-11-30"
   },
-  "currentHeadPackagedRuntime": {
-    "hostProtocolSmoke": {
-      "status": "PASS",
-      "runtimeVersion": "0.6.0",
-      "providerConfigured": false,
-      "activeTasks": 0,
-      "restrictedPath": true,
-      "isolatedDataDirectory": true,
-      "exitCode": 0,
-      "evidence": "g2-nsis-current-head-host-protocol-smoke-2026-11-30.json"
+  "githubActionsRuns": [
+    {
+      "runNumber": 16,
+      "runId": "46356659095",
+      "headSha": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
+      "status": "FAIL",
+      "failedStep": "Build Windows NSIS installer",
+      "cause": "NOT VERIFIED",
+      "details": "The original NSIS output was not retained by this run. Later CI runs exposed the relevant incorrect electronDist path.",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46356659095"
     },
-    "appContainerProjectImport": {
+    {
+      "runNumber": 17,
+      "runId": "46373428378",
+      "headSha": "5f06a0a79b326b948d4e93633917a184c66467ae",
+      "status": "FAIL",
+      "failedStep": "Test NSIS failure diagnostics",
+      "cause": "A nested test left exit code 23 in the dot-sourced Actions PowerShell scope.",
+      "remoteFixRecheck": "PASS, run 20 step Test NSIS failure diagnostics",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46373428378"
+    },
+    {
+      "runNumber": 18,
+      "runId": "46379633008",
+      "headSha": "7d5928a440178c53b028a74f5aadddd8fad3ee56",
+      "status": "FAIL",
+      "failedStep": "Build Windows NSIS installer",
+      "cause": "The configured electronDist path desktop/node_modules/electron/dist was missing on the clean GitHub runner.",
+      "evidence": "g2-nsis-build-run18-2026-11-30.log",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46379633008"
+    },
+    {
+      "runNumber": 19,
+      "runId": "46382822205",
+      "headSha": "2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee",
+      "status": "FAIL",
+      "successfulSteps": [
+        "Test NSIS failure diagnostics",
+        "Download Electron distribution",
+        "Build Windows NSIS installer"
+      ],
+      "failedStep": "Run Python tests with the bundled Python runtime",
+      "result": "114 tests, 2 failures, 8 skipped; both failures were 180-second AppContainer launcher timeouts.",
+      "evidence": "g2-python-tests-run19-2026-11-30.log",
+      "investigation": "g2-appcontainer-ci-investigation-2026-11-30.json",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46382822205"
+    },
+    {
+      "runNumber": 20,
+      "runId": "46388427649",
+      "headSha": "3ceae26bef1e5f806db828b04efbe3c491579368",
       "status": "PASS",
-      "passed": 1,
-      "exitCode": 0,
-      "evidence": "g2-nsis-current-head-appcontainer-import-2026-11-30.log"
-    }
-  },
-  "githubActions": {
-    "runNumber": 16,
-    "runId": "46356659095",
-    "jobId": "141642242566",
-    "jobName": "windows-validation",
-    "headSha": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
-    "status": "FAIL",
-    "failedStep": "Build Windows NSIS installer",
-    "failedStepNumber": 15,
-    "exitCode": 1,
-    "cause": "NOT VERIFIED",
-    "jobLogRetrieval": {
-      "status": "RETRIEVED",
-      "archiveBytes": 39714,
-      "uncompressedLines": 455,
-      "containsElectronBuilderOutput": false,
-      "containsGenericExitCode": true,
-      "workflowBuildLogPath": "$RUNNER_TEMP/agentdu-nsis-build.log",
-      "summaryTitle": "NSIS build diagnostics",
-      "summaryTailLines": 80,
-      "checkRunOutputFields": {
-        "title": null,
-        "summary": null,
-        "text": null,
-        "annotationsCount": 1,
-        "annotationMessage": "Process completed with exit code 1."
+      "jobId": "141744518682",
+      "appContainerIsolation": "PASS",
+      "electronDistributionDownload": "PASS",
+      "nsisBuild": "PASS",
+      "pythonTests": {
+        "status": "PASS",
+        "tests": 114,
+        "skipped": 8,
+        "durationSeconds": 164.448,
+        "previouslyTimedOutTests": "PASS"
       },
-      "artifactsAvailable": false,
-      "details": "The Actions job-log archive contains the step wrapper and generic exit status. The workflow redirects electron-builder output to a runner temporary file and appends its last 80 lines to GITHUB_STEP_SUMMARY. The summary is not present in the job-log API response, the Check Runs API output is empty, and the Actions artifacts API returned no artifacts. The exact NSIS failure remains unverified."
-    },
-    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46356659095"
-  },
-  "diagnosticsFollowup": {
-    "runNumber": 17,
-    "runId": "46373428378",
-    "jobId": "141695324340",
-    "headSha": "5f06a0a79b326b948d4e93633917a184c66467ae",
-    "status": "FAIL",
-    "failedStep": "Test NSIS failure diagnostics",
-    "failedStepNumber": 15,
-    "reportedTestOutput": "PASS",
-    "actualCause": "The nested PowerShell test intentionally observed child exit code 23, then left that code in the dot-sourcing GitHub Actions shell. The action wrapper propagated LASTEXITCODE after the script returned.",
-    "fix": "Reset the global LASTEXITCODE to 0 after successful assertions and before returning from the diagnostic regression script.",
-    "localActionsWrapperRecheck": "PASS",
-    "evidence": "g2-ci-diagnostics-test-2026-11-30.log",
-    "remoteRecheckAfterFix": "PENDING",
-    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46373428378"
-  },
-  "diagnosticsFollowup": {
-    "runNumber": 17,
-    "runId": "46373428378",
-    "jobId": "141695324340",
-    "headSha": "5f06a0a79b326b948d4e93633917a184c66467ae",
-    "status": "FAIL",
-    "failedStep": "Test NSIS failure diagnostics",
-    "failedStepNumber": 15,
-    "reportedTestOutput": "PASS",
-    "actualCause": "The nested PowerShell test intentionally observed child exit code 23, then left that code in the dot-sourcing GitHub Actions shell. The action wrapper propagated LASTEXITCODE after the script returned.",
-    "fix": "Reset the global LASTEXITCODE to 0 after successful assertions and before returning from the diagnostic regression script.",
-    "localActionsWrapperRecheck": "PASS",
-    "successLogWorkflowCommandProtection": "PASS",
-    "evidence": "g2-ci-diagnostics-test-2026-11-30.log",
-    "remoteRecheckAfterFix": "PENDING",
-    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46373428378"
-  },
+      "evidence": "g2-python-tests-run20-2026-11-30.log",
+      "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46388427649"
+    }
+  ],
+  "currentHeadD2RealProviderE2e": "NOT VERIFIED",
   "gate": {
     "d2HistoricalAcceptance": "PASS",
+    "d2CurrentHeadRealProviderRegression": "NOT VERIFIED",
     "g0": "CONDITIONAL PASS",
-    "latestHeadD2RealProviderE2e": "NOT VERIFIED",
-    "latestHeadRemoteCi": "FAIL",
+    "latestRemoteCi": "PASS",
     "g2": "NOT VERIFIED"
   }
 }

@@ -36,7 +36,8 @@
       "All five AppContainer tests passed locally when the bundled runtime was explicitly selected."
     ],
     "inference": "The two timed-out tests likely tried to grant AppContainer traversal/read permissions to the hosted tool-cache Python runtime instead of the bundled AgentDU runtime. The test calls now pass the configured bundled runtime when the CI variable is present.",
-    "unverified": "The hosted runner has not yet validated the inferred fix."
+    "followupValidation": "GitHub Actions run 20 passed both tests after they were changed to use the configured bundled Runtime. This validates the fix in the hosted environment, though the earlier timeout's exact blocked launcher phase was not directly captured.",
+    "followupRun": "https://github.com/hajimi1214/AgentDU/actions/runs/46388427649"
   },
   "localRegression": {
     "targetedAppContainerTests": {
@@ -56,8 +57,8 @@
     "launcherTimeoutDiagnostics": "The outer timeout path now terminates the launcher tree, drains captured stdout/stderr and returns a redacted tail of launcher diagnostics. The PowerShell launcher emits non-sensitive stage markers."
   },
   "gate": {
-    "latestRemoteCi": "FAIL",
-    "remoteRecheckAfterAppContainerFix": "PENDING",
+    "latestRemoteCi": "PASS",
+    "remoteRecheckAfterAppContainerFix": "PASS, run 20",
     "currentHeadD2RealProviderRegression": "NOT VERIFIED",
     "g0": "CONDITIONAL PASS",
     "g2": "NOT VERIFIED"

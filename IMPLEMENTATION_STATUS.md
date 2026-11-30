@@ -11,7 +11,7 @@
 | G0 仓库审计与基线 | CONDITIONAL PASS | 当前代码、分支、远端、测试基线、真实 Provider 工作流及隔离 profile 验收均有证据。原用户 profile 相对 2026-11-28 清单的 1 个新增文件和 20 个哈希差异早于本轮隔离验收，历史来源未归因。本轮隔离 profile 验收没有修改源 profile，详见 D2/G0 收尾报告。 |
 | G1 桌面基础能力稳定化 | PASS | A–F 全部通过。源码基线 Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建、AppContainer 验证、最新重建 NSIS 包隔离安装、Provider 安全和注入、Main/Host 崩溃恢复、真实 Responses 请求、跨文件编程、UI 取消与后续恢复均有证据。最新安装包应用载荷与已做崩溃和编程验证的载荷逐文件哈希一致。详见 2026-11-29 G1 报告。 |
 | D2 单模型桌面编程工作台 | PASS | 独立验收通过。真实 Provider 跨文件任务、测试与 Diff、流式取消后继续请求、真实模型任务崩溃恢复、已有模型会话重启恢复及最新 NSIS 隔离启动均有证据，详见 D2/G0 收尾报告。 |
-| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 本地 Provider 夹具覆盖咨询与编码 Worker、隔离 Worktree、Diff 审查、权限验收、集成、恢复和崩溃中断。2026-11-30 修复嵌入式 Python 项目模块导入与 AppContainer 测试超时，全量 Python 114/114、Desktop 19/19、生产构建和探针通过，最新 NSIS 包及包内 Host 冒烟通过。真实 Provider 桌面 Main→Worker 编程与集成仍未验证。GitHub Actions #16 在 NSIS 步骤失败；#17 在本机已修复的诊断回归步骤因残留 `$LASTEXITCODE` 失败，详情见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。新托管 Runner 复验待推送后进行。Renderer 多 Agent 监督界面属于 G4。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 本地 Provider 夹具覆盖咨询与编码 Worker、隔离 Worktree、Diff 审查、权限验收、集成、恢复和崩溃中断。当前 bundled Runtime 全量 Python 114 项本机通过，GitHub Actions #20 的 AppContainer 专项、Electron 下载、NSIS 和 Python 114 项全量测试通过（8 项因环境条件跳过）。真实 Provider 桌面 Main→Worker 编程与集成仍未验证。CI #18 暴露 electronDist 路径缺失，#19 暴露两项 AppContainer launcher 超时，均已修复并由 #20 复验。详见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md) 与 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。Renderer 多 Agent 监督界面属于 G4。 |
 | G3 多 Agent 并行执行 | NOT VERIFIED | CLI 协调器有 Worker、依赖和隔离 Worktree 逻辑。桌面并行执行未验收。 |
 | G4 桌面多 Agent 工作台 | NOT VERIFIED | 桌面 Agent、Worker、任务依赖、审批与集成审查界面未完整实现。 |
 | G5 自主协作与独立验证 | NOT VERIFIED | 桌面端和真实 Provider 组合未通过自主委派、审核、整合与重新规划验收。 |
@@ -21,7 +21,7 @@
 
 ## 2026-11-30 运行时复核基线
 
-本轮 Runtime 与 Desktop 测试基线为 `d5bb24c184a1fc1bd210a2fedbad99a34c353beb`。内嵌 Runtime 全量测试 114/114、Desktop 19/19、本机 NSIS 构建、包内 Host 协议冒烟及 AppContainer 项目模块导入通过。GitHub Actions #16 在 NSIS 步骤失败，具体原因 **NOT VERIFIED**。后续提交 `5f06a0a79b326b948d4e93633917a184c66467ae` 为 NSIS 失败增加 stdout 和 artifact 诊断，但 Actions #17 在诊断回归步骤中失败。根因是测试留下非零 `$LASTEXITCODE`，本机已按 Actions dot-source 包装复验修复，等待新托管 Runner 验证。D2 的历史独立验收结论保留为 PASS，当前源码的真实 Provider 桌面端到端回归为 NOT VERIFIED。G0 保持 CONDITIONAL PASS，G2 保持 NOT VERIFIED。完整证据见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。
+本轮最初复核基线为 `d5bb24c184a1fc1bd210a2fedbad99a34c353beb`，最新复核提交为 `3ceae26bef1e5f806db828b04efbe3c491579368`。CI #18 发现缺失 Electron 发行目录，#19 发现两项 AppContainer launcher 超时。最新 CI #20 在 Windows runner 上通过 AppContainer 专项验证、Electron 下载、NSIS 打包和 bundled Python 全量 114 项测试，8 项因环境条件跳过。当前 D2 的历史独立验收结论保留为 PASS，但当前源码的真实 Provider 桌面端到端回归仍为 NOT VERIFIED。G0 保持 CONDITIONAL PASS，G2 保持 NOT VERIFIED。完整证据见 [D2/G0 当前 HEAD 复核](docs/desktop/d2-g0-reaudit-2026-11-30.md)。
 
 ## 已核实实现
 
