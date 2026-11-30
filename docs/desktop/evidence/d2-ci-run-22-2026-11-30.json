@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30",
+  "repository": "hajimi1214/AgentDU",
+  "runId": 46405043047,
+  "runNumber": 22,
+  "commit": "09e4847336f47cc954504c710493395d1f1fe8d5",
+  "event": "push",
+  "status": "completed",
+  "conclusion": "success",
+  "job": {
+    "id": 141801104339,
+    "name": "windows-validation",
+    "conclusion": "success"
+  },
+  "steps": {
+    "pythonCompile": "success",
+    "desktopTests": "success",
+    "appContainerIsolation": "success",
+    "desktopProductionBuild": "success",
+    "runtimeArchiveExtractionWindowsPowerShell": "success",
+    "runtimeArchiveExtractionPowerShellCore": "success",
+    "runtimeCacheRecovery": "success",
+    "nsisFailureDiagnostics": "success",
+    "electronDownload": "success",
+    "nsisPackage": "success",
+    "bundledPythonFullSuite": "success"
+  },
+  "runUrl": "https://github.com/hajimi1214/AgentDU/actions/runs/46405043047"
+}
