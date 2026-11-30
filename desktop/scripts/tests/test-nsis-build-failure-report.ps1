@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $scriptRoot = Split-Path -Parent $PSScriptRoot
 $reportScriptPath = Join-Path $scriptRoot 'report-nsis-build-failure.ps1'
+$writeLogScriptPath = Join-Path $scriptRoot 'write-nsis-build-log.ps1'
 $tempRootPath = [IO.Path]::GetFullPath($env:TEMP).TrimEnd('\') + '\'
 $testDirectory = [IO.Path]::GetFullPath((Join-Path $env:TEMP ('agentdu-nsis-diagnostics-' + [Guid]::NewGuid().ToString('N'))))
 
@@ -64,7 +65,18 @@ exit 23
         throw 'The workflow command stop/resume markers do not safely bracket untrusted build output.'
     }
 
-    Write-Output 'PASS: exit code 23 preserved, 200 log lines forwarded, 80 summary lines retained, workflow commands disabled around build output.'
+    $successfulBuildOutput = @(& $writeLogScriptPath -LogPath $logPath)
+    $successDataLines = @($successfulBuildOutput | Where-Object { [string]$_ -match '^line\d{3}$' -or [string]$_ -eq '::error file=untrusted.txt,line=1::literal build output' })
+    $successStopMarkerIndex = [Array]::FindIndex($successfulBuildOutput, [Predicate[string]]{ param($line) ([string]$line).StartsWith('::stop-commands::') })
+    $successResumeMarkerIndex = [Array]::FindIndex($successfulBuildOutput, [Predicate[string]]{ param($line) ([string]$line) -match '^::AGENTDU_RESUME_[0-9a-f]{32}::$' })
+    $successInjectedLineIndex = [Array]::FindIndex($successfulBuildOutput, [Predicate[string]]{ param($line) ([string]$line) -eq '::error file=untrusted.txt,line=1::literal build output' })
+
+    if ($successDataLines.Count -ne 300 -or $successInjectedLineIndex -le $successStopMarkerIndex -or $successResumeMarkerIndex -le $successInjectedLineIndex) {
+        throw 'The successful-build log output does not preserve all lines inside the workflow-command stop/resume markers.'
+    }
+
+    $global:LASTEXITCODE = 0
+    Write-Output 'PASS: exit code 23 preserved, 200 failure-log lines forwarded, 80 summary lines retained, all success-log lines protected from workflow-command parsing.'
 }
 finally {
     Remove-Item Env:AGENTDU_REPORT_SCRIPT, Env:AGENTDU_TEST_LOG, Env:AGENTDU_TEST_SUMMARY -ErrorAction SilentlyContinue

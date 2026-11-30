@@ -1,3 +1,9 @@
 Command: pwsh -NoLogo -NoProfile -File scripts/tests/test-nsis-build-failure-report.ps1
 PASS: exit code 23 preserved, 200 log lines forwarded, 80 summary lines retained, workflow commands disabled around build output.
 Exit code: 0
+Command: GitHub Actions pwsh dot-source wrapper with LASTEXITCODE propagation check
+PASS: exit code 23 preserved, 200 log lines forwarded, 80 summary lines retained, workflow commands disabled around build output.
+GitHub Actions wrapper exit code: 0
+Command: GitHub Actions pwsh dot-source wrapper after success-log protection assertions
+PASS: exit code 23 preserved, 200 failure-log lines forwarded, 80 summary lines retained, all success-log lines protected from workflow-command parsing.
+GitHub Actions wrapper exit code: 0

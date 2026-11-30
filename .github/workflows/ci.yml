@@ -103,7 +103,7 @@ jobs:
             ./scripts/report-nsis-build-failure.ps1 -LogPath $buildLogPath -SummaryPath $env:GITHUB_STEP_SUMMARY -BuildExitCode $buildExitCode
             exit $buildExitCode
           }
-          Get-Content -LiteralPath $buildLogPath
+          ./scripts/write-nsis-build-log.ps1 -LogPath $buildLogPath
 
       - name: Upload NSIS build log
         if: always() && steps.build_nsis.outcome == 'failure'
