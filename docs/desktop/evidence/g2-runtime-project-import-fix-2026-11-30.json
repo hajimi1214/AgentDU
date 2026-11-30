@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-30",
+  "sourceParentCommit": "254bc8243bfe683dfa47ca663d0286947bf6eaa8",
+  "issue": "The isolated Python embeddable runtime did not add the project workspace to sys.path, so project-local modules could not be imported by python -m commands.",
+  "fix": {
+    "commandEnvironmentVariable": "AGENTDU_PROJECT_IMPORT_ROOT",
+    "runtimeStartupModule": "desktop/runtime/sitecustomize.py",
+    "scoping": "Set only by AgentDU command execution for the selected workspace. The Electron Runtime Host environment uses an explicit allowlist and does not inherit this variable.",
+    "desktopTerminal": "The AppContainer launcher sets the variable to its resolved workspace before starting the approved command.",
+    "runtimeTool": "The command tool sets the variable to its resolved workspace for child processes."
+  },
+  "tests": {
+    "pythonRuntime": "3.14.10",
+    "pythonRuntimeSha256": "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159",
+    "fullPythonSuite": {
+      "status": "PASS",
+      "run": 114,
+      "passed": 114,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 378.398,
+      "log": "g2-python-tests-after-runtime-project-import-fix-2026-11-30.log"
+    },
+    "desktopSuite": {
+      "status": "PASS",
+      "passed": 19,
+      "total": 19
+    },
+    "typescriptAndElectronBuild": "PASS",
+    "appContainerProbe": {
+      "status": "PASS",
+      "workspaceReadDenied": true,
+      "workspaceWriteDenied": true,
+      "loopbackNetworkDenied": true,
+      "childProcessStarted": true,
+      "childProcessIsAppContainer": true,
+      "childProcessWriteDenied": true
+    },
+    "regressions": [
+      "test_two_profiles_complete_a_verified_git_handoff passed using the embedded Python runtime.",
+      "test_embedded_python_can_import_modules_from_the_project passed inside AppContainer.",
+      "test_terminal_command_is_approved_executed_and_persisted passed after its timeout was raised from 30 to 120 seconds; the measured isolated command took 37.149 seconds."
+    ]
+  },
+  "packagedRuntime": {
+    "directory": "desktop/release/g2-runtime-import-fix-2026-11-30-r2/win-unpacked",
+    "nsisInstaller": "desktop/release/g2-runtime-import-fix-2026-11-30-r2/AgentDU-Setup-0.1.0-x64.exe",
+    "nsisInstallerSha256": "80B3FB87814E83302920D3F2DFEF3AD9E19BC0D3AFFF87FE022202B664A7D0A9",
+    "agentduExeSha256": "495424C209458750BE43F66393E4012FA6DD30BC30F9B28E9B4C477AFCEDC457",
+    "projectImportInsideAppContainer": {
+      "status": "PASS",
+      "exitCode": 0,
+      "output": "packaged-project-import-ready"
+    },
+    "runtimeHostProtocolSmoke": {
+      "status": "PASS",
+      "runtimeVersion": "0.6.0",
+      "providerConfigured": false,
+      "activeTasks": 0,
+      "shutdown": "stopped",
+      "exitCode": 0
+    }
+  },
+  "g2RealProviderWorkerAcceptance": {
+    "status": "NOT VERIFIED",
+    "realProviderRequests": 0,
+    "reason": "No Main-to-Worker code change, review, test, or integration has been confirmed at this checkpoint."
+  },
+  "remoteCi": {
+    "status": "PENDING",
+    "note": "The tested changes have not yet been pushed for a new hosted run."
+  }
+}

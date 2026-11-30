@@ -1,6 +1,6 @@
 # AgentDU 长期研发路线
 
-最后更新日期为 2026-11-29。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`，A–F 最终门槛全部通过。总目标是建设可日常使用、可靠、可验证的多模型协同 AI Agent 桌面工作站。构建成功或单次测试通过不代表阶段验收完成。
+最后更新日期为 2026-11-30。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`，A–F 最终门槛全部通过。总目标是建设可日常使用、可靠、可验证的多模型协同 AI Agent 桌面工作站。构建成功或单次测试通过不代表阶段验收完成。
 
 ## 状态定义
 
@@ -13,7 +13,7 @@
 | G0 | 现有仓库审计与基线 | CONDITIONAL PASS | 当前代码、真实 Provider 工作流与隔离 profile 验收均有证据。原用户 profile 的历史哈希差异来源未归因，本轮隔离验收没有修改该 profile。处置见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。 |
 | G1 | 桌面基础能力稳定化 | PASS | A–F 全部通过。最新源码完整回归、隔离 NSIS 安装、Provider 安全、凭据清理、Main/Host 崩溃恢复、真实 Responses 编程、流式取消与取消后恢复均有证据。 |
 | D2 | 单模型桌面编程工作台 | PASS | 真实 Provider 编程、UI 取消与继续调用、真实模型任务崩溃恢复、已有会话重启恢复及最新 NSIS 隔离启动均有证据。验收矩阵见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。 |
-| G2 | 多 Agent Runtime 集成 | NOT VERIFIED | [集成方案](docs/desktop/g2-runtime-integration.md) 已完成二次设计审计。Desktop Host 已接入 Coordinator，并以本地 Provider 夹具验证编码 Worker 的隔离 Worktree 变更、Main Diff 审查、审批验收和结果集成。Runtime ZIP 解压 CI 根因已定位并完成本机修复，run #12 已通过 Runtime 准备并在 NSIS 安装包步骤失败，详细原因尚未取得。真实 Provider 桌面 Worker 编程仍未验证，Renderer 多 Agent 工作台属于 G4，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| G2 | 多 Agent Runtime 集成 | NOT VERIFIED | [集成方案](docs/desktop/g2-runtime-integration.md) 已完成二次设计审计。Desktop Host 本地 Provider 夹具验证了编码 Worker 隔离 Worktree、Main Diff 审查、审批验收和集成。2026-11-30 内嵌 Runtime 全量 Python 114/114 通过，嵌入式 Python 项目导入、AppContainer、NSIS 与 Host 协议冒烟均有本机证据。新的 GitHub Actions 运行待推送后检查。真实 Provider 桌面 Worker 编程仍未验证，Renderer 多 Agent 工作台属于 G4，详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
 | G3 | 多 Agent 并行执行 | NOT VERIFIED | 验证独立工作区、依赖调度、结果检查、冲突处理和集成恢复。 |
 | G4 | 桌面多 Agent 工作台 | NOT VERIFIED | 将 Agent、任务、依赖、事件、审批和结果审查接入桌面交互。 |
 | G5 | 自主协作与独立验证 | NOT VERIFIED | 通过真实多模型任务验证自主委派、审查、整合和重新规划。 |

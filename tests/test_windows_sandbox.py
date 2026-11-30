@@ -18,7 +18,9 @@ from agentdu.windows_sandbox import run_appcontainer_command
 class WindowsSandboxTests(unittest.TestCase):
     def test_bundled_python_runtime_is_readable_inside_appcontainer(self) -> None:
         runtime_value = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")
-        runtime_directory = Path(runtime_value).resolve() if runtime_value else Path(sys.prefix).resolve()
+        runtime_directory = (
+            Path(runtime_value).resolve() if runtime_value else Path(sys.prefix).resolve()
+        )
         executable = runtime_directory / "python.exe" if runtime_value else Path(sys.executable).resolve()
         self.assertTrue(executable.is_file(), f"Python executable was not found: {executable}")
 
@@ -118,6 +120,32 @@ class WindowsSandboxTests(unittest.TestCase):
             self.assertEqual(protected_file.read_text(encoding="utf-8"), "outside-private-data")
             command_runs = workspace / ".agentdu" / "command-runs"
             self.assertFalse(command_runs.exists() and any(command_runs.iterdir()))
+
+    def test_embedded_python_can_import_modules_from_the_project(self) -> None:
+        runtime_value = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")
+        runtime_directory = Path(runtime_value).resolve() if runtime_value else Path(sys.prefix).resolve()
+        executable = runtime_directory / "python.exe" if runtime_value else Path(sys.executable).resolve()
+
+        with tempfile.TemporaryDirectory(prefix="agentdu-appcontainer-import-") as temporary:
+            workspace = Path(temporary) / "project"
+            workspace.mkdir()
+            (workspace / "project_probe.py").write_text(
+                "VALUE = 'project-import-ready'\n",
+                encoding="utf-8",
+            )
+            command = f'"{executable}" -c "import project_probe; print(project_probe.VALUE)"'
+
+            result = run_appcontainer_command(
+                {"command": command},
+                workspace,
+                (),
+                runtime_directory,
+            )
+
+            if "bundled Python runtime; Python commands may not start" in result.text:
+                self.skipTest("The current Python runtime directory does not allow temporary ACL updates")
+            self.assertFalse(result.is_error, result.text)
+            self.assertIn("project-import-ready", result.text)
 
     def test_nested_process_cannot_reach_loopback_network(self) -> None:
         with tempfile.TemporaryDirectory(prefix="agentdu-appcontainer-network-") as temporary:

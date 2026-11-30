@@ -1,6 +1,6 @@
 # G2 Desktop Runtime 集成进展
 
-复核日期为 2026-11-29。Runtime 集成首段基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`，CI 缓存修复基线为 `a0526cafe3e50d9783c8540665982ade7c5a5a31`。当前结论为 **NOT VERIFIED**。
+复核日期为 2026-11-30。Runtime 集成首段基线为 `d535f865f9bbeffa35151eca55e0249f1d21cb76`，CI 缓存修复基线为 `a0526cafe3e50d9783c8540665982ade7c5a5a31`。当前结论为 **NOT VERIFIED**。
 
 本轮完成 Desktop Host 与现有 `AutonomousCoordinator` 的首段集成。当前结果只证明本机 Provider 夹具下的 Host、Worker 和任务存储流程，不构成真实模型协作或 G2 验收通过证据。
 
@@ -72,6 +72,18 @@ GitHub Actions 的 run #5、#10 和基线 `6ed1d03` 对应的 run #11（`4625426
 3. 让 Main 对真实 Diff 执行独立验收，记录基线 SHA、结果 SHA、测试退出码和集成决定。
 4. 对活动 Worker 执行 Host 崩溃注入，确认任务恢复为 `interrupted`，且不会重放模型或工具副作用。
 5. 推送 Runtime 解压修复并检查新的 GitHub Actions 运行结果。只有实际运行通过才能记录 CI PASS。
+
+## 2026-11-30 Runtime 项目导入路径复核
+
+内嵌 Python 3.14.10 的 `python314._pth` 使解释器保持隔离，但也导致从桌面项目运行 `python -m unittest ...` 时看不到项目工作目录。`sitecustomize.py` 现在只在 AgentDU 命令执行环境收到 `AGENTDU_PROJECT_IMPORT_ROOT` 时添加该项目路径。AppContainer 启动器只在隔离命令脚本中将该值设为已解析的项目目录。Electron Runtime Host 仍使用 Main Process 环境允许列表。
+
+同时将 AppContainer 终端审批回归的等待阈值从 30 秒提高到 120 秒。单项实际执行用时为 37.149 秒，旧阈值会让测试过早终止 Host 并触发目录清理竞争。
+
+内嵌 Python 全量测试 114/114 通过，Desktop 测试 19/19 通过，TypeScript 检查、Renderer/Electron 构建及 Windows AppContainer 探针通过。新增回归确认 AppContainer 中的嵌入式 Python 可导入项目模块，CLI Git Handoff 夹具在嵌入式 Runtime 下通过。测试日志见[完整 Python 测试](evidence/g2-python-tests-after-runtime-project-import-fix-2026-11-30.log)。
+
+从最新源码构建的 NSIS 安装包 SHA-256 为 `80B3FB87814E83302920D3F2DFEF3AD9E19BC0D3AFFF87FE022202B664A7D0A9`。该包的 AppContainer 项目模块导入冒烟通过，包内 Runtime Host 完成 initialize、health、shutdown 协议测试并以退出码 0 关闭。机器可读记录见[Runtime 与安装包复核](evidence/g2-runtime-project-import-fix-2026-11-30.json)。
+
+真实 Main→Worker Provider 任务仍无运行证据，G2 继续为 **NOT VERIFIED**。新的 GitHub-hosted CI 运行仍待本轮修复提交推送。
 
 G2 保持 **NOT VERIFIED**，本报告不授权进入 G3。
 

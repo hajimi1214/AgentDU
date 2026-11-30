@@ -462,10 +462,12 @@ def _run_command(
     captured = bytearray()
     captured_lock = threading.Lock()
     capture_finished = threading.Event()
+    child_environment = safe_child_environment(secret_values)
+    child_environment["AGENTDU_PROJECT_IMPORT_ROOT"] = str(workspace.resolve())
     process_options: dict[str, Any] = {
         "shell": True,
         "cwd": workspace,
-        "env": safe_child_environment(secret_values),
+        "env": child_environment,
         "stdout": subprocess.PIPE,
         "stderr": subprocess.STDOUT,
     }

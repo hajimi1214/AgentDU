@@ -1447,7 +1447,7 @@ class DesktopHostTests(unittest.TestCase):
             {"approvalId": approval["payload"]["approvalId"], "decision": "allow"},
         )
 
-        result = self.host.wait_event("terminal.command.finished", timeout=30)
+        result = self.host.wait_event("terminal.command.finished", timeout=120)
         self.assertEqual(result["payload"]["operationId"], operation_id)
         self.assertEqual(result["payload"]["status"], "completed", result["payload"])
         self.assertEqual(result["payload"]["exitCode"], 0)

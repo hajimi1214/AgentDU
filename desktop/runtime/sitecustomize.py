@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 
 def _path_is_inside_temporary_root(path: object, temporary_root: str) -> bool:
@@ -32,4 +33,24 @@ def _enable_appcontainer_temporary_directory_compatibility() -> None:
     os.mkdir = appcontainer_mkdir
 
 
+def _enable_project_import_root() -> None:
+    project_root_value = os.environ.get("AGENTDU_PROJECT_IMPORT_ROOT")
+    if not project_root_value:
+        return
+
+    try:
+        project_root = os.path.normcase(os.path.realpath(os.path.abspath(project_root_value)))
+        if not os.path.isdir(project_root):
+            return
+        configured_paths = {
+            os.path.normcase(os.path.realpath(os.path.abspath(path or os.getcwd())))
+            for path in sys.path
+        }
+        if project_root not in configured_paths:
+            sys.path.insert(0, project_root)
+    except (OSError, TypeError, ValueError):
+        return
+
+
 _enable_appcontainer_temporary_directory_compatibility()
+_enable_project_import_root()

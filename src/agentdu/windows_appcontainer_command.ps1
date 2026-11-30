@@ -423,7 +423,9 @@ try {
 
     $commandScriptPath = Join-Path $temporaryDirectory "run.cmd"
     $escapedTemporaryDirectory = $temporaryDirectory.Replace('%', '%%')
+    $escapedWorkspace = $workspace.Replace('%', '%%')
     $commandScript = 'set "AGENTDU_APP_CONTAINER_TEMP_ROOT=' + $escapedTemporaryDirectory + '"' + "`r`n"
+    $commandScript += 'set "AGENTDU_PROJECT_IMPORT_ROOT=' + $escapedWorkspace + '"' + "`r`n"
     $commandScript += 'set "TEMP=' + $escapedTemporaryDirectory + '"' + "`r`n"
     $commandScript += 'set "TMP=' + $escapedTemporaryDirectory + '"' + "`r`n"
     $commandScript += $command + "`r`nexit /b %ERRORLEVEL%`r`n"

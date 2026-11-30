@@ -1,6 +1,6 @@
 # AgentDU 实现状态
 
-最后核对日期为 2026-11-29。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`，当时本地 `main` 与 `origin/main` 一致。G1 的 A–F 门槛均有证据并通过，详细结果见 [G1 验收记录](docs/desktop/g1-closeout-2026-11-29.md) 与 [测试记录](TESTING.md)。D2/G0 遗留收尾结论见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。
+最后核对日期为 2026-11-30。G1 被测源码基线为 `c38cba7cccb3f3ba9b1de03b98d68ac1c0333078`，当时本地 `main` 与 `origin/main` 一致。G1 的 A–F 门槛均有证据并通过，详细结果见 [G1 验收记录](docs/desktop/g1-closeout-2026-11-29.md) 与 [测试记录](TESTING.md)。D2/G0 遗留收尾结论见 [D2/G0 收尾报告](docs/desktop/d2-closeout-2026-11-29.md)。
 
 状态枚举使用 `PASS`、`CONDITIONAL PASS`、`FAIL`、`NOT VERIFIED` 与 `BLOCKED`。
 
@@ -11,7 +11,7 @@
 | G0 仓库审计与基线 | CONDITIONAL PASS | 当前代码、分支、远端、测试基线、真实 Provider 工作流及隔离 profile 验收均有证据。原用户 profile 相对 2026-11-28 清单的 1 个新增文件和 20 个哈希差异早于本轮隔离验收，历史来源未归因。本轮隔离 profile 验收没有修改源 profile，详见 D2/G0 收尾报告。 |
 | G1 桌面基础能力稳定化 | PASS | A–F 全部通过。源码基线 Python 105 项、Desktop 19 项、TypeScript 检查、Electron 构建、AppContainer 验证、最新重建 NSIS 包隔离安装、Provider 安全和注入、Main/Host 崩溃恢复、真实 Responses 请求、跨文件编程、UI 取消与后续恢复均有证据。最新安装包应用载荷与已做崩溃和编程验证的载荷逐文件哈希一致。详见 2026-11-29 G1 报告。 |
 | D2 单模型桌面编程工作台 | PASS | 独立验收通过。真实 Provider 跨文件任务、测试与 Diff、流式取消后继续请求、真实模型任务崩溃恢复、已有模型会话重启恢复及最新 NSIS 隔离启动均有证据，详见 D2/G0 收尾报告。 |
-| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 已接入现有 `AutonomousCoordinator`，以本地 Provider 夹具验证咨询 Worker、编码 Worker 隔离 Worktree 文件变更、Main 读取 Diff、审批验收和结果集成，以及会话事件、任务存储、配置刷新、重启读取和 Host 崩溃恢复。真实 Provider 桌面编程任务尚未验证。Runtime ZIP 解压 CI 根因已定位并完成本机修复，run #12 的 Runtime 准备通过，但 NSIS 安装包步骤失败，详细原因尚未取得。Renderer 多 Agent 监督界面属于 G4。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
+| G2 多 Agent Runtime 集成 | NOT VERIFIED | Desktop Host 本地 Provider 夹具覆盖咨询与编码 Worker、隔离 Worktree、Diff 审查、权限验收、集成、恢复和崩溃中断。2026-11-30 修复嵌入式 Python 项目模块导入与 AppContainer 测试超时，全量 Python 114/114、Desktop 19/19、生产构建和探针通过，最新 NSIS 包及包内 Host 冒烟通过。真实 Provider 桌面 Main→Worker 编程与集成仍未验证，新的 GitHub Actions 运行待推送后确认。Renderer 多 Agent 监督界面属于 G4。详见 [G2 进展报告](docs/desktop/g2-runtime-progress-2026-11-29.md)。 |
 | G3 多 Agent 并行执行 | NOT VERIFIED | CLI 协调器有 Worker、依赖和隔离 Worktree 逻辑。桌面并行执行未验收。 |
 | G4 桌面多 Agent 工作台 | NOT VERIFIED | 桌面 Agent、Worker、任务依赖、审批与集成审查界面未完整实现。 |
 | G5 自主协作与独立验证 | NOT VERIFIED | 桌面端和真实 Provider 组合未通过自主委派、审核、整合与重新规划验收。 |
