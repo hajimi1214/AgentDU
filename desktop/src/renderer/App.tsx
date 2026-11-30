@@ -12,6 +12,7 @@ import type {
 } from "../shared/protocol";
 import { observeRuntimeStartup } from "./startup";
 import { initialTaskLifecycleState, reduceTaskLifecycle } from "./task-lifecycle";
+import { canSubmitPrompt } from "./composer";
 
 type Activity = {
   id: string;
@@ -78,7 +79,6 @@ function formatTime(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit" }).format(date);
 }
-
 function describeActivity(activity: Activity): string {
   const { event, payload } = activity;
   if (event === "assistant_delta") return String(payload.text ?? "收到输出");
@@ -158,6 +158,7 @@ export function App() {
 
   const profiles = status.providerProfiles ?? [];
   const currentProfile = profiles.find((item) => item.name === selectedProfile) ?? profiles.find((item) => item.default) ?? profiles[0];
+  const canSubmitCurrentPrompt = canSubmitPrompt(sessionId, prompt, busy, currentProfile);
   const fileDirty = editing && fileDraft !== fileContent;
   const workspaceBusy = busy || terminalBusy || Boolean(pendingFileWriteId);
 
@@ -477,7 +478,7 @@ export function App() {
   }
 
   async function sendPrompt() {
-    if (!project || !sessionId || !prompt.trim() || busy) return;
+    if (!project || !sessionId || !canSubmitCurrentPrompt) return;
     setNotice(null);
     setTaskStarting(true);
     setStreamingText("");
@@ -760,8 +761,8 @@ export function App() {
             <div className="composer-meta"><label>模型<select value={currentProfile?.name ?? ""} onChange={(event) => setSelectedProfile(event.target.value)} disabled={profiles.length === 0}>
               {profiles.length === 0 && <option value="">尚未配置 Provider</option>}{profiles.map((profile) => <option key={profile.name} value={profile.name}>{profile.name} · {profile.model}</option>)}
             </select></label><span>{currentProfile ? `${currentProfile.model} · ${currentProfile.protocol ?? "协议未确认"} · ${currentProfile.streaming ? "流式已配置" : "未配置流式"}` : "添加 Provider 后开始对话"}</span><button type="button" className="text-button" onClick={() => setShowProviderSettings(true)}>配置</button></div>
-            <div className="composer"><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendPrompt(); } }} placeholder="描述你希望完成的代码任务…" rows={3} maxLength={16000} disabled={!sessionId} />
-              <div className="composer-actions"><span>Enter 发送 · Shift+Enter 换行</span>{busy ? <button className="secondary-button" type="button" disabled={!activeTaskId} onClick={() => void cancelTask()}>{activeTaskId ? "停止" : "启动中…"}</button> : <button className="primary-button" type="button" disabled={!sessionId || !currentProfile?.credentialAvailable && !isLocalProvider(currentProfile?.baseUrl) || !prompt.trim()} onClick={() => void sendPrompt()}>发送任务 ↑</button>}</div>
+            <div className="composer"><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); if (canSubmitCurrentPrompt) void sendPrompt(); } }} placeholder="描述你希望完成的代码任务…" rows={3} maxLength={16000} disabled={!sessionId} />
+              <div className="composer-actions"><span>Enter 发送 · Shift+Enter 换行</span>{busy ? <button className="secondary-button" type="button" disabled={!activeTaskId} onClick={() => void cancelTask()}>{activeTaskId ? "停止" : "启动中…"}</button> : <button className="primary-button" type="button" disabled={!canSubmitCurrentPrompt} onClick={() => void sendPrompt()}>发送任务 ↑</button>}</div>
             </div>
             {!currentProfile && <div className="composer-warning">请配置 Provider 档案和凭据。模型能力会在实际请求中验证。</div>}
           </div>
@@ -792,9 +793,4 @@ export function App() {
         </div></section></div>}
     </div>
   );
-}
-
-function isLocalProvider(baseUrl: string | undefined): boolean {
-  if (!baseUrl) return false;
-  try { return ["localhost", "127.0.0.1", "::1"].includes(new URL(baseUrl).hostname); } catch { return false; }
 }
