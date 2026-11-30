@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-30",
+  "remoteRun": {
+    "runNumber": 19,
+    "runId": "46382822205",
+    "jobId": "141725768916",
+    "headSha": "2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee",
+    "status": "FAIL",
+    "successfulSteps": [
+      "Test NSIS failure diagnostics",
+      "Download Electron distribution",
+      "Build Windows NSIS installer"
+    ],
+    "pythonSuite": {
+      "status": "FAIL",
+      "tests": 114,
+      "failures": 2,
+      "skipped": 8,
+      "durationSeconds": 508.879,
+      "failedTests": [
+        "test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data",
+        "test_nested_process_cannot_reach_loopback_network"
+      ],
+      "failure": "AppContainer launcher did not finish within 180 seconds",
+      "log": "g2-python-tests-run19-2026-11-30.log"
+    },
+    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46382822205"
+  },
+  "diagnosis": {
+    "verifiedFacts": [
+      "The two failing tests call run_appcontainer_command without a runtime_directory argument.",
+      "The workflow sets AGENTDU_TEST_PYTHON_RUNTIME to the bundled Python directory.",
+      "The command-runner default selects sys.prefix when runtime_directory is omitted.",
+      "The three direct embedded-Python AppContainer tests passed in run 19.",
+      "All five AppContainer tests passed locally when the bundled runtime was explicitly selected."
+    ],
+    "inference": "The two timed-out tests likely tried to grant AppContainer traversal/read permissions to the hosted tool-cache Python runtime instead of the bundled AgentDU runtime. The test calls now pass the configured bundled runtime when the CI variable is present.",
+    "unverified": "The hosted runner has not yet validated the inferred fix."
+  },
+  "localRegression": {
+    "targetedAppContainerTests": {
+      "status": "PASS",
+      "tests": 5,
+      "skipped": 0,
+      "durationSeconds": 112.119,
+      "runtimeDirectory": "desktop/build/runtime/python"
+    },
+    "fullPythonSuite": {
+      "status": "PASS",
+      "tests": 114,
+      "skipped": 0,
+      "durationSeconds": 239.865,
+      "runtimeDirectory": "desktop/build/runtime/python"
+    },
+    "launcherTimeoutDiagnostics": "The outer timeout path now terminates the launcher tree, drains captured stdout/stderr and returns a redacted tail of launcher diagnostics. The PowerShell launcher emits non-sensitive stage markers."
+  },
+  "gate": {
+    "latestRemoteCi": "FAIL",
+    "remoteRecheckAfterAppContainerFix": "PENDING",
+    "currentHeadD2RealProviderRegression": "NOT VERIFIED",
+    "g0": "CONDITIONAL PASS",
+    "g2": "NOT VERIFIED"
+  }
+}

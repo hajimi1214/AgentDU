@@ -1,0 +1,837 @@
+﻿2026-11-30T08:34:14.6774428Z Current runner version: '2.338.2'
+2026-11-30T08:34:14.6814653Z ##[group]Runner Image Provisioner
+2026-11-30T08:34:14.6816014Z Hosted Compute Agent
+2026-11-30T08:34:14.6816946Z Version: 20261111.635
+2026-11-30T08:34:14.6818458Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T08:34:14.6819682Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T08:34:14.6820900Z Worker ID: {00f7d6b4-9eb8-4d0c-8663-7692af67b590}
+2026-11-30T08:34:14.6822150Z Region: eastus2
+2026-11-30T08:34:14.6823067Z Cloud: Azure
+2026-11-30T08:34:14.6823981Z ##[endgroup]
+2026-11-30T08:34:14.6826161Z ##[group]Operating System
+2026-11-30T08:34:14.6827201Z Microsoft Windows Server 2025
+2026-11-30T08:34:14.6828157Z 10.0.26100
+2026-11-30T08:34:14.6828948Z Datacenter
+2026-11-30T08:34:14.6829773Z ##[endgroup]
+2026-11-30T08:34:14.6830641Z ##[group]Runner Image
+2026-11-30T08:34:14.6831663Z Image: windows-2025-vs2026
+2026-11-30T08:34:14.6832813Z Version: 20261123.321.1
+2026-11-30T08:34:14.6835434Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-30T08:34:14.6838912Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-30T08:34:14.6840686Z ##[endgroup]
+2026-11-30T08:34:14.6842627Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T08:34:14.6845388Z Contents: read
+2026-11-30T08:34:14.6846343Z Metadata: read
+2026-11-30T08:34:14.6847176Z ##[endgroup]
+2026-11-30T08:34:14.6850872Z Secret source: Actions
+2026-11-30T08:34:14.6852174Z Cache mode: write
+2026-11-30T08:34:14.6853674Z Prepare workflow directory
+2026-11-30T08:34:14.7206109Z Prepare all required actions
+2026-11-30T08:34:14.7280087Z Getting action download info
+2026-11-30T08:34:14.9211742Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-11-30T08:34:15.0687593Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-30T08:34:15.2052029Z Download action repository 'pnpm/action-setup@v6.1.0' (SHA:ea17c68df8912ef543352723c149a84f56e3d413)
+2026-11-30T08:34:15.3861587Z Download action repository 'actions/setup-node@v7' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-11-30T08:34:15.5474963Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-30T08:34:15.8873892Z Complete job name: windows-validation
+2026-11-30T08:34:16.0410523Z ##[group]Run actions/checkout@v6
+2026-11-30T08:34:16.0411591Z with:
+2026-11-30T08:34:16.0411996Z   repository: hajimi1214/AgentDU
+2026-11-30T08:34:16.0416405Z   token: ***
+2026-11-30T08:34:16.0416810Z   ssh-strict: true
+2026-11-30T08:34:16.0417212Z   ssh-user: git
+2026-11-30T08:34:16.0417619Z   persist-credentials: true
+2026-11-30T08:34:16.0418078Z   clean: true
+2026-11-30T08:34:16.0418484Z   sparse-checkout-cone-mode: true
+2026-11-30T08:34:16.0418980Z   fetch-depth: 1
+2026-11-30T08:34:16.0419384Z   fetch-tags: false
+2026-11-30T08:34:16.0419813Z   show-progress: true
+2026-11-30T08:34:16.0420213Z   lfs: false
+2026-11-30T08:34:16.0420581Z   submodules: false
+2026-11-30T08:34:16.0420983Z   set-safe-directory: true
+2026-11-30T08:34:16.0421451Z   allow-unsafe-pr-checkout: false
+2026-11-30T08:34:16.0422216Z ##[endgroup]
+2026-11-30T08:34:16.1895798Z Syncing repository: hajimi1214/AgentDU
+2026-11-30T08:34:16.1897625Z ##[group]Getting Git version info
+2026-11-30T08:34:16.1898336Z Working directory is 'D:\a\AgentDU\AgentDU'
+2026-11-30T08:34:16.2857717Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T08:34:16.5575180Z git version 2.56.1.windows.1
+2026-11-30T08:34:16.5628663Z ##[endgroup]
+2026-11-30T08:34:16.5653423Z Temporarily overriding HOME='D:\a\_temp\1de0dba1-9ac9-4599-bb77-66115719ee45' before making global git config changes
+2026-11-30T08:34:16.5655915Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T08:34:16.5665172Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AgentDU\AgentDU
+2026-11-30T08:34:16.6333612Z Deleting the contents of 'D:\a\AgentDU\AgentDU'
+2026-11-30T08:34:16.6339599Z ##[group]Determining repository object format
+2026-11-30T08:34:16.6342602Z ##[endgroup]
+2026-11-30T08:34:16.6343437Z ##[group]Initializing the repository
+2026-11-30T08:34:16.6351410Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AgentDU\AgentDU
+2026-11-30T08:34:16.7098494Z Initialized empty Git repository in D:/a/AgentDU/AgentDU/.git/
+2026-11-30T08:34:16.7159524Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/hajimi1214/AgentDU
+2026-11-30T08:34:16.8133491Z ##[endgroup]
+2026-11-30T08:34:16.8134882Z ##[group]Disabling automatic garbage collection
+2026-11-30T08:34:16.8136437Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-30T08:34:16.8508380Z ##[endgroup]
+2026-11-30T08:34:16.8509755Z ##[group]Setting up auth
+2026-11-30T08:34:16.8510779Z Removing SSH command configuration
+2026-11-30T08:34:16.8520932Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T08:34:16.8913883Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T08:34:18.2447847Z Removing HTTP extra header
+2026-11-30T08:34:18.2459071Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T08:34:18.2830764Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T08:34:18.8261494Z Removing includeIf entries pointing to credentials config files
+2026-11-30T08:34:18.8272360Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T08:34:18.8654754Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T08:34:19.4384781Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-30T08:34:19.4793788Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AgentDU/AgentDU/.git.path D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:34:19.5166494Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AgentDU/AgentDU/.git/worktrees/*.path D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:34:19.5574195Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:34:19.5947514Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:34:19.6428700Z ##[endgroup]
+2026-11-30T08:34:19.6441018Z ##[group]Fetching the repository
+2026-11-30T08:34:19.6442070Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee:refs/remotes/origin/main
+2026-11-30T08:34:20.5447085Z From https://github.com/hajimi1214/AgentDU
+2026-11-30T08:34:20.5447949Z  * [new ref]         2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee -> origin/main
+2026-11-30T08:34:20.5500035Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-11-30T08:34:20.5946381Z   origin/main
+2026-11-30T08:34:20.5992232Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-11-30T08:34:20.6376926Z 2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee
+2026-11-30T08:34:20.6407609Z ##[endgroup]
+2026-11-30T08:34:20.6408317Z ##[group]Determining the checkout info
+2026-11-30T08:34:20.6410757Z ##[endgroup]
+2026-11-30T08:34:20.6418903Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-30T08:34:20.6907245Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-30T08:34:20.7306034Z ##[group]Checking out the ref
+2026-11-30T08:34:20.7314968Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-11-30T08:34:20.8544996Z Switched to a new branch 'main'
+2026-11-30T08:34:20.8598625Z branch 'main' set up to track 'origin/main'.
+2026-11-30T08:34:20.8640343Z ##[endgroup]
+2026-11-30T08:34:20.9118161Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-30T08:34:20.9464915Z 2ba59514fa5e2f1c95309d9a4cd908ec6f9f4eee
+2026-11-30T08:34:20.9942228Z ##[group]Run actions/setup-python@v7
+2026-11-30T08:34:20.9942579Z with:
+2026-11-30T08:34:20.9942781Z   python-version: 3.12
+2026-11-30T08:34:20.9942990Z   check-latest: false
+2026-11-30T08:34:20.9945551Z   token: ***
+2026-11-30T08:34:20.9945869Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-30T08:34:20.9946251Z   update-environment: true
+2026-11-30T08:34:20.9946481Z   allow-prereleases: false
+2026-11-30T08:34:20.9946691Z   freethreaded: false
+2026-11-30T08:34:20.9946887Z ##[endgroup]
+2026-11-30T08:34:21.1395561Z ##[group]Installed versions
+2026-11-30T08:34:21.1582064Z Successfully set up CPython (3.12.10)
+2026-11-30T08:34:21.1582916Z ##[endgroup]
+2026-11-30T08:34:21.1881938Z ##[group]Run pnpm/action-setup@v6.1.0
+2026-11-30T08:34:21.1882281Z with:
+2026-11-30T08:34:21.1882450Z   version: 11.25.0
+2026-11-30T08:34:21.1882630Z   run_install: false
+2026-11-30T08:34:21.1882823Z   dest: ~/setup-pnpm
+2026-11-30T08:34:21.1883032Z   cache: false
+2026-11-30T08:34:21.1883229Z   cache_dependency_path: pnpm-lock.yaml
+2026-11-30T08:34:21.1883489Z   package_json_file: package.json
+2026-11-30T08:34:21.1883714Z   standalone: false
+2026-11-30T08:34:21.1883886Z env:
+2026-11-30T08:34:21.1884127Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:21.1884598Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:21.1885098Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:21.1885494Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:21.1885875Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:21.1886219Z ##[endgroup]
+2026-11-30T08:34:21.3866169Z ##[group]Running self-installer...
+2026-11-30T08:34:21.3959239Z (node:5412) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+2026-11-30T08:34:21.3960890Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-30T08:34:30.4197275Z 
+2026-11-30T08:34:30.4198253Z added 1 package, and audited 2 packages in 6s
+2026-11-30T08:34:30.4198681Z 
+2026-11-30T08:34:30.4198832Z 1 package is looking for funding
+2026-11-30T08:34:30.4199194Z   run `npm fund` for details
+2026-11-30T08:34:30.4208029Z 
+2026-11-30T08:34:30.4208380Z found 0 vulnerabilities
+2026-11-30T08:34:31.6889401Z ##[endgroup]
+2026-11-30T08:34:31.6889673Z Installation Completed!
+2026-11-30T08:34:31.7222984Z ##[group]Run actions/setup-node@v7
+2026-11-30T08:34:31.7244555Z with:
+2026-11-30T08:34:31.7244780Z   node-version: 24
+2026-11-30T08:34:31.7244972Z   cache: pnpm
+2026-11-30T08:34:31.7245358Z   cache-dependency-path: desktop/pnpm-lock.yaml
+2026-11-30T08:34:31.7245848Z   check-latest: false
+2026-11-30T08:34:31.7250601Z   token: ***
+2026-11-30T08:34:31.7250919Z   package-manager-cache: true
+2026-11-30T08:34:31.7251542Z env:
+2026-11-30T08:34:31.7251882Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:31.7252337Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:31.7252785Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:31.7253191Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:31.7253572Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:31.7254004Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:34:31.7254307Z ##[endgroup]
+2026-11-30T08:34:31.8992555Z Found in cache @ C:\hostedtoolcache\windows\node\24.22.3\x64
+2026-11-30T08:34:32.7856364Z ##[group]Environment details
+2026-11-30T08:34:36.2412927Z node: v24.22.3
+2026-11-30T08:34:36.2413166Z npm: 11.19.1
+2026-11-30T08:34:36.2413832Z yarn: 1.22.22
+2026-11-30T08:34:36.2414414Z ##[endgroup]
+2026-11-30T08:34:36.3239644Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\Users\runneradmin\setup-pnpm\node_modules\.bin\pnpm.cmd store path --silent"
+2026-11-30T08:34:37.5094136Z D:\.pnpm-store\v11
+2026-11-30T08:34:37.7556380Z pnpm cache is not found
+2026-11-30T08:34:37.7868249Z ##[group]Run python -m compileall -q src tests
+2026-11-30T08:34:37.7868764Z [36;1mpython -m compileall -q src tests[0m
+2026-11-30T08:34:37.8452149Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:34:37.8452516Z env:
+2026-11-30T08:34:37.8452794Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:37.8453273Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:37.8453738Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:37.8454154Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:37.8454566Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:37.8454977Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:34:37.8455319Z ##[endgroup]
+2026-11-30T08:34:39.3835402Z ##[group]Run pnpm install --frozen-lockfile
+2026-11-30T08:34:39.3835789Z [36;1mpnpm install --frozen-lockfile[0m
+2026-11-30T08:34:39.3912149Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:34:39.3912557Z env:
+2026-11-30T08:34:39.3912831Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:39.3913288Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:39.3914292Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:39.3914716Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:39.3915107Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:39.3915533Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:34:39.3915838Z ##[endgroup]
+2026-11-30T08:34:40.4576685Z ? Verifying lockfile against supply-chain policies (427 entries)...
+2026-11-30T08:34:40.4686393Z Lockfile is up to date, resolution step is skipped
+2026-11-30T08:34:40.6722837Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-11-30T08:34:40.7553242Z Packages: +377
+2026-11-30T08:34:40.7621720Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-11-30T08:34:41.6784304Z Progress: resolved 377, reused 0, downloaded 0, added 0
+2026-11-30T08:34:42.6870458Z Progress: resolved 377, reused 0, downloaded 43, added 0
+2026-11-30T08:34:42.9193162Z Packages are hard linked from the content-addressable store to the virtual store.
+2026-11-30T08:34:42.9201554Z   Content-addressable store is at: D:\.pnpm-store\v11
+2026-11-30T08:34:42.9203363Z   Virtual store is at:             node_modules/.pnpm
+2026-11-30T08:34:43.6883966Z Progress: resolved 377, reused 0, downloaded 100, added 4
+2026-11-30T08:34:43.9723687Z ✓ Lockfile passes supply-chain policies (427 entries in 3.5s)
+2026-11-30T08:34:44.6898299Z Progress: resolved 377, reused 0, downloaded 250, added 14
+2026-11-30T08:34:45.6919347Z Progress: resolved 377, reused 0, downloaded 377, added 111
+2026-11-30T08:34:46.6689788Z Progress: resolved 377, reused 0, downloaded 377, added 377, done
+2026-11-30T08:34:47.0212433Z .../node_modules/electron-winstaller install$ node ./script/select-7z-arch.js
+2026-11-30T08:34:47.0330090Z .../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+2026-11-30T08:34:47.0894429Z .../node_modules/electron-winstaller install: Selecting 7-Zip for arch x64
+2026-11-30T08:34:47.1038605Z .../node_modules/electron-winstaller install: Done
+2026-11-30T08:34:47.2277597Z .../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+2026-11-30T08:34:47.3815494Z 
+2026-11-30T08:34:47.3816055Z dependencies:
+2026-11-30T08:34:47.3816506Z + @fontsource-variable/dm-sans 5.3.0
+2026-11-30T08:34:47.3816998Z + @fontsource/ibm-plex-mono 5.3.0
+2026-11-30T08:34:47.3817385Z + react 19.2.0
+2026-11-30T08:34:47.3817715Z + react-dom 19.2.0
+2026-11-30T08:34:47.3817897Z 
+2026-11-30T08:34:47.3818034Z devDependencies:
+2026-11-30T08:34:47.3818341Z + @types/node 24.19.2
+2026-11-30T08:34:47.3818662Z + @types/react 19.3.0
+2026-11-30T08:34:47.3821959Z + @types/react-dom 19.3.0
+2026-11-30T08:34:47.3822409Z + @vitejs/plugin-react 5.2.0
+2026-11-30T08:34:47.3822821Z + concurrently 9.2.5
+2026-11-30T08:34:47.3823224Z + cross-env 10.1.0
+2026-11-30T08:34:47.3823559Z + electron 45.4.1
+2026-11-30T08:34:47.3823905Z + electron-builder 26.18.0
+2026-11-30T08:34:47.3824291Z + typescript 5.9.3
+2026-11-30T08:34:47.3825769Z + vite 7.3.8
+2026-11-30T08:34:47.3826144Z + vitest 4.1.12
+2026-11-30T08:34:47.3826456Z + wait-on 9.5.1
+2026-11-30T08:34:47.3826666Z 
+2026-11-30T08:34:47.4294154Z Done in 7.6s using pnpm v11.25.0
+2026-11-30T08:34:47.5538441Z ##[group]Run pnpm test
+2026-11-30T08:34:47.5538871Z [36;1mpnpm test[0m
+2026-11-30T08:34:47.5649870Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:34:47.5650486Z env:
+2026-11-30T08:34:47.5650915Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:47.5651713Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:47.5652514Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:47.5653219Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:47.5653930Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:47.5654619Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:34:47.5655152Z ##[endgroup]
+2026-11-30T08:34:48.5703294Z $ vitest run
+2026-11-30T08:34:49.1575384Z 
+2026-11-30T08:34:49.1577823Z [1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/a/AgentDU/AgentDU/desktop[39m
+2026-11-30T08:34:49.1584698Z 
+2026-11-30T08:34:49.5935664Z  [32m✓[39m src/renderer/startup.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+2026-11-30T08:34:49.5972750Z  [32m✓[39m src/shared/protocol.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+2026-11-30T08:34:49.6079119Z  [32m✓[39m tests/host-client.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+2026-11-30T08:34:49.8334328Z  [32m✓[39m src/renderer/task-lifecycle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+2026-11-30T08:34:49.8375024Z 
+2026-11-30T08:34:49.8381467Z [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+2026-11-30T08:34:49.8382510Z [2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+2026-11-30T08:34:49.8383585Z [2m   Start at [22m 08:34:49
+2026-11-30T08:34:49.8384786Z [2m   Duration [22m 669ms[2m (transform 235ms, setup 0ms, import 371ms, tests 44ms, environment 1ms)[22m
+2026-11-30T08:34:49.8386821Z 
+2026-11-30T08:34:49.9734990Z ##[group]Run pnpm run verify:appcontainer
+2026-11-30T08:34:49.9735378Z [36;1mpnpm run verify:appcontainer[0m
+2026-11-30T08:34:49.9830337Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:34:49.9831758Z env:
+2026-11-30T08:34:49.9832186Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:49.9832961Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:34:49.9833719Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:49.9834395Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:49.9835074Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:34:49.9835746Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:34:49.9836264Z ##[endgroup]
+2026-11-30T08:34:50.9134976Z $ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-appcontainer.ps1
+2026-11-30T08:35:04.3003612Z 
+2026-11-30T08:35:04.3009224Z 
+2026-11-30T08:35:04.3017688Z AppContainerToken          : True
+2026-11-30T08:35:04.3018764Z WorkspaceReadDenied        : True
+2026-11-30T08:35:04.3019957Z WorkspaceWriteDenied       : True
+2026-11-30T08:35:04.3021245Z LoopbackNetworkDenied      : True
+2026-11-30T08:35:04.3022446Z ChildProcessStarted        : True
+2026-11-30T08:35:04.3023617Z ChildProcessIsAppContainer : True
+2026-11-30T08:35:04.3024793Z ChildProcessWriteDenied    : True
+2026-11-30T08:35:04.3025925Z ChildProcessError          : none
+2026-11-30T08:35:04.3027083Z ProbeExitCode              : 0
+2026-11-30T08:35:04.3028221Z Result                     : PASS
+2026-11-30T08:35:04.3028499Z 
+2026-11-30T08:35:04.3029955Z 
+2026-11-30T08:35:04.3030996Z 
+2026-11-30T08:35:04.3904094Z ##[group]Run pnpm run build
+2026-11-30T08:35:04.3904418Z [36;1mpnpm run build[0m
+2026-11-30T08:35:04.3975798Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:04.3976134Z env:
+2026-11-30T08:35:04.3976392Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:04.3976854Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:04.3977313Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:04.3977722Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:04.3978121Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:04.3978502Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:04.3978806Z ##[endgroup]
+2026-11-30T08:35:05.3021284Z $ pnpm run typecheck && pnpm run build:renderer && pnpm run build:electron
+2026-11-30T08:35:05.8315226Z $ tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json
+2026-11-30T08:35:10.0054448Z $ vite build
+2026-11-30T08:35:10.4185872Z [36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+2026-11-30T08:35:10.5066422Z transforming...
+2026-11-30T08:35:11.3687493Z [32m✓[39m 34 modules transformed.
+2026-11-30T08:35:11.5089447Z rendering chunks...
+2026-11-30T08:35:11.5601698Z computing gzip size...
+2026-11-30T08:35:11.5694582Z [2mdist/renderer/[22m[32mindex.html                                                   [39m[1m[2m  0.74 kB[22m[1m[22m[2m │ gzip:  0.41 kB[22m
+2026-11-30T08:35:11.5696719Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff     [39m[1m[2m  5.62 kB[22m[1m[22m
+2026-11-30T08:35:11.5698652Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff     [39m[1m[2m  5.62 kB[22m[1m[22m
+2026-11-30T08:35:11.5700334Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff   [39m[1m[2m  5.77 kB[22m[1m[22m
+2026-11-30T08:35:11.5702151Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff   [39m[1m[2m  5.82 kB[22m[1m[22m
+2026-11-30T08:35:11.5703668Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2    [39m[1m[2m  5.87 kB[22m[1m[22m
+2026-11-30T08:35:11.5706456Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2    [39m[1m[2m  6.04 kB[22m[1m[22m
+2026-11-30T08:35:11.5708941Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2  [39m[1m[2m  6.91 kB[22m[1m[22m
+2026-11-30T08:35:11.5711004Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2  [39m[1m[2m  6.97 kB[22m[1m[22m
+2026-11-30T08:35:11.5713023Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff       [39m[1m[2m  7.20 kB[22m[1m[22m
+2026-11-30T08:35:11.5714809Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff       [39m[1m[2m  7.21 kB[22m[1m[22m
+2026-11-30T08:35:11.5716681Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2      [39m[1m[2m  8.36 kB[22m[1m[22m
+2026-11-30T08:35:11.5718602Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2      [39m[1m[2m  8.46 kB[22m[1m[22m
+2026-11-30T08:35:11.5720553Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff      [39m[1m[2m 11.77 kB[22m[1m[22m
+2026-11-30T08:35:11.5722007Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff      [39m[1m[2m 11.77 kB[22m[1m[22m
+2026-11-30T08:35:11.5723432Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff          [39m[1m[2m 13.14 kB[22m[1m[22m
+2026-11-30T08:35:11.5726983Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff          [39m[1m[2m 13.16 kB[22m[1m[22m
+2026-11-30T08:35:11.5728187Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2     [39m[1m[2m 13.35 kB[22m[1m[22m
+2026-11-30T08:35:11.5729239Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2     [39m[1m[2m 13.43 kB[22m[1m[22m
+2026-11-30T08:35:11.5730248Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2         [39m[1m[2m 14.71 kB[22m[1m[22m
+2026-11-30T08:35:11.5731379Z [2mdist/renderer/[22m[32massets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2         [39m[1m[2m 14.89 kB[22m[1m[22m
+2026-11-30T08:35:11.5733389Z [2mdist/renderer/[22m[32massets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2          [39m[1m[2m 18.23 kB[22m[1m[22m
+2026-11-30T08:35:11.5735401Z [2mdist/renderer/[22m[32massets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2              [39m[1m[2m 36.93 kB[22m[1m[22m
+2026-11-30T08:35:11.5737436Z [2mdist/renderer/[22m[35massets/index-DtVZvu8s.css                                    [39m[1m[2m 34.41 kB[22m[1m[22m[2m │ gzip:  7.84 kB[22m
+2026-11-30T08:35:11.5739430Z [2mdist/renderer/[22m[36massets/index-BUGpdwfr.js                                     [39m[1m[2m225.87 kB[22m[1m[22m[2m │ gzip: 70.78 kB[22m
+2026-11-30T08:35:11.5740443Z [32m✓ built in 1.12s[39m
+2026-11-30T08:35:12.2563527Z $ tsc -p tsconfig.electron.json
+2026-11-30T08:35:13.7870610Z ##[group]Run .\scripts\tests\test-runtime-archive-extraction.ps1
+2026-11-30T08:35:13.7871265Z [36;1m.\scripts\tests\test-runtime-archive-extraction.ps1[0m
+2026-11-30T08:35:13.7942556Z shell: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command ". '{0}'"
+2026-11-30T08:35:13.7942974Z env:
+2026-11-30T08:35:13.7943236Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:13.7943692Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:13.7944137Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:13.7944535Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:13.7944931Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:13.7945319Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:13.7945636Z ##[endgroup]
+2026-11-30T08:35:14.4494812Z PASS: nested archive entries extract correctly and path traversal is rejected.
+2026-11-30T08:35:14.4924820Z ##[group]Run ./scripts/tests/test-runtime-archive-extraction.ps1
+2026-11-30T08:35:14.4925370Z [36;1m./scripts/tests/test-runtime-archive-extraction.ps1[0m
+2026-11-30T08:35:14.4999263Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:14.4999612Z env:
+2026-11-30T08:35:14.4999874Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:14.5000318Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:14.5000779Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:14.5001176Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:14.5001574Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:14.5001961Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:14.5002264Z ##[endgroup]
+2026-11-30T08:35:15.0401732Z PASS: nested archive entries extract correctly and path traversal is rejected.
+2026-11-30T08:35:15.1141312Z ##[group]Run $cachePath = Join-Path $env:GITHUB_WORKSPACE "desktop\build\cache\python-3.14.10-embed-amd64.zip"
+2026-11-30T08:35:15.1142172Z [36;1m$cachePath = Join-Path $env:GITHUB_WORKSPACE "desktop\build\cache\python-3.14.10-embed-amd64.zip"[0m
+2026-11-30T08:35:15.1142843Z [36;1mNew-Item -ItemType Directory -Path (Split-Path -Parent $cachePath) -Force | Out-Null[0m
+2026-11-30T08:35:15.1143399Z [36;1m[System.IO.File]::WriteAllText($cachePath, "invalid-cache-fixture")[0m
+2026-11-30T08:35:15.1214058Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:15.1214388Z env:
+2026-11-30T08:35:15.1214650Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.1215105Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:15.1215549Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.1215982Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.1216381Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.1216766Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:15.1217082Z ##[endgroup]
+2026-11-30T08:35:15.5314532Z ##[group]Run pnpm run prepare:runtime
+2026-11-30T08:35:15.5314898Z [36;1mpnpm run prepare:runtime[0m
+2026-11-30T08:35:15.5388508Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:15.5388856Z env:
+2026-11-30T08:35:15.5389124Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.5389588Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:15.5390038Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.5390449Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.5390848Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:15.5391267Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:15.5391582Z ##[endgroup]
+2026-11-30T08:35:16.4349157Z $ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1
+2026-11-30T08:35:16.7503488Z Removing cached embedded Python Runtime package with unexpected SHA-256 3cc62c9475a2a1d7ececd3fdf1df3a9674872256ea3bbaecce464b0e2771901d.
+2026-11-30T08:35:16.7546119Z Downloading and validating the embedded Python Runtime package (attempt 1 of 3).
+2026-11-30T08:35:35.3894750Z Prepared isolated AgentDU Runtime with Python 3.14.10 (90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159).
+2026-11-30T08:35:35.4660279Z ##[group]Run ./scripts/tests/test-nsis-build-failure-report.ps1
+2026-11-30T08:35:35.4660825Z [36;1m./scripts/tests/test-nsis-build-failure-report.ps1[0m
+2026-11-30T08:35:35.4734189Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:35.4734743Z env:
+2026-11-30T08:35:35.4735020Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:35.4735471Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:35.4735929Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:35.4736345Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:35.4737027Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:35.4737450Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:35.4737760Z ##[endgroup]
+2026-11-30T08:35:36.6029031Z PASS: exit code 23 preserved, 200 failure-log lines forwarded, 80 summary lines retained, all success-log lines protected from workflow-command parsing.
+2026-11-30T08:35:36.6855384Z ##[group]Run pnpm exec install-electron
+2026-11-30T08:35:36.6855764Z [36;1mpnpm exec install-electron[0m
+2026-11-30T08:35:36.6932128Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:36.6932501Z env:
+2026-11-30T08:35:36.6932770Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:36.6933220Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:36.6933655Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:36.6934306Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:36.6934708Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:36.6935326Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:36.6935644Z ##[endgroup]
+2026-11-30T08:35:43.0860686Z ##[group]Run $buildLogPath = Join-Path $env:RUNNER_TEMP "agentdu-nsis-build.log"
+2026-11-30T08:35:43.0861392Z [36;1m$buildLogPath = Join-Path $env:RUNNER_TEMP "agentdu-nsis-build.log"[0m
+2026-11-30T08:35:43.0861809Z [36;1m$env:DEBUG = "electron-builder"[0m
+2026-11-30T08:35:43.0862068Z [36;1mtry {[0m
+2026-11-30T08:35:43.0862679Z [36;1m  pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci *> $buildLogPath[0m
+2026-11-30T08:35:43.0863368Z [36;1m  $buildExitCode = $LASTEXITCODE[0m
+2026-11-30T08:35:43.0863611Z [36;1m}[0m
+2026-11-30T08:35:43.0863773Z [36;1mcatch {[0m
+2026-11-30T08:35:43.0863960Z [36;1m  $buildExitCode = 1[0m
+2026-11-30T08:35:43.0864287Z [36;1m  $_ | Out-File -FilePath $buildLogPath -Append -Encoding utf8[0m
+2026-11-30T08:35:43.0864617Z [36;1m}[0m
+2026-11-30T08:35:43.0864795Z [36;1mif ($buildExitCode -ne 0) {[0m
+2026-11-30T08:35:43.0865417Z [36;1m  ./scripts/report-nsis-build-failure.ps1 -LogPath $buildLogPath -SummaryPath $env:GITHUB_STEP_SUMMARY -BuildExitCode $buildExitCode[0m
+2026-11-30T08:35:43.0866028Z [36;1m  exit $buildExitCode[0m
+2026-11-30T08:35:43.0866233Z [36;1m}[0m
+2026-11-30T08:35:43.0866489Z [36;1m./scripts/write-nsis-build-log.ps1 -LogPath $buildLogPath[0m
+2026-11-30T08:35:43.0952290Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:35:43.0952888Z env:
+2026-11-30T08:35:43.0953296Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:43.0954062Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:35:43.0954782Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:43.0955431Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:43.0956065Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:35:43.0956730Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:35:43.0957599Z ##[endgroup]
+2026-11-30T08:36:40.1208841Z ##[group]NSIS build output
+2026-11-30T08:36:40.1272685Z ::stop-commands::***
+2026-11-30T08:36:40.1285730Z   • electron-builder  version=26.18.0 os=10.0.26100
+2026-11-30T08:36:40.1288841Z   • Implicit publishing triggered by CI detection. This behavior will be disabled in electron-builder v27. Please use --publish explicitly.
+2026-11-30T08:36:40.1291965Z   • loaded configuration  file=package.json ("build" field)
+2026-11-30T08:36:40.1292625Z   • effective config  config=directories:
+2026-11-30T08:36:40.1294704Z   output: release/ci
+2026-11-30T08:36:40.1297004Z   buildResources: build
+2026-11-30T08:36:40.1299126Z appId: com.agentdu.desktop
+2026-11-30T08:36:40.1301038Z productName: AgentDU
+2026-11-30T08:36:40.1303253Z asar: true
+2026-11-30T08:36:40.1305341Z files:
+2026-11-30T08:36:40.1307619Z   - filter:
+2026-11-30T08:36:40.1309902Z       - dist-electron/**/*
+2026-11-30T08:36:40.1311959Z       - dist/renderer/**/*
+2026-11-30T08:36:40.1313862Z       - package.json
+2026-11-30T08:36:40.1315834Z extraResources:
+2026-11-30T08:36:40.1318068Z   - from: build/runtime
+2026-11-30T08:36:40.1320090Z     to: agentdu-runtime
+2026-11-30T08:36:40.1321920Z win:
+2026-11-30T08:36:40.1323873Z   target:
+2026-11-30T08:36:40.1325873Z     - target: nsis
+2026-11-30T08:36:40.1327921Z       arch:
+2026-11-30T08:36:40.1329990Z         - x64
+2026-11-30T08:36:40.1332059Z   artifactName: AgentDU-Setup-${version}-${arch}.${ext}
+2026-11-30T08:36:40.1334121Z nsis:
+2026-11-30T08:36:40.1336671Z   oneClick: false
+2026-11-30T08:36:40.1338757Z   allowToChangeInstallationDirectory: true
+2026-11-30T08:36:40.1340853Z   createDesktopShortcut: true
+2026-11-30T08:36:40.1342893Z   createStartMenuShortcut: true
+2026-11-30T08:36:40.1345095Z electronDist: ./node_modules/electron/dist
+2026-11-30T08:36:40.1346821Z 
+2026-11-30T08:36:40.1349597Z   • author is missed in the package.json  appPackageFile=D:\a\AgentDU\AgentDU\desktop\package.json
+2026-11-30T08:36:40.1354269Z   • identified pnpm workspace root  path=D:\a\AgentDU\AgentDU\desktop
+2026-11-30T08:36:40.1356205Z   • detected workspace root for project using lock file  pm=pnpm config=undefined resolved=D:\a\AgentDU\AgentDU\desktop projectDir=D:\a\AgentDU\AgentDU\desktop
+2026-11-30T08:36:40.1357894Z   • no event listeners found  event=beforePack
+2026-11-30T08:36:40.1361694Z   • executing @electron/rebuild  electronVersion=45.4.1 arch=x64 buildFromSource=false workspaceRoot=D:\a\AgentDU\AgentDU\desktop projectDir=./ appDir=./
+2026-11-30T08:36:40.1363216Z   • installing native dependencies  arch=x64
+2026-11-30T08:36:40.1365168Z   • completed installing native dependencies
+2026-11-30T08:36:40.1367944Z   • packaging       platform=win32 arch=x64 electron=45.4.1 appOutDir=release\ci\win-unpacked
+2026-11-30T08:36:40.1370450Z   • using custom unpacked Electron distribution  electronDist=node_modules\electron\dist
+2026-11-30T08:36:40.1373352Z   • copying unpacked Electron  source=D:\a\AgentDU\AgentDU\desktop\node_modules\electron\dist destination=D:\a\AgentDU\AgentDU\desktop\release\ci\win-unpacked
+2026-11-30T08:36:40.1375494Z   • copying         src=D:\a\AgentDU\AgentDU\desktop\node_modules\electron\dist destination=D:\a\AgentDU\AgentDU\desktop\release\ci\win-unpacked
+2026-11-30T08:36:40.1377212Z   • no event listeners found  event=afterExtract
+2026-11-30T08:36:40.1379438Z   • searching for node modules  pm=pnpm searchDir=D:\a\AgentDU\AgentDU\desktop
+2026-11-30T08:36:40.1381707Z   • node modules collection complete  packageName=agentdu-desktop depCount=5
+2026-11-30T08:36:40.1384086Z   • collected node modules  pm=pnpm searchDir=D:\a\AgentDU\AgentDU\desktop depCount=5
+2026-11-30T08:36:40.1386833Z   • identified module  dep=@fontsource-variable/dm-sans from=node_modules\.pnpm\@fontsource-variable+dm-sans@5.3.0\node_modules\@fontsource-variable\dm-sans to=release\ci\win-unpacked\resources\app\node_modules\@fontsource-variable\dm-sans filesCount=26
+2026-11-30T08:36:40.1390126Z   • identified module  dep=@fontsource/ibm-plex-mono from=node_modules\.pnpm\@fontsource+ibm-plex-mono@5.3.0\node_modules\@fontsource\ibm-plex-mono to=release\ci\win-unpacked\resources\app\node_modules\@fontsource\ibm-plex-mono filesCount=242
+2026-11-30T08:36:40.1392345Z   • identified module  dep=react from=node_modules\.pnpm\react@19.2.0\node_modules\react to=release\ci\win-unpacked\resources\app\node_modules\react filesCount=26
+2026-11-30T08:36:40.1395097Z   • identified module  dep=react-dom from=node_modules\.pnpm\react-dom@19.2.0_react@19.2.0\node_modules\react-dom to=release\ci\win-unpacked\resources\app\node_modules\react-dom filesCount=42
+2026-11-30T08:36:40.1397424Z   • identified module  dep=scheduler from=node_modules\.pnpm\scheduler@0.27.0\node_modules\scheduler to=release\ci\win-unpacked\resources\app\node_modules\scheduler filesCount=14
+2026-11-30T08:36:40.1399191Z   • updating asar integrity executable resource  executablePath=release\ci\win-unpacked\AgentDU.exe
+2026-11-30T08:36:40.1400485Z   • copying files using pattern  matcher=from: D:\a\AgentDU\AgentDU\desktop\build\runtime, to: D:\a\AgentDU\AgentDU\desktop\release\ci\win-unpacked\resources\agentdu-runtime, patterns: **/*
+2026-11-30T08:36:40.1402690Z   • copying         src=D:\a\AgentDU\AgentDU\desktop\build\runtime destination=D:\a\AgentDU\AgentDU\desktop\release\ci\win-unpacked\resources\agentdu-runtime
+2026-11-30T08:36:40.1404483Z   • no code signing certificate configured, signing is skipped  path=release\ci\win-unpacked\resources\agentdu-runtime\python\python.exe
+2026-11-30T08:36:40.1406284Z   • no code signing certificate configured, signing is skipped  path=release\ci\win-unpacked\resources\agentdu-runtime\python\pythonw.exe
+2026-11-30T08:36:40.1408709Z   • getPublishConfigsForUpdateInfo: no publishConfigs, detect using repository info
+2026-11-30T08:36:40.1410732Z   • default Electron icon is used  reason=application icon is not set
+2026-11-30T08:36:40.1413984Z   • no code signing certificate configured, signing is skipped  path=release\ci\win-unpacked\AgentDU.exe
+2026-11-30T08:36:40.1415300Z resource-edit&sign: 0s 305ms
+2026-11-30T08:36:40.1417357Z   • no event listeners found  event=afterSign
+2026-11-30T08:36:40.1419753Z   • building        target=nsis file=release\ci\AgentDU-Setup-0.1.0-x64.exe archs=x64 oneClick=false perMachine=false
+2026-11-30T08:36:40.1421537Z   • no event listeners found  event=artifactBuildStarted
+2026-11-30T08:36:40.1423652Z   • downloading     file=7zip-win-x64.tar.gz
+2026-11-30T08:36:40.1425815Z   • downloaded      label=7zip-win-x64.tar.gz progress=100%
+2026-11-30T08:36:40.1430108Z   • executing       file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=a -bd -mx=9 -md=1m -mtc=off -ms=off -mf=BCJ -mtm=off -mta=off D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z . -xr!*.avi -xr!*.mov -xr!*.m4v -xr!*.mp4 -xr!*.m4p -xr!*.qt -xr!*.mkv -xr!*.webm -xr!*.vmdk cwd=D:\a\AgentDU\AgentDU\desktop\release\ci\win-unpacked
+2026-11-30T08:36:40.1432496Z nsis package, x64: 41s 640ms
+2026-11-30T08:36:40.1432896Z   • downloading     file=nsis-3.0.4.1.7z
+2026-11-30T08:36:40.1434769Z   • downloaded      label=nsis-3.0.4.1.7z progress=100%
+2026-11-30T08:36:40.1438795Z   • executing       file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=x -bd C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3b42a86add36a87dd480358d9be45adedd964ac4dd3b1cc01787c737be65a863\nsis-3.0.4.1.7z -oC:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n.tmp -y
+2026-11-30T08:36:40.1441763Z   • executed        file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe stdout=
+2026-11-30T08:36:40.1442608Z 7-Zip (a) 24.09 (x86) : Copyright (c) 1999-2024 Igor Pavlov : 2024-11-29
+2026-11-30T08:36:40.1443508Z                       Scanning the drive for archives:
+2026-11-30T08:36:40.1445592Z 1 file, 1287512 bytes (1258 KiB)
+2026-11-30T08:36:40.1448799Z                       Extracting archive: C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3b42a86add36a87dd480358d9be45adedd964ac4dd3b1cc01787c737be65a863\nsis-3.0.4.1.7z
+2026-11-30T08:36:40.1449990Z --
+2026-11-30T08:36:40.1452858Z Path = C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3b42a86add36a87dd480358d9be45adedd964ac4dd3b1cc01787c737be65a863\nsis-3.0.4.1.7z
+2026-11-30T08:36:40.1454634Z Type = 7z
+2026-11-30T08:36:40.1456379Z Physical Size = 1287512
+2026-11-30T08:36:40.1458222Z Headers Size = 4285
+2026-11-30T08:36:40.1460156Z Method = LZMA2:23 LZMA:20 BCJ2
+2026-11-30T08:36:40.1462100Z Solid = +
+2026-11-30T08:36:40.1464128Z Blocks = 2
+2026-11-30T08:36:40.1466175Z                       Everything is Ok
+2026-11-30T08:36:40.1468739Z                       Folders: 23
+2026-11-30T08:36:40.1470479Z Files: 343
+2026-11-30T08:36:40.1472339Z Size:       7280179
+2026-11-30T08:36:40.1474239Z Compressed: 1287512
+2026-11-30T08:36:40.1475924Z 
+2026-11-30T08:36:40.1478660Z   • no code signing certificate configured, signing is skipped  path=C:\Users\RUNNER~1\AppData\Local\Temp\t-SbcBTY\elevate-staging-2\resources\elevate.exe
+2026-11-30T08:36:40.1481467Z   • executing       file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=a -bd -mx=9 -md=1m -mtc=off -ms=off -mf=BCJ -mtm=off -mta=off D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z resources/elevate.exe cwd=C:\Users\RUNNER~1\AppData\Local\Temp\t-SbcBTY\elevate-staging-2
+2026-11-30T08:36:40.1483696Z   • downloading     file=nsis-resources-3.4.1.7z
+2026-11-30T08:36:40.1484824Z   • downloaded      label=nsis-resources-3.4.1.7z progress=100%
+2026-11-30T08:36:40.1489352Z   • executing       file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe args=x -bd C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3e60dc68ed9a10cd610cacaebc815013a691eb4cc87b7b3a07af429b945c4a01\nsis-resources-3.4.1.7z -oC:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-resources-3.4.1\nsis-resources-3.4.1-2jx2y.tmp -y
+2026-11-30T08:36:40.1491878Z   • executed        file=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\7zip@1.0.0\7zip-win-x64-a34pt\bin\7za.exe stdout=
+2026-11-30T08:36:40.1493002Z 7-Zip (a) 24.09 (x86) : Copyright (c) 1999-2024 Igor Pavlov : 2024-11-29
+2026-11-30T08:36:40.1493599Z                       Scanning the drive for archives:
+2026-11-30T08:36:40.1495431Z 1 file, 730800 bytes (714 KiB)
+2026-11-30T08:36:40.1497976Z                       Extracting archive: C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3e60dc68ed9a10cd610cacaebc815013a691eb4cc87b7b3a07af429b945c4a01\nsis-resources-3.4.1.7z
+2026-11-30T08:36:40.1498870Z --
+2026-11-30T08:36:40.1501786Z Path = C:\Users\runneradmin\AppData\Local\electron-builder\Cache\downloads\3e60dc68ed9a10cd610cacaebc815013a691eb4cc87b7b3a07af429b945c4a01\nsis-resources-3.4.1.7z
+2026-11-30T08:36:40.1502824Z Type = 7z
+2026-11-30T08:36:40.1505065Z Physical Size = 730800
+2026-11-30T08:36:40.1507019Z Headers Size = 650
+2026-11-30T08:36:40.1509471Z Method = LZMA2:3m LZMA:20 BCJ2
+2026-11-30T08:36:40.1511419Z Solid = +
+2026-11-30T08:36:40.1513438Z Blocks = 2
+2026-11-30T08:36:40.1515452Z                       Everything is Ok
+2026-11-30T08:36:40.1517352Z                       Folders: 5
+2026-11-30T08:36:40.1519105Z Files: 22
+2026-11-30T08:36:40.1521114Z Size:       2998788
+2026-11-30T08:36:40.1522934Z Compressed: 730800
+2026-11-30T08:36:40.1524632Z 
+2026-11-30T08:36:40.1538740Z   • spawning        command=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\Bin\makensis.exe -WX -INPUTCHARSET UTF8 -DAPP_ID=com.agentdu.desktop -DAPP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DUNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DPRODUCT_NAME=AgentDU -DPRODUCT_FILENAME=AgentDU -DAPP_FILENAME=AgentDU -DAPP_DESCRIPTION=AgentDU local-first desktop application -DVERSION=0.1.0 -DPROJECT_DIR=D:\a\AgentDU\AgentDU\desktop -DBUILD_RESOURCES_DIR=D:\a\AgentDU\AgentDU\desktop\build -DAPP_PACKAGE_NAME=agentdu-desktop -DAPP_64=D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_HASH=2EBD7715C605A4FDA03C028270A56CFA730B904A02D4223A1352CC334FE00E3E2261E243A48AAB5A21125234C7F997127E051223EDE50D2FE01D3B3C43BE6916 -DAPP_64_UNPACKED_SIZE=399890 -DAPP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe -DCOMPRESSION_METHOD=7z -DMULTIUSER_INSTALLMODE_ALLOW_ELEVATION -DINSTALL_MODE_PER_ALL_USERS_REQUIRED -DallowToChangeInstallationDirectory -DSHORTCUT_NAME=AgentDU -DUNINSTALL_DISPLAY_NAME=AgentDU 0.1.0 -DMUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DMUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DESTIMATED_SIZE=399889 -DCOMPRESS=auto -DBUILD_UNINSTALLER -DUNINSTALLER_OUT_FILE=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.__uninstaller.exe -XOutFile "D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe" -XVIProductVersion 0.1.0.0 -XVIAddVersionKey /LANG=1033 ProductName "AgentDU" -XVIAddVersionKey /LANG=1033 ProductVersion "0.1.0" -XVIAddVersionKey /LANG=1033 LegalCopyright "Copyright © 2026 AgentDU" -XVIAddVersionKey /LANG=1033 FileDescription "AgentDU local-first desktop application" -XVIAddVersionKey /LANG=1033 FileVersion "0.1.0" -XUnicode true -XSetCompressor zlib - cwd=D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\templates\nsis
+2026-11-30T08:36:40.1548617Z Command line defined: "APP_ID=com.agentdu.desktop"
+2026-11-30T08:36:40.1549253Z Command line defined: "APP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+2026-11-30T08:36:40.1549802Z Command line defined: "UNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+2026-11-30T08:36:40.1550752Z Command line defined: "PRODUCT_NAME=AgentDU"
+2026-11-30T08:36:40.1551416Z Command line defined: "PRODUCT_FILENAME=AgentDU"
+2026-11-30T08:36:40.1552079Z Command line defined: "APP_FILENAME=AgentDU"
+2026-11-30T08:36:40.1552840Z Command line defined: "APP_DESCRIPTION=AgentDU local-first desktop application"
+2026-11-30T08:36:40.1553468Z Command line defined: "VERSION=0.1.0"
+2026-11-30T08:36:40.1553885Z Command line defined: "PROJECT_DIR=D:\a\AgentDU\AgentDU\desktop"
+2026-11-30T08:36:40.1554543Z Command line defined: "BUILD_RESOURCES_DIR=D:\a\AgentDU\AgentDU\desktop\build"
+2026-11-30T08:36:40.1555312Z Command line defined: "APP_PACKAGE_NAME=agentdu-desktop"
+2026-11-30T08:36:40.1555962Z Command line defined: "APP_64=D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z"
+2026-11-30T08:36:40.1556832Z Command line defined: "APP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z"
+2026-11-30T08:36:40.1558184Z Command line defined: "APP_64_HASH=2EBD7715C605A4FDA03C028270A56CFA730B904A02D4223A1352CC334FE00E3E2261E243A48AAB5A21125234C7F997127E051223EDE50D2FE01D3B3C43BE6916"
+2026-11-30T08:36:40.1559273Z Command line defined: "APP_64_UNPACKED_SIZE=399890"
+2026-11-30T08:36:40.1561754Z Command line defined: "APP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe"
+2026-11-30T08:36:40.1563526Z Command line defined: "COMPRESSION_METHOD=7z"
+2026-11-30T08:36:40.1566919Z Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+2026-11-30T08:36:40.1568507Z Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+2026-11-30T08:36:40.1570618Z Command line defined: "allowToChangeInstallationDirectory"
+2026-11-30T08:36:40.1572669Z Command line defined: "SHORTCUT_NAME=AgentDU"
+2026-11-30T08:36:40.1574768Z Command line defined: "UNINSTALL_DISPLAY_NAME=AgentDU 0.1.0"
+2026-11-30T08:36:40.1577120Z Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+2026-11-30T08:36:40.1579163Z Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+2026-11-30T08:36:40.1580949Z Command line defined: "ESTIMATED_SIZE=399889"
+2026-11-30T08:36:40.1582990Z Command line defined: "COMPRESS=auto"
+2026-11-30T08:36:40.1584954Z Command line defined: "BUILD_UNINSTALLER"
+2026-11-30T08:36:40.1587475Z Command line defined: "UNINSTALLER_OUT_FILE=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.__uninstaller.exe"
+2026-11-30T08:36:40.1589332Z Processing config: C:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\nsisconf.nsh
+2026-11-30T08:36:40.1591192Z Processing script file: "<stdin>" (UTF8)
+2026-11-30T08:36:40.1592893Z 
+2026-11-30T08:36:40.1595207Z Processed 1 file, 9 command line commands, writing output (x86-unicode):
+2026-11-30T08:36:40.1596908Z 
+2026-11-30T08:36:40.1599234Z Output: "D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe"
+2026-11-30T08:36:40.1601662Z Install: 0 pages (0 bytes), 1 section (16408 bytes), 31 instructions (868 bytes), 2932 strings (24012 bytes), 26 language tables (4316 bytes).
+2026-11-30T08:36:40.1603716Z Uninstall: 4 pages (320 bytes), 1 section (16408 bytes), 2105 instructions (58940 bytes), 8558 strings (110088 bytes), 26 language tables (8788 bytes).
+2026-11-30T08:36:40.1604993Z 
+2026-11-30T08:36:40.1607543Z Using zlib compression.
+2026-11-30T08:36:40.1609146Z 
+2026-11-30T08:36:40.1611322Z EXE header size:               57856 / 39424 bytes
+2026-11-30T08:36:40.1613364Z Install code:                   9806 / 46004 bytes
+2026-11-30T08:36:40.1615553Z Install data:                      0 / 8 bytes
+2026-11-30T08:36:40.1617627Z Uninstall code+data:          122138 / 127434 bytes
+2026-11-30T08:36:40.1619649Z CRC (0x6E70D237):                  4 / 4 bytes
+2026-11-30T08:36:40.1621575Z 
+2026-11-30T08:36:40.1624021Z Total size:                   189804 / 212874 bytes (89.1%)
+2026-11-30T08:36:40.1626717Z   • executing       file=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe args= env={
+2026-11-30T08:36:40.1629339Z   "__COMPAT_LAYER": "RunAsInvoker"
+2026-11-30T08:36:40.1630215Z }
+2026-11-30T08:36:40.1632680Z   • executed        file=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe
+2026-11-30T08:36:40.1634728Z   • no code signing certificate configured, signing is skipped  path=release\ci\AgentDU-Setup-0.1.0-x64.__uninstaller.exe
+2026-11-30T08:36:40.1647753Z   • spawning        command=C:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\Bin\makensis.exe -WX -INPUTCHARSET UTF8 -DAPP_ID=com.agentdu.desktop -DAPP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DUNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd -DPRODUCT_NAME=AgentDU -DPRODUCT_FILENAME=AgentDU -DAPP_FILENAME=AgentDU -DAPP_DESCRIPTION=AgentDU local-first desktop application -DVERSION=0.1.0 -DPROJECT_DIR=D:\a\AgentDU\AgentDU\desktop -DBUILD_RESOURCES_DIR=D:\a\AgentDU\AgentDU\desktop\build -DAPP_PACKAGE_NAME=agentdu-desktop -DAPP_64=D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z -DAPP_64_HASH=2EBD7715C605A4FDA03C028270A56CFA730B904A02D4223A1352CC334FE00E3E2261E243A48AAB5A21125234C7F997127E051223EDE50D2FE01D3B3C43BE6916 -DAPP_64_UNPACKED_SIZE=399890 -DAPP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe -DCOMPRESSION_METHOD=7z -DMULTIUSER_INSTALLMODE_ALLOW_ELEVATION -DINSTALL_MODE_PER_ALL_USERS_REQUIRED -DallowToChangeInstallationDirectory -DSHORTCUT_NAME=AgentDU -DUNINSTALL_DISPLAY_NAME=AgentDU 0.1.0 -DMUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DMUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp -DESTIMATED_SIZE=399889 -DCOMPRESS=auto -DUNINSTALLER_OUT_FILE=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.__uninstaller.exe -XOutFile "D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe" -XVIProductVersion 0.1.0.0 -XVIAddVersionKey /LANG=1033 ProductName "AgentDU" -XVIAddVersionKey /LANG=1033 ProductVersion "0.1.0" -XVIAddVersionKey /LANG=1033 LegalCopyright "Copyright © 2026 AgentDU" -XVIAddVersionKey /LANG=1033 FileDescription "AgentDU local-first desktop application" -XVIAddVersionKey /LANG=1033 FileVersion "0.1.0" -XUnicode true -XSetCompressor zlib - cwd=D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\templates\nsis
+2026-11-30T08:36:40.1657179Z Command line defined: "APP_ID=com.agentdu.desktop"
+2026-11-30T08:36:40.1657752Z Command line defined: "APP_GUID=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+2026-11-30T08:36:40.1658318Z Command line defined: "UNINSTALL_APP_KEY=1b0ce20e-1921-50bc-aa91-8efdf28ecfbd"
+2026-11-30T08:36:40.1658939Z Command line defined: "PRODUCT_NAME=AgentDU"
+2026-11-30T08:36:40.1659524Z Command line defined: "PRODUCT_FILENAME=AgentDU"
+2026-11-30T08:36:40.1659946Z Command line defined: "APP_FILENAME=AgentDU"
+2026-11-30T08:36:40.1660420Z Command line defined: "APP_DESCRIPTION=AgentDU local-first desktop application"
+2026-11-30T08:36:40.1660871Z Command line defined: "VERSION=0.1.0"
+2026-11-30T08:36:40.1661479Z Command line defined: "PROJECT_DIR=D:\a\AgentDU\AgentDU\desktop"
+2026-11-30T08:36:40.1662082Z Command line defined: "BUILD_RESOURCES_DIR=D:\a\AgentDU\AgentDU\desktop\build"
+2026-11-30T08:36:40.1662600Z Command line defined: "APP_PACKAGE_NAME=agentdu-desktop"
+2026-11-30T08:36:40.1663348Z Command line defined: "APP_64=D:\a\AgentDU\AgentDU\desktop\release\ci\agentdu-desktop-0.1.0-x64.nsis.7z"
+2026-11-30T08:36:40.1664059Z Command line defined: "APP_64_NAME=agentdu-desktop-0.1.0-x64.nsis.7z"
+2026-11-30T08:36:40.1666659Z Command line defined: "APP_64_HASH=2EBD7715C605A4FDA03C028270A56CFA730B904A02D4223A1352CC334FE00E3E2261E243A48AAB5A21125234C7F997127E051223EDE50D2FE01D3B3C43BE6916"
+2026-11-30T08:36:40.1670965Z Command line defined: "APP_64_UNPACKED_SIZE=399890"
+2026-11-30T08:36:40.1671980Z Command line defined: "APP_INSTALLER_STORE_FILE=agentdu-desktop-updater\installer.exe"
+2026-11-30T08:36:40.1672742Z Command line defined: "COMPRESSION_METHOD=7z"
+2026-11-30T08:36:40.1674356Z Command line defined: "MULTIUSER_INSTALLMODE_ALLOW_ELEVATION"
+2026-11-30T08:36:40.1676394Z Command line defined: "INSTALL_MODE_PER_ALL_USERS_REQUIRED"
+2026-11-30T08:36:40.1678491Z Command line defined: "allowToChangeInstallationDirectory"
+2026-11-30T08:36:40.1680471Z Command line defined: "SHORTCUT_NAME=AgentDU"
+2026-11-30T08:36:40.1682569Z Command line defined: "UNINSTALL_DISPLAY_NAME=AgentDU 0.1.0"
+2026-11-30T08:36:40.1684829Z Command line defined: "MUI_WELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+2026-11-30T08:36:40.1687167Z Command line defined: "MUI_UNWELCOMEFINISHPAGE_BITMAP=${NSISDIR}\Contrib\Graphics\Wizard\nsis3-metro.bmp"
+2026-11-30T08:36:40.1688898Z Command line defined: "ESTIMATED_SIZE=399889"
+2026-11-30T08:36:40.1690941Z Command line defined: "COMPRESS=auto"
+2026-11-30T08:36:40.1693387Z Command line defined: "UNINSTALLER_OUT_FILE=D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.__uninstaller.exe"
+2026-11-30T08:36:40.1695351Z Processing config: C:\Users\runneradmin\AppData\Local\electron-builder\Cache\nsis-3.0.4.1\nsis-3.0.4.1-1mx3n\nsisconf.nsh
+2026-11-30T08:36:40.1696953Z Processing script file: "<stdin>" (UTF8)
+2026-11-30T08:36:40.1698729Z 
+2026-11-30T08:36:40.1700928Z Processed 1 file, 9 command line commands, writing output (x86-unicode):
+2026-11-30T08:36:40.1702530Z 
+2026-11-30T08:36:40.1704807Z Output: "D:\a\AgentDU\AgentDU\desktop\release\ci\AgentDU-Setup-0.1.0-x64.exe"
+2026-11-30T08:36:40.1707415Z Install: 4 pages (256 bytes), 1 section (16408 bytes), 2281 instructions (63868 bytes), 10264 strings (123232 bytes), 26 language tables (9412 bytes).
+2026-11-30T08:36:40.1708853Z 
+2026-11-30T08:36:40.1711003Z Using zlib compression.
+2026-11-30T08:36:40.1712557Z 
+2026-11-30T08:36:40.1714709Z EXE header size:               59904 / 39424 bytes
+2026-11-30T08:36:40.1716725Z Install code:                  48067 / 213640 bytes
+2026-11-30T08:36:40.1718813Z Install data:              134418303 / 134867006 bytes
+2026-11-30T08:36:40.1720844Z CRC (0x3268B56D):                  4 / 4 bytes
+2026-11-30T08:36:40.1722574Z 
+2026-11-30T08:36:40.1724859Z Total size:                134526278 / 135120074 bytes (99.5%)
+2026-11-30T08:36:40.1727298Z   • no code signing certificate configured, signing is skipped  path=release\ci\AgentDU-Setup-0.1.0-x64.exe
+2026-11-30T08:36:40.1729303Z   • building block map  blockMapFile=release\ci\AgentDU-Setup-0.1.0-x64.exe.blockmap
+2026-11-30T08:36:40.1731180Z   • no event listeners found  event=artifactBuildCompleted
+2026-11-30T08:36:40.1733245Z   • no event listeners found  event=artifactBuildCompleted
+2026-11-30T08:36:40.1735461Z   • getPublishConfigsForUpdateInfo: no publishConfigs, detect using repository info
+2026-11-30T08:36:40.1737971Z ::***::
+2026-11-30T08:36:40.1739552Z ##[endgroup]
+2026-11-30T08:36:40.2141318Z ##[group]Run python -m unittest discover -s tests -v
+2026-11-30T08:36:40.2141778Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-11-30T08:36:40.2214882Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-30T08:36:40.2227475Z env:
+2026-11-30T08:36:40.2227800Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:36:40.2228290Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+2026-11-30T08:36:40.2228782Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:36:40.2229198Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:36:40.2229616Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+2026-11-30T08:36:40.2230010Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-11-30T08:36:40.2230454Z   AGENTDU_TEST_PYTHON_RUNTIME: D:\a\AgentDU\AgentDU\desktop\build\runtime\python
+2026-11-30T08:36:40.2230862Z ##[endgroup]
+2026-11-30T08:36:42.0396498Z test_corrupt_session_restore_returns_a_visible_reason (test_desktop_host.DesktopHostTests.test_corrupt_session_restore_returns_a_visible_reason) ... ok
+2026-11-30T08:36:42.2395612Z test_desktop_command_permission_requires_explicit_approval (test_desktop_host.DesktopHostTests.test_desktop_command_permission_requires_explicit_approval) ... ok
+2026-11-30T08:36:42.4704228Z test_desktop_editor_write_requires_approval_and_persists_decision_and_result (test_desktop_host.DesktopHostTests.test_desktop_editor_write_requires_approval_and_persists_decision_and_result) ... ok
+2026-11-30T08:36:42.7340006Z test_desktop_file_write_is_rejected_while_agent_task_is_active (test_desktop_host.DesktopHostTests.test_desktop_file_write_is_rejected_while_agent_task_is_active) ... ok
+2026-11-30T08:36:42.9401700Z test_desktop_file_write_rejects_git_metadata_and_escape_paths (test_desktop_host.DesktopHostTests.test_desktop_file_write_rejects_git_metadata_and_escape_paths) ... ok
+2026-11-30T08:36:54.3223668Z test_desktop_host_installs_coordinator_and_persists_worker_events (test_desktop_host.DesktopHostTests.test_desktop_host_installs_coordinator_and_persists_worker_events) ... ok
+2026-11-30T08:36:54.5147072Z test_desktop_host_runs_implementation_worker_and_integrates_verified_result (test_desktop_host.DesktopHostTests.test_desktop_host_runs_implementation_worker_and_integrates_verified_result) ... skipped 'Bundled Git is unavailable'
+2026-11-30T08:36:55.4649233Z test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call (test_desktop_host.DesktopHostTests.test_host_crash_marks_active_worker_interrupted_without_replaying_provider_call) ... ok
+2026-11-30T08:36:55.6798539Z test_host_shutdown_method_and_stdin_eof_exit_cleanly (test_desktop_host.DesktopHostTests.test_host_shutdown_method_and_stdin_eof_exit_cleanly) ... ok
+2026-11-30T08:36:55.8805439Z test_initialize_and_health_report_provider_and_protocol_state (test_desktop_host.DesktopHostTests.test_initialize_and_health_report_provider_and_protocol_state) ... ok
+2026-11-30T08:36:56.0860912Z test_invalid_json_frame_is_reported_then_host_exits (test_desktop_host.DesktopHostTests.test_invalid_json_frame_is_reported_then_host_exits) ... ok
+2026-11-30T08:36:56.2840007Z test_model_task_reports_missing_provider_configuration (test_desktop_host.DesktopHostTests.test_model_task_reports_missing_provider_configuration) ... ok
+2026-11-30T08:36:56.4910314Z test_nonstandard_json_numbers_are_protocol_errors (test_desktop_host.DesktopHostTests.test_nonstandard_json_numbers_are_protocol_errors) ... ok
+2026-11-30T08:36:56.6894343Z test_profile_without_provider_credentials_is_reported_and_rejected (test_desktop_host.DesktopHostTests.test_profile_without_provider_credentials_is_reported_and_rejected) ... ok
+2026-11-30T08:36:56.9063321Z test_project_files_and_session_can_be_listed_and_restored (test_desktop_host.DesktopHostTests.test_project_files_and_session_can_be_listed_and_restored) ... ok
+2026-11-30T08:36:57.1295599Z test_repeated_request_id_does_not_start_a_second_test_task (test_desktop_host.DesktopHostTests.test_repeated_request_id_does_not_start_a_second_test_task) ... ok
+2026-11-30T08:37:33.4582187Z test_runtime_executes_controlled_stream_and_cancels_the_real_agent_task (test_desktop_host.DesktopHostTests.test_runtime_executes_controlled_stream_and_cancels_the_real_agent_task) ... ok
+2026-11-30T08:37:39.9019211Z test_runtime_host_restart_recovers_task_when_workspace_is_reopened (test_desktop_host.DesktopHostTests.test_runtime_host_restart_recovers_task_when_workspace_is_reopened) ... ok
+2026-11-30T08:37:40.7526569Z test_stalled_provider_stream_can_be_cancelled_through_host_protocol (test_desktop_host.DesktopHostTests.test_stalled_provider_stream_can_be_cancelled_through_host_protocol) ... ok
+2026-11-30T08:38:24.8178729Z test_terminal_command_is_approved_executed_and_persisted (test_desktop_host.DesktopHostTests.test_terminal_command_is_approved_executed_and_persisted) ... ok
+2026-11-30T08:38:25.0356936Z test_unavailable_workspace_recovery_reports_reason_without_mutation (test_desktop_host.DesktopHostTests.test_unavailable_workspace_recovery_reports_reason_without_mutation) ... ok
+2026-11-30T08:38:25.2309576Z test_unsupported_version_and_unknown_method_return_structured_errors (test_desktop_host.DesktopHostTests.test_unsupported_version_and_unknown_method_return_structured_errors) ... ok
+2026-11-30T08:38:25.4361251Z test_workspace_inspection_keeps_files_when_git_status_times_out (test_desktop_host.DesktopHostTests.test_workspace_inspection_keeps_files_when_git_status_times_out) ... ok
+2026-11-30T08:38:26.0049947Z test_workspace_inspection_scopes_git_status_to_selected_directory (test_desktop_host.DesktopHostTests.test_workspace_inspection_scopes_git_status_to_selected_directory) ... ok
+2026-11-30T08:38:26.1993237Z test_workspace_inspection_skips_git_for_non_repository_directory (test_desktop_host.DesktopHostTests.test_workspace_inspection_skips_git_for_non_repository_directory) ... ok
+2026-11-30T08:38:26.4025464Z test_workspace_path_is_required_to_be_absolute_and_a_directory (test_desktop_host.DesktopHostTests.test_workspace_path_is_required_to_be_absolute_and_a_directory) ... ok
+2026-11-30T08:38:31.2483995Z test_evaluator_runs_paired_cli_tasks_and_records_results (test_evaluation.EvaluationTests.test_evaluator_runs_paired_cli_tasks_and_records_results) ... ok
+2026-11-30T08:38:31.2486088Z test_missing_usage_disables_paired_cost_delta (test_evaluation.EvaluationTests.test_missing_usage_disables_paired_cost_delta) ... ok
+2026-11-30T08:38:31.2487437Z test_partial_token_usage_is_not_reported_as_complete (test_evaluation.EvaluationTests.test_partial_token_usage_is_not_reported_as_complete) ... ok
+2026-11-30T08:38:31.2488709Z test_usage_summary_counts_main_and_collaborator_events (test_evaluation.EvaluationTests.test_usage_summary_counts_main_and_collaborator_events) ... ok
+2026-11-30T08:38:31.2505457Z test_mcp_cwd_rejects_parent_directory_segments (test_mcp.MCPTests.test_mcp_cwd_rejects_parent_directory_segments) ... ok
+2026-11-30T08:38:31.2517239Z test_mcp_server_startup_is_denied_without_permission (test_mcp.MCPTests.test_mcp_server_startup_is_denied_without_permission) ... ok
+2026-11-30T08:38:31.2923729Z test_model_secret_from_custom_environment_name_is_not_inherited (test_mcp.MCPTests.test_model_secret_from_custom_environment_name_is_not_inherited) ... ok
+2026-11-30T08:38:31.4023482Z test_server_output_queue_overflow_terminates_the_child (test_mcp.MCPTests.test_server_output_queue_overflow_terminates_the_child) ... ok
+2026-11-30T08:38:31.4435297Z test_stdio_lifecycle_pagination_tool_call_and_permissions (test_mcp.MCPTests.test_stdio_lifecycle_pagination_tool_call_and_permissions) ... ok
+2026-11-30T08:38:31.4819047Z test_acceptance_check_uses_worker_scoped_approval_and_command_runner (test_orchestration.OrchestrationTests.test_acceptance_check_uses_worker_scoped_approval_and_command_runner) ... ok
+2026-11-30T08:38:31.5224601Z test_cancelled_parent_progress_publication_does_not_interrupt_worker (test_orchestration.OrchestrationTests.test_cancelled_parent_progress_publication_does_not_interrupt_worker) ... ok
+2026-11-30T08:38:31.5227450Z test_conflicting_task_result_is_rejected_without_main_changes (test_orchestration.OrchestrationTests.test_conflicting_task_result_is_rejected_without_main_changes) ... skipped 'Bundled Git is unavailable'
+2026-11-30T08:38:32.3733932Z test_consultation_uses_bounded_context_without_tools (test_orchestration.OrchestrationTests.test_consultation_uses_bounded_context_without_tools) ... ok
+2026-11-30T08:38:32.3738112Z test_dependencies_wait_for_implementation_integration (test_orchestration.OrchestrationTests.test_dependencies_wait_for_implementation_integration) ... ok
+2026-11-30T08:38:32.3741297Z test_failed_acceptance_check_does_not_change_main_worktree (test_orchestration.OrchestrationTests.test_failed_acceptance_check_does_not_change_main_worktree) ... skipped 'Bundled Git is unavailable'
+2026-11-30T08:38:32.4180124Z test_finished_unexpected_worker_wakes_session_shutdown (test_orchestration.OrchestrationTests.test_finished_unexpected_worker_wakes_session_shutdown) ... ok
+2026-11-30T08:38:33.0493050Z test_interrupted_task_can_be_taken_over_in_its_saved_session (test_orchestration.OrchestrationTests.test_interrupted_task_can_be_taken_over_in_its_saved_session) ... ok
+2026-11-30T08:38:33.0498329Z test_main_brain_continues_during_parallel_agents_then_integrates (test_orchestration.OrchestrationTests.test_main_brain_continues_during_parallel_agents_then_integrates) ... skipped 'Bundled Git is unavailable'
+2026-11-30T08:38:33.1253648Z test_model_call_budget_stops_before_an_extra_provider_request (test_orchestration.OrchestrationTests.test_model_call_budget_stops_before_an_extra_provider_request) ... ok
+2026-11-30T08:38:33.1722732Z test_queued_cancellation_blocks_dependents_and_respects_parent_owner (test_orchestration.OrchestrationTests.test_queued_cancellation_blocks_dependents_and_respects_parent_owner) ... ok
+2026-11-30T08:38:33.2149795Z test_resume_and_takeover_verify_the_recorded_model_identity (test_orchestration.OrchestrationTests.test_resume_and_takeover_verify_the_recorded_model_identity) ... ok
+2026-11-30T08:38:33.2570934Z test_scheduler_reserves_remaining_calls_and_releases_unused_budget (test_orchestration.OrchestrationTests.test_scheduler_reserves_remaining_calls_and_releases_unused_budget) ... ok
+2026-11-30T08:38:33.3360340Z test_shared_task_registry_reserves_worker_model_calls_across_sessions (test_orchestration.OrchestrationTests.test_shared_task_registry_reserves_worker_model_calls_across_sessions) ... ok
+2026-11-30T08:38:33.3844474Z test_successful_takeover_becomes_the_new_model_identity_for_recovery (test_orchestration.OrchestrationTests.test_successful_takeover_becomes_the_new_model_identity_for_recovery) ... ok
+2026-11-30T08:38:33.3906794Z test_task_state_marks_running_work_interrupted_after_restart (test_orchestration.OrchestrationTests.test_task_state_marks_running_work_interrupted_after_restart) ... ok
+2026-11-30T08:38:33.4767930Z test_task_state_registry_shares_store_and_merges_secret_redactions (test_orchestration.OrchestrationTests.test_task_state_registry_shares_store_and_merges_secret_redactions) ... ok
+2026-11-30T08:38:33.6177175Z test_worker_cancellation_persists_running_and_queued_terminal_states (test_orchestration.OrchestrationTests.test_worker_cancellation_persists_running_and_queued_terminal_states) ... ok
+2026-11-30T08:38:33.6181291Z test_plugin_api_version_is_checked (test_plugins.PluginTests.test_plugin_api_version_is_checked) ... ok
+2026-11-30T08:38:33.6184821Z test_plugin_factory_entry_point_is_instantiated (test_plugins.PluginTests.test_plugin_factory_entry_point_is_instantiated) ... ok
+2026-11-30T08:38:33.6188478Z test_plugin_is_loaded_only_after_explicit_permission (test_plugins.PluginTests.test_plugin_is_loaded_only_after_explicit_permission) ... ok
+2026-11-30T08:38:33.6204233Z test_agent_repairs_a_real_project_after_a_failing_test (test_runtime.RuntimeTests.test_agent_repairs_a_real_project_after_a_failing_test) ... skipped 'Bundled Git is unavailable for the project integration test'
+2026-11-30T08:38:35.3985667Z test_cli_runs_against_a_local_openai_compatible_endpoint (test_runtime.RuntimeTests.test_cli_runs_against_a_local_openai_compatible_endpoint) ... ok
+2026-11-30T08:38:35.4355537Z test_command_output_is_bounded (test_runtime.RuntimeTests.test_command_output_is_bounded) ... ok
+2026-11-30T08:38:39.6156092Z test_command_returning_with_a_background_child_does_not_block (test_runtime.RuntimeTests.test_command_returning_with_a_background_child_does_not_block) ... ok
+2026-11-30T08:38:39.6157625Z test_context_budget_counts_non_ascii_conservatively (test_runtime.RuntimeTests.test_context_budget_counts_non_ascii_conservatively) ... ok
+2026-11-30T08:38:39.6159633Z test_context_budget_includes_tool_definitions (test_runtime.RuntimeTests.test_context_budget_includes_tool_definitions) ... ok
+2026-11-30T08:38:39.6411602Z test_context_compacts_old_tool_exchanges_inside_a_long_turn (test_runtime.RuntimeTests.test_context_compacts_old_tool_exchanges_inside_a_long_turn) ... ok
+2026-11-30T08:38:39.6414586Z test_context_drops_old_complete_turns (test_runtime.RuntimeTests.test_context_drops_old_complete_turns) ... ok
+2026-11-30T08:38:39.7298514Z test_extension_can_register_tool_and_observe_events (test_runtime.RuntimeTests.test_extension_can_register_tool_and_observe_events) ... ok
+2026-11-30T08:38:39.7303106Z test_handoff_cli_resolves_repository_root_from_subdirectory (test_runtime.RuntimeTests.test_handoff_cli_resolves_repository_root_from_subdirectory) ... skipped 'Bundled Git is unavailable for the handoff CLI test'
+2026-11-30T08:38:39.7306158Z test_handoff_decisions_reject_conflicting_or_duplicate_lines (test_runtime.RuntimeTests.test_handoff_decisions_reject_conflicting_or_duplicate_lines) ... ok
+2026-11-30T08:38:39.7757380Z test_handoff_ledger_enforces_owner_and_version_transitions (test_runtime.RuntimeTests.test_handoff_ledger_enforces_owner_and_version_transitions) ... ok
+2026-11-30T08:38:39.8355476Z test_handoff_validation_failure_does_not_integrate (test_runtime.RuntimeTests.test_handoff_validation_failure_does_not_integrate) ... ok
+2026-11-30T08:38:39.8520698Z test_incomplete_final_event_is_repaired_before_append (test_runtime.RuntimeTests.test_incomplete_final_event_is_repaired_before_append) ... ok
+2026-11-30T08:38:39.8631685Z test_incomplete_utf8_event_tail_is_repaired (test_runtime.RuntimeTests.test_incomplete_utf8_event_tail_is_repaired) ... ok
+2026-11-30T08:38:39.8828932Z test_interrupted_tool_call_is_closed_without_reexecution (test_runtime.RuntimeTests.test_interrupted_tool_call_is_closed_without_reexecution) ... ok
+2026-11-30T08:38:39.9620013Z test_missing_usage_makes_cost_estimate_unavailable (test_runtime.RuntimeTests.test_missing_usage_makes_cost_estimate_unavailable) ... ok
+2026-11-30T08:38:39.9634914Z test_model_configuration_rejects_unsupported_provider (test_runtime.RuntimeTests.test_model_configuration_rejects_unsupported_provider) ... ok
+2026-11-30T08:38:39.9650726Z test_model_profile_rejects_non_finite_numeric_settings (test_runtime.RuntimeTests.test_model_profile_rejects_non_finite_numeric_settings) ... ok
+2026-11-30T08:38:39.9689786Z test_model_profiles_resolve_endpoint_and_environment_key (test_runtime.RuntimeTests.test_model_profiles_resolve_endpoint_and_environment_key) ... ok
+2026-11-30T08:38:40.0465026Z test_model_usage_and_configured_cost_are_accumulated (test_runtime.RuntimeTests.test_model_usage_and_configured_cost_are_accumulated) ... ok
+2026-11-30T08:38:40.0807342Z test_nonzero_command_exit_is_reported_as_tool_error (test_runtime.RuntimeTests.test_nonzero_command_exit_is_reported_as_tool_error) ... ok
+2026-11-30T08:38:40.6651740Z test_openai_compatible_http_tool_round_trip (test_runtime.RuntimeTests.test_openai_compatible_http_tool_round_trip) ... ok
+2026-11-30T08:38:41.3084903Z test_openai_stream_cancellation_interrupts_stalled_socket_read (test_runtime.RuntimeTests.test_openai_stream_cancellation_interrupts_stalled_socket_read) ... ok
+2026-11-30T08:38:41.8165931Z test_openai_stream_decodes_chunked_http_responses (test_runtime.RuntimeTests.test_openai_stream_decodes_chunked_http_responses) ... ok
+2026-11-30T08:38:42.3210605Z test_openai_stream_reassembles_fragmented_tool_calls (test_runtime.RuntimeTests.test_openai_stream_reassembles_fragmented_tool_calls) ... ok
+2026-11-30T08:38:42.8251713Z test_openai_stream_timeout_is_preserved_for_an_idle_sse_response (test_runtime.RuntimeTests.test_openai_stream_timeout_is_preserved_for_an_idle_sse_response) ... ok
+2026-11-30T08:38:42.8270200Z test_permission_policy_denies_file_write (test_runtime.RuntimeTests.test_permission_policy_denies_file_write) ... ok
+2026-11-30T08:38:42.8298172Z test_project_tools_navigate_search_edit_and_show_git_diff (test_runtime.RuntimeTests.test_project_tools_navigate_search_edit_and_show_git_diff) ... skipped 'Git is unavailable for the Git tool test'
+2026-11-30T08:38:43.3371498Z test_provider_connection_check_calls_the_configured_model_protocol (test_runtime.RuntimeTests.test_provider_connection_check_calls_the_configured_model_protocol) ... ok
+2026-11-30T08:38:43.8573037Z test_provider_connection_check_distinguishes_http_403_and_errors_do_not_log_secrets (test_runtime.RuntimeTests.test_provider_connection_check_distinguishes_http_403_and_errors_do_not_log_secrets) ... ok
+2026-11-30T08:38:43.9225826Z test_recovered_call_gets_a_terminal_event (test_runtime.RuntimeTests.test_recovered_call_gets_a_terminal_event) ... ok
+2026-11-30T08:38:44.4883723Z test_responses_api_http_tool_round_trip (test_runtime.RuntimeTests.test_responses_api_http_tool_round_trip) ... ok
+2026-11-30T08:38:44.4886653Z test_responses_incomplete_filter_result_is_not_treated_as_success (test_runtime.RuntimeTests.test_responses_incomplete_filter_result_is_not_treated_as_success) ... ok
+2026-11-30T08:38:44.9961382Z test_responses_provider_error_redacts_a_secret_echoed_by_the_provider (test_runtime.RuntimeTests.test_responses_provider_error_redacts_a_secret_echoed_by_the_provider) ... ok
+2026-11-30T08:38:45.5023662Z test_responses_stream_returns_text_deltas_and_final_tool_calls (test_runtime.RuntimeTests.test_responses_stream_returns_text_deltas_and_final_tool_calls) ... ok
+2026-11-30T08:38:46.0645324Z test_retryable_provider_errors_use_bounded_backoff (test_runtime.RuntimeTests.test_retryable_provider_errors_use_bounded_backoff) ... ok
+2026-11-30T08:38:46.1812955Z test_same_session_runs_are_serialized_across_runtime_instances (test_runtime.RuntimeTests.test_same_session_runs_are_serialized_across_runtime_instances) ... ok
+2026-11-30T08:38:46.6029433Z test_session_listing_and_cross_process_writer_lock (test_runtime.RuntimeTests.test_session_listing_and_cross_process_writer_lock) ... ok
+2026-11-30T08:38:46.6050052Z test_session_lock_supports_nonblocking_acquisition (test_runtime.RuntimeTests.test_session_lock_supports_nonblocking_acquisition) ... ok
+2026-11-30T08:38:46.6774885Z test_task_lifecycle_recovery_is_idempotent_and_preserves_terminal_events (test_runtime.RuntimeTests.test_task_lifecycle_recovery_is_idempotent_and_preserves_terminal_events) ... ok
+2026-11-30T08:38:46.7626781Z test_tool_loop_persists_messages_and_events (test_runtime.RuntimeTests.test_tool_loop_persists_messages_and_events) ... ok
+2026-11-30T08:38:46.7999652Z test_truncated_model_response_is_not_reported_as_success (test_runtime.RuntimeTests.test_truncated_model_response_is_not_reported_as_success) ... ok
+2026-11-30T08:38:47.8031045Z test_two_profiles_complete_a_verified_git_handoff (test_runtime.RuntimeTests.test_two_profiles_complete_a_verified_git_handoff) ... skipped 'Bundled Git is unavailable for the handoff integration test'
+2026-11-30T08:38:47.8989796Z test_waiting_for_a_lock_can_be_cancelled (test_runtime.RuntimeTests.test_waiting_for_a_lock_can_be_cancelled) ... ok
+2026-11-30T08:38:47.9025038Z test_workspace_paths_reject_escape (test_runtime.RuntimeTests.test_workspace_paths_reject_escape) ... ok
+2026-11-30T08:38:47.9052840Z test_cli_help_is_localized_in_simplified_chinese (test_security.SecurityTests.test_cli_help_is_localized_in_simplified_chinese) ... ok
+2026-11-30T08:38:47.9065515Z test_cli_rejects_raw_api_key_arguments (test_security.SecurityTests.test_cli_rejects_raw_api_key_arguments) ... ok
+2026-11-30T08:38:47.9824200Z test_installed_coordinator_adds_custom_named_profile_secrets (test_security.SecurityTests.test_installed_coordinator_adds_custom_named_profile_secrets) ... ok
+2026-11-30T08:38:47.9968579Z test_session_transcript_redacts_known_provider_secrets (test_security.SecurityTests.test_session_transcript_redacts_known_provider_secrets) ... ok
+2026-11-30T08:38:48.0345336Z test_shell_tool_does_not_inherit_provider_credentials (test_security.SecurityTests.test_shell_tool_does_not_inherit_provider_credentials) ... ok
+2026-11-30T08:38:48.0439014Z test_skill_discovery_progressive_loading_and_resource_boundary (test_skills.SkillsTests.test_skill_discovery_progressive_loading_and_resource_boundary) ... ok
+2026-11-30T08:38:48.0468211Z test_skill_name_must_match_directory (test_skills.SkillsTests.test_skill_name_must_match_directory) ... ok
+2026-11-30T08:38:55.4336036Z test_appcontainer_temporary_directory_supports_file_io_and_cleanup (test_windows_sandbox.WindowsSandboxTests.test_appcontainer_temporary_directory_supports_file_io_and_cleanup) ... ok
+2026-11-30T08:39:02.7404426Z test_bundled_python_runtime_is_readable_inside_appcontainer (test_windows_sandbox.WindowsSandboxTests.test_bundled_python_runtime_is_readable_inside_appcontainer) ... ok
+2026-11-30T08:42:02.8437057Z test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data (test_windows_sandbox.WindowsSandboxTests.test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data) ... FAIL
+2026-11-30T08:42:10.1793985Z test_embedded_python_can_import_modules_from_the_project (test_windows_sandbox.WindowsSandboxTests.test_embedded_python_can_import_modules_from_the_project) ... ok
+2026-11-30T08:45:10.6256192Z test_nested_process_cannot_reach_loopback_network (test_windows_sandbox.WindowsSandboxTests.test_nested_process_cannot_reach_loopback_network) ... FAIL
+2026-11-30T08:45:10.6257763Z 
+2026-11-30T08:45:10.6258456Z ======================================================================
+2026-11-30T08:45:10.6260484Z FAIL: test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data (test_windows_sandbox.WindowsSandboxTests.test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data)
+2026-11-30T08:45:10.6262275Z ----------------------------------------------------------------------
+2026-11-30T08:45:10.6263018Z Traceback (most recent call last):
+2026-11-30T08:45:10.6264414Z   File "D:\a\AgentDU\AgentDU\tests\test_windows_sandbox.py", line 116, in test_command_runs_in_appcontainer_with_project_access_and_private_runtime_data
+2026-11-30T08:45:10.6265759Z     self.assertFalse(result.is_error, result.text)
+2026-11-30T08:45:10.6267177Z AssertionError: True is not false : AppContainer launcher did not finish within 180 seconds. Workspace permissions may require inspection.
+2026-11-30T08:45:10.6268116Z 
+2026-11-30T08:45:10.6268488Z ======================================================================
+2026-11-30T08:45:10.6269972Z FAIL: test_nested_process_cannot_reach_loopback_network (test_windows_sandbox.WindowsSandboxTests.test_nested_process_cannot_reach_loopback_network)
+2026-11-30T08:45:10.6271414Z ----------------------------------------------------------------------
+2026-11-30T08:45:10.6272122Z Traceback (most recent call last):
+2026-11-30T08:45:10.6273233Z   File "D:\a\AgentDU\AgentDU\tests\test_windows_sandbox.py", line 171, in test_nested_process_cannot_reach_loopback_network
+2026-11-30T08:45:10.6275440Z     self.assertFalse(result.is_error, result.text)
+2026-11-30T08:45:10.6276868Z AssertionError: True is not false : AppContainer launcher did not finish within 180 seconds. Workspace permissions may require inspection.
+2026-11-30T08:45:10.6278207Z 
+2026-11-30T08:45:10.6278628Z ----------------------------------------------------------------------
+2026-11-30T08:45:10.6279291Z Ran 114 tests in 508.879s
+2026-11-30T08:45:10.6279583Z 
+2026-11-30T08:45:10.6280574Z FAILED (failures=2, skipped=8)
+2026-11-30T08:45:10.7664168Z ##[error]Process completed with exit code 1.
+2026-11-30T08:45:10.7909308Z Post job cleanup.
+2026-11-30T08:45:10.9769113Z Pruning is unnecessary.
+2026-11-30T08:45:11.0127079Z Post job cleanup.
+2026-11-30T08:45:11.2238258Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-30T08:45:11.2616180Z git version 2.56.1.windows.1
+2026-11-30T08:45:11.2699268Z Temporarily overriding HOME='D:\a\_temp\85f7425f-e3de-468d-8d36-7596bd972e14' before making global git config changes
+2026-11-30T08:45:11.2700361Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T08:45:11.2710767Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AgentDU\AgentDU
+2026-11-30T08:45:11.3116351Z Removing SSH command configuration
+2026-11-30T08:45:11.3128605Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T08:45:11.3553479Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-30T08:45:11.9371727Z Removing HTTP extra header
+2026-11-30T08:45:11.9382086Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T08:45:11.9774768Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-30T08:45:12.5408031Z Removing includeIf entries pointing to credentials config files
+2026-11-30T08:45:12.5420052Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T08:45:12.5765954Z includeif.gitdir:D:/a/AgentDU/AgentDU/.git.path
+2026-11-30T08:45:12.5767450Z includeif.gitdir:D:/a/AgentDU/AgentDU/.git/worktrees/*.path
+2026-11-30T08:45:12.5768185Z includeif.gitdir:/github/workspace/.git.path
+2026-11-30T08:45:12.5768809Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T08:45:12.5813170Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AgentDU/AgentDU/.git.path
+2026-11-30T08:45:12.6157566Z D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.6206291Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AgentDU/AgentDU/.git.path D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.6590191Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AgentDU/AgentDU/.git/worktrees/*.path
+2026-11-30T08:45:12.6934416Z D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.6979627Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AgentDU/AgentDU/.git/worktrees/*.path D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.7371938Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-30T08:45:12.7725062Z /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.7772947Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.8176385Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T08:45:12.8529121Z /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.8579399Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config
+2026-11-30T08:45:12.8975755Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-30T08:45:13.4641803Z Removing credentials config 'D:\a\_temp\git-credentials-44e8669a-2a16-422f-8665-5ba05b4454b0.config'
+2026-11-30T08:45:13.4839386Z Cleaning up orphan processes

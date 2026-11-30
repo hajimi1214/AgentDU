@@ -16,6 +16,10 @@ from agentdu.windows_sandbox import run_appcontainer_command
 
 @unittest.skipUnless(os.name == "nt", "Windows AppContainer integration test")
 class WindowsSandboxTests(unittest.TestCase):
+    def _configured_runtime_directory(self) -> Path | None:
+        runtime_value = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")
+        return Path(runtime_value).resolve() if runtime_value else None
+
     def test_bundled_python_runtime_is_readable_inside_appcontainer(self) -> None:
         runtime_value = os.environ.get("AGENTDU_TEST_PYTHON_RUNTIME")
         runtime_directory = (
@@ -111,7 +115,12 @@ class WindowsSandboxTests(unittest.TestCase):
             protected_file.write_text("outside-private-data", encoding="utf-8")
 
             command = "echo appcontainer-output > result.txt & type result.txt & echo outside-write > ..\\outside.txt"
-            result = run_appcontainer_command({"command": command}, workspace, ())
+            result = run_appcontainer_command(
+                {"command": command},
+                workspace,
+                (),
+                self._configured_runtime_directory(),
+            )
 
             self.assertFalse(result.is_error, result.text)
             self.assertIn("appcontainer-output", result.text)
@@ -167,6 +176,7 @@ class WindowsSandboxTests(unittest.TestCase):
                     {"command": "powershell.exe -NoProfile -NonInteractive -File network_probe.ps1"},
                     workspace,
                     (),
+                    self._configured_runtime_directory(),
                 )
                 self.assertFalse(result.is_error, result.text)
                 self.assertIn("NETWORK_BLOCKED", result.text)

@@ -87,10 +87,24 @@ def run_appcontainer_command(
             json.dumps(request, ensure_ascii=False).encode("utf-8"),
             timeout=180,
         )
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as timeout_error:
+        stdout = timeout_error.output or b""
+        stderr = timeout_error.stderr or b""
         if process is not None:
             _terminate_runner_tree(process)
-        return ToolResult("AppContainer launcher did not finish within 180 seconds. Workspace permissions may require inspection.", is_error=True)
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired as cleanup_error:
+                stdout = cleanup_error.output or stdout
+                stderr = cleanup_error.stderr or stderr
+        output_code_page = ctypes.windll.kernel32.GetOEMCP()
+        stderr_encoding = f"cp{output_code_page}"
+        safe_stderr = str(redact_value(stderr.decode(stderr_encoding, errors="replace"), secret_values))
+        diagnostic = safe_stderr.strip()[-2_000:]
+        message = "AppContainer launcher did not finish within 180 seconds."
+        if diagnostic:
+            message += f" Launcher diagnostics: {diagnostic}"
+        return ToolResult(message, is_error=True)
     except OSError as error:
         return ToolResult(f"AppContainer launcher could not start: {type(error).__name__}", is_error=True)
 

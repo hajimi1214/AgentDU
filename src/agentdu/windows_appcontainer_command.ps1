@@ -20,6 +20,10 @@ $cleanupErrors = [System.Collections.Generic.List[string]]::new()
 $profileCreated = $false
 $sid = $null
 
+function Write-LauncherDiagnostic([string]$stage) {
+    [Console]::Error.WriteLine("AppContainer launcher stage: " + $stage)
+}
+
 $workspacePrefix = $workspace.TrimEnd('\') + '\'
 $runtimePrefix = $runtimeDirectory.TrimEnd('\') + '\'
 $runtimeIsWorkspace = [string]::Equals($runtimeDirectory, $workspace, [System.StringComparison]::OrdinalIgnoreCase)
@@ -364,14 +368,19 @@ function Set-FileAccess([string]$itemPath, [System.Security.Principal.SecurityId
 }
 
 try {
+    Write-LauncherDiagnostic "create temporary command directory"
     [System.IO.Directory]::CreateDirectory($temporaryDirectory) | Out-Null
     $temporaryAttributes = [System.IO.File]::GetAttributes($temporaryDirectory)
     if (($temporaryAttributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { throw "The temporary command directory cannot be a reparse point." }
+    Write-LauncherDiagnostic "compile native launcher"
     Add-Type -TypeDefinition $nativeSource -ErrorAction Stop
+    Write-LauncherDiagnostic "create isolated AppContainer profile"
     $sidText = [AgentDuAppContainerCommand]::CreateProfile($profileName)
     $profileCreated = $true
     $sid = [System.Security.Principal.SecurityIdentifier]::new($sidText)
+    Write-LauncherDiagnostic "enumerate workspace permissions"
     $layout = Get-WorkspaceEntries $workspace
+    Write-LauncherDiagnostic ("update workspace permissions for " + $layout.Entries.Count + " entries")
 
     foreach ($directory in $layout.Protected) {
         $acl = [System.IO.Directory]::GetAccessControl($directory)
@@ -394,6 +403,7 @@ try {
     }
     if (-not $runtimeIsInsideWorkspace) {
         try {
+            Write-LauncherDiagnostic "grant read access to the Python runtime"
             $ancestor = [System.IO.Directory]::GetParent($runtimeDirectory)
             while ($ancestor -ne $null) {
                 $ancestorPath = $ancestor.FullName.TrimEnd('\')
@@ -411,6 +421,7 @@ try {
             $runtimeDirectoryAccessGranted = $false
         }
     }
+    Write-LauncherDiagnostic "grant temporary command directory permissions"
     $temporaryAncestor = [System.IO.Directory]::GetParent($temporaryDirectory)
     while ($temporaryAncestor -ne $null -and
         -not [string]::Equals($temporaryAncestor.FullName, $workspace, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -435,7 +446,9 @@ try {
     $cmdExecutable = Join-Path $env:WINDIR "System32\cmd.exe"
     $isAppContainer = $false
     $output = ""
+    Write-LauncherDiagnostic "create and wait for AppContainer command process"
     $exitCode = [AgentDuAppContainerCommand]::Run($profileName, $cmdExecutable, $workspace, $commandScriptPath, $timeoutSeconds, [ref]$isAppContainer, [ref]$output)
+    Write-LauncherDiagnostic "AppContainer command process completed"
     [ordered]@{ exitCode = [int]$exitCode; timedOut = ($exitCode -eq 124); isAppContainer = $isAppContainer; runtimeDirectoryAccessGranted = $runtimeDirectoryAccessGranted; outputBase64 = $output } | ConvertTo-Json -Compress
 } catch {
     $detail = $_.Exception.Message
@@ -443,6 +456,7 @@ try {
     [Console]::Error.WriteLine($_.Exception.GetType().Name + " at line " + $_.InvocationInfo.ScriptLineNumber + ": " + $detail)
     exit 1
 } finally {
+    Write-LauncherDiagnostic "restore permissions and remove temporary resources"
     if ($sid -ne $null) {
         for ($index = $changedPaths.Count - 1; $index -ge 0; $index--) {
             $entry = $changedPaths[$index]

@@ -1,0 +1,47 @@
+  • electron-builder  version=26.18.0 os=10.0.26100
+  • Implicit publishing triggered by CI detection. This behavior will be disabled in electron-builder v27. Please use --publish explicitly.
+  • loaded configuration  file=package.json ("build" field)
+  • effective config  config=directories:
+  output: release/ci
+  buildResources: build
+appId: com.agentdu.desktop
+productName: AgentDU
+asar: true
+files:
+  - filter:
+      - dist-electron/**/*
+      - dist/renderer/**/*
+      - package.json
+extraResources:
+  - from: build/runtime
+    to: agentdu-runtime
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: AgentDU-Setup-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+electronDist: ./node_modules/electron/dist
+
+  • author is missed in the package.json  appPackageFile=D:\a\AgentDU\AgentDU\desktop\package.json
+  • identified pnpm workspace root  path=D:\a\AgentDU\AgentDU\desktop
+  • detected workspace root for project using lock file  pm=pnpm config=undefined resolved=D:\a\AgentDU\AgentDU\desktop projectDir=D:\a\AgentDU\AgentDU\desktop
+  • no event listeners found  event=beforePack
+  • executing @electron/rebuild  electronVersion=45.4.1 arch=x64 buildFromSource=false workspaceRoot=D:\a\AgentDU\AgentDU\desktop projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=45.4.1 appOutDir=release\ci\win-unpacked
+  ⨯ The specified electronDist does not exist: D:\a\AgentDU\AgentDU\desktop\node_modules\electron\dist. Please provide a valid path to the Electron zip file, cache directory, or electron build directory.  failedTask=build stackTrace=Error: The specified electronDist does not exist: D:\a\AgentDU\AgentDU\desktop\node_modules\electron\dist. Please provide a valid path to the Electron zip file, cache directory, or electron build directory.
+    at selectElectron (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\electron\ElectronFramework.ts:198:13)
+    at ElectronFramework.prepareApplicationStageDirectory (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\electron\ElectronFramework.ts:157:27)
+    at WinPackager.doPack (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\platformPackager.ts:261:5)
+    at WinPackager.pack (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\platformPackager.ts:167:5)
+    at Packager.doBuild (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\packager.ts:539:11)
+    at executeFinally (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\builder-util@26.16.0_supports-color@8.1.1\node_modules\builder-util\src\promise.ts:12:14)
+    at Packager.build (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\app-builder-lib@26.18.0_dmg_4df7b00731fa64949caebbb4b46360b4\node_modules\app-builder-lib\src\packager.ts:459:31)
+    at executeFinally (D:\a\AgentDU\AgentDU\desktop\node_modules\.pnpm\builder-util@26.16.0_supports-color@8.1.1\node_modules\builder-util\src\promise.ts:12:14)
