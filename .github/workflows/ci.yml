@@ -84,6 +84,10 @@ jobs:
         shell: pwsh
         run: ./scripts/tests/test-nsis-build-failure-report.ps1
 
+      - name: Download Electron distribution
+        working-directory: desktop
+        run: pnpm exec install-electron
+
       - name: Build Windows NSIS installer
         id: build_nsis
         working-directory: desktop

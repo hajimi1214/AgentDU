@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "prepare:runtime": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1",
     "verify:appcontainer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-appcontainer.ps1",
-    "package:win": "pnpm run build && pnpm run prepare:runtime && electron-builder --win nsis --x64 -c.electronDist=./node_modules/electron/dist -c.directories.output=release/d2-final"
+    "package:win": "pnpm run build && pnpm run prepare:runtime && pnpm exec install-electron && electron-builder --win nsis --x64 -c.electronDist=./node_modules/electron/dist -c.directories.output=release/d2-final"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",
