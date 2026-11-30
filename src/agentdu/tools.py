@@ -402,6 +402,8 @@ def _git_command(
     workspace: Path,
     *arguments: str,
     timeout_seconds: float = 20,
+    accepted_return_codes: tuple[int, ...] = (0,),
+    preserve_output: bool = False,
 ) -> str:
     executable = os.environ.get("AGENTDU_GIT_EXECUTABLE") or shutil.which("git")
     if executable is None:
@@ -427,10 +429,12 @@ def _git_command(
         timeout=timeout_seconds,
         check=False,
     )
-    output = (result.stdout + result.stderr).strip()
-    if result.returncode != 0:
+    output = result.stdout + result.stderr
+    if result.returncode not in accepted_return_codes:
         raise RuntimeError(output or f"git exited with status {result.returncode}")
-    return output or "(no output)"
+    if preserve_output:
+        return output
+    return output.strip() or "(no output)"
 
 
 def _git_status(arguments: dict[str, Any], workspace: Path) -> str:
@@ -439,12 +443,56 @@ def _git_status(arguments: dict[str, Any], workspace: Path) -> str:
 
 def _git_diff(arguments: dict[str, Any], workspace: Path) -> str:
     command = ["diff", "--no-ext-diff"]
-    if arguments.get("staged", False):
+    staged = arguments.get("staged", False) is True
+    if staged:
         command.append("--cached")
     command.append("--")
-    if arguments.get("path"):
-        command.append(arguments["path"])
-    return _git_command(workspace, *command)
+    path = arguments.get("path")
+    if isinstance(path, str) and path:
+        command.append(path)
+    else:
+        command.append(".")
+    command.append(":(exclude).agentdu")
+
+    tracked_diff = _git_command(workspace, *command)
+    diffs = [] if tracked_diff == "(no output)" else [tracked_diff]
+    if staged:
+        return "\n".join(diffs) or "(no output)"
+
+    untracked_command = ["ls-files", "--others", "--exclude-standard", "-z"]
+    if isinstance(path, str) and path:
+        untracked_command.extend(("--", path, ":(exclude).agentdu"))
+    else:
+        untracked_command.extend(("--", ".", ":(exclude).agentdu"))
+    untracked_paths = _git_command(
+        workspace,
+        *untracked_command,
+        preserve_output=True,
+    )
+    workspace_root = workspace.resolve()
+    for relative_path in untracked_paths.split("\0"):
+        if not relative_path:
+            continue
+        candidate = workspace / relative_path
+        try:
+            candidate.resolve(strict=True).relative_to(workspace_root)
+        except (OSError, ValueError):
+            # Do not read a symlink or path that resolves outside the project.
+            continue
+        untracked_diff = _git_command(
+            workspace,
+            "diff",
+            "--no-index",
+            "--no-ext-diff",
+            "--",
+            "/dev/null",
+            relative_path,
+            accepted_return_codes=(0, 1),
+            preserve_output=True,
+        )
+        if untracked_diff:
+            diffs.append(untracked_diff.rstrip())
+    return "\n".join(diffs) or "(no output)"
 
 
 def _git_log(arguments: dict[str, Any], workspace: Path) -> str:

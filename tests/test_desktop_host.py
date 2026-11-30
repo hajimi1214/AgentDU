@@ -202,6 +202,70 @@ class DesktopHostTests(unittest.TestCase):
 
         self.assertEqual(response["error"]["code"], "PROVIDER_NOT_CONFIGURED")
 
+    def test_git_diff_includes_untracked_files_and_keeps_staged_view_separate(self) -> None:
+        workspace = self.root / "diff workspace"
+        workspace.mkdir()
+        subprocess.run(["git", "init", str(workspace)], check=True, capture_output=True, timeout=10)
+        subprocess.run(
+            ["git", "-C", str(workspace), "config", "user.name", "AgentDU Test"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        subprocess.run(
+            ["git", "-C", str(workspace), "config", "user.email", "agentdu-test@example.invalid"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        tracked_file = workspace / "tracked.py"
+        tracked_file.write_text("value = 'base'\n", encoding="utf-8")
+        (workspace / ".gitignore").write_text("ignored.py\n", encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(workspace), "add", "tracked.py", ".gitignore"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        subprocess.run(
+            ["git", "-C", str(workspace), "commit", "-m", "baseline"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+
+        tracked_file.write_text("value = 'working tree'\n", encoding="utf-8")
+        untracked_file = workspace / "new_module.py"
+        untracked_file.write_text("def calculate():\n    return 42\n", encoding="utf-8")
+        staged_file = workspace / "staged_module.py"
+        staged_file.write_text("value = 'staged'\n", encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(workspace), "add", "staged_module.py"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        (workspace / "ignored.py").write_text("secret = True\n", encoding="utf-8")
+        agentdu_lock = workspace / ".agentdu" / "sessions" / ".locks" / "held.lock"
+        agentdu_lock.parent.mkdir(parents=True)
+        agentdu_lock.write_text("runtime lock", encoding="utf-8")
+
+        self.host.request("workspace.open", {"path": str(workspace)})
+        unstaged = self.host.request("git.diff", {})["result"]["diff"]
+        staged = self.host.request("git.diff", {"staged": True})["result"]["diff"]
+        one_untracked_file = self.host.request("git.diff", {"path": "new_module.py"})["result"]["diff"]
+
+        self.assertIn("tracked.py", unstaged)
+        self.assertIn("new_module.py", unstaged)
+        self.assertIn("return 42", unstaged)
+        self.assertNotIn("staged_module.py", unstaged)
+        self.assertNotIn("ignored.py", unstaged)
+        self.assertNotIn(".agentdu", unstaged)
+        self.assertIn("staged_module.py", staged)
+        self.assertNotIn("new_module.py", staged)
+        self.assertIn("new_module.py", one_untracked_file)
+        self.assertNotIn("tracked.py", one_untracked_file)
+
     def test_desktop_host_installs_coordinator_and_persists_worker_events(self) -> None:
         state = {
             "main_requests": 0,
@@ -1197,6 +1261,132 @@ class DesktopHostTests(unittest.TestCase):
             self.assertEqual(persisted_kinds.count("task.cancelled"), 1)
         finally:
             release_response.set()
+            server.shutdown()
+            server.server_close()
+            server_worker.join(timeout=2)
+
+    def test_cancelled_provider_turn_can_be_followed_by_a_turn_in_the_same_session(self) -> None:
+        release_first_response = threading.Event()
+        first_delta_sent = threading.Event()
+        request_count = 0
+        request_count_lock = threading.Lock()
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def do_POST(self) -> None:
+                nonlocal request_count
+                self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                with request_count_lock:
+                    request_count += 1
+                    request_number = request_count
+
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Transfer-Encoding", "chunked")
+                self.send_header("Connection", "close")
+                self.end_headers()
+
+                if request_number == 1:
+                    frame = (
+                        b'data: {"choices":[{"index":0,"delta":{"content":"partial first turn"},'
+                        b'"finish_reason":null}]}\n\n'
+                    )
+                    self.wfile.write(f"{len(frame):X}\r\n".encode("ascii") + frame + b"\r\n")
+                    self.wfile.flush()
+                    first_delta_sent.set()
+                    release_first_response.wait(timeout=10)
+                    return
+
+                frames = (
+                    b'data: {"choices":[{"index":0,"delta":{"content":"second turn completed"},'
+                    b'"finish_reason":"stop"}]}\n\n',
+                    b"data: [DONE]\n\n",
+                )
+                try:
+                    for frame in frames:
+                        self.wfile.write(
+                            f"{len(frame):X}\r\n".encode("ascii") + frame + b"\r\n"
+                        )
+                        self.wfile.flush()
+                    self.wfile.write(b"0\r\n\r\n")
+                    self.wfile.flush()
+                except OSError:
+                    return
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server_worker = threading.Thread(target=server.serve_forever, daemon=True)
+        server_worker.start()
+        self.host.config_path.write_text(
+            'default_profile = "synthetic"\n\n'
+            '[profiles.synthetic]\n'
+            'model = "cancel-recovery-test-model"\n'
+            f'base_url = "http://127.0.0.1:{server.server_port}/v1"\n'
+            'timeout = 30\n',
+            encoding="utf-8",
+        )
+
+        workspace = self.root / "same session cancel recovery workspace"
+        workspace.mkdir()
+        try:
+            self.host.request("workspace.open", {"path": str(workspace)})
+            session_id = self.host.request("session.create")["result"]["sessionId"]
+
+            first_task = self.host.request(
+                "turn.start",
+                {"prompt": "First turn that will be cancelled.", "sessionId": session_id},
+            )["result"]
+            first_task_id = first_task["taskId"]
+            self.assertEqual(first_task["sessionId"], session_id)
+            self.host.wait_event("task.accepted")
+            self.host.wait_event("model_request")
+            self.host.wait_event("assistant_delta")
+            self.assertTrue(first_delta_sent.wait(timeout=2))
+
+            cancelled = self.host.request("turn.cancel", {"taskId": first_task_id})
+            self.assertEqual(cancelled["result"]["status"], "cancelled")
+            first_terminal = self.host.wait_event("task.cancelled")
+            self.assertEqual(first_terminal["payload"]["taskId"], first_task_id)
+
+            second_task = self.host.request(
+                "turn.start",
+                {"prompt": "Continue with a second turn.", "sessionId": session_id},
+            )["result"]
+            second_task_id = second_task["taskId"]
+            self.assertEqual(second_task["sessionId"], session_id)
+            self.host.wait_event("task.accepted")
+            completion = self.host.wait_event("task.completed", timeout=8)
+            self.assertEqual(completion["payload"]["taskId"], second_task_id)
+            self.assertEqual(request_count, 2)
+
+            restored = self.host.request("session.read", {"sessionId": session_id})["result"]
+            self.assertEqual(restored["sessionId"], session_id)
+            self.assertEqual(
+                [message["content"] for message in restored["messages"] if message["role"] == "user"],
+                ["First turn that will be cancelled.", "Continue with a second turn."],
+            )
+            self.assertIn(
+                "second turn completed",
+                [
+                    message["content"]
+                    for message in restored["messages"]
+                    if message["role"] == "assistant"
+                ],
+            )
+            terminal_events = [
+                event
+                for event in restored["events"]
+                if event["kind"] in {"task.cancelled", "task.completed"}
+            ]
+            self.assertEqual(
+                [(event["kind"], event["payload"]["taskId"]) for event in terminal_events],
+                [("task.cancelled", first_task_id), ("task.completed", second_task_id)],
+            )
+        finally:
+            release_first_response.set()
             server.shutdown()
             server.server_close()
             server_worker.join(timeout=2)

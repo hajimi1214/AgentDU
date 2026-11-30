@@ -26,7 +26,7 @@ from .permissions import PermissionRequest, ReadOnlyPolicy
 from .provider import OpenAICompatibleModel
 from .settings import ModelSettings, default_config_path, resolve_profile_options
 from .sessions import SessionCorruptionError, SessionStore
-from .tools import _atomic_write, _git_command, _iter_workspace_files, _workspace_file
+from .tools import _atomic_write, _git_command, _git_diff, _iter_workspace_files, _workspace_file
 from .windows_sandbox import run_appcontainer_command
 
 
@@ -427,13 +427,12 @@ class RuntimeHost:
             return {"status": _git_command(self._require_workspace(), "status", "--short", "--branch")}
         if method == "git.diff":
             path = params.get("path")
-            arguments = ["diff", "--no-ext-diff"]
-            if params.get("staged") is True:
-                arguments.append("--cached")
-            arguments.append("--")
-            if isinstance(path, str) and path:
-                arguments.append(path)
-            return {"diff": _git_command(self._require_workspace(), *arguments)}
+            return {
+                "diff": _git_diff(
+                    {"path": path, "staged": params.get("staged") is True},
+                    self._require_workspace(),
+                )
+            }
         if method == "sessions.list":
             store = self._session_store(self._require_workspace())
             return {"sessions": store.list_sessions()}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "project": "desktop/release/d2-diff-fix-2026-11-30/real-provider-project",
+  "baselineCommit": "ee05ed8c32cba26f49689e7344b5f020e9e65f7b",
+  "workingTree": "clean",
+  "command": "python -m unittest discover -s tests -v",
+  "tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "exitCode": 0,
+  "realProviderTask": "NOT_STARTED"
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-30",
+  "git": {
+    "head": "66c030aac766bc4babd239acb2d28618c8ea771c",
+    "originMain": "66c030aac766bc4babd239acb2d28618c8ea771c",
+    "stagedFiles": [
+      "src/agentdu/desktop_host.py",
+      "src/agentdu/tools.py",
+      "tests/test_desktop_host.py"
+    ],
+    "stagedChangeIncludedInBuild": true
+  },
+  "pythonRuntime": {
+    "version": "3.14.10",
+    "testCommand": "python -X utf8 -m unittest discover -s tests -v",
+    "testCount": 116,
+    "passed": 116,
+    "failed": 0,
+    "exitCode": 0,
+    "log": "d2-current-head-python-tests-2026-11-30.log"
+  },
+  "desktop": {
+    "vitestCount": 19,
+    "vitestPassed": 19,
+    "vitestExitCode": 0,
+    "productionBuildExitCode": 0,
+    "vitestLog": "d2-current-head-desktop-tests-2026-11-30.log",
+    "buildLog": "d2-current-head-desktop-build-2026-11-30.log"
+  },
+  "windowsPackage": {
+    "kind": "NSIS",
+    "buildExitCode": 0,
+    "installer": "desktop/release/d2-diff-fix-current-head-2026-11-30/AgentDU-Setup-0.1.0-x64.exe",
+    "installerSha256": "BDD585C0149A9B09DB29A3DBA401DED5FF8988119D8BED0E629A440195DB8B0A",
+    "buildLog": "d2-current-head-nsis-build-2026-11-30.log",
+    "appAsarSha256": "7EFEF80AF6C7BD5350ED3DFC76A057B05F7D5E902C0C1BED0B6E90FA5EB23CC6",
+    "runtimeSourceMatchesWorkingTree": true,
+    "toolsPySha256": "18042BD9E41233F3BF9F375AC6B959817F4E00F8E67B73C7C8F0B54AF8F66287",
+    "desktopHostPySha256": "F7E59F4C382EAD927EC17C2D600D6DBE2D4157CEA2A6F1F9F0D46D495638F8F4"
+  },
+  "acceptance": {
+    "runtimeAndDesktopAutomatedTests": "PASS",
+    "realProviderDesktopE2E": "NOT_VERIFIED",
+    "g0": "CONDITIONAL_PASS",
+    "g2": "NOT_VERIFIED",
+    "knownRisks": [
+      "Untracked Git Diff output has no total byte limit.",
+      "The symlink containment check and Git file read are separate operations, leaving a theoretical time-of-check/time-of-use race."
+    ]
+  }
+}
