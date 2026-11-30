@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-30",
+  "repository": "hajimi1214/AgentDU",
+  "branch": "main",
+  "headSha": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
+  "originMainShaAfterFetch": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
+  "historicalStageStatus": {
+    "d2": "PASS",
+    "evidenceCommit": "c38cba7cccb3f3ba9b1de03b98d68ac1c0333078",
+    "currentHeadRealProviderRegression": "NOT VERIFIED"
+  },
+  "g0": {
+    "status": "CONDITIONAL PASS",
+    "originalProfileDelta": {
+      "newFiles": 1,
+      "contentHashDifferences": 20,
+      "writesPrecedeLatestIsolatedAcceptance": true,
+      "historicalOriginAttributed": false
+    }
+  },
+  "localCurrentHeadNsis": {
+    "status": "PASS",
+    "command": "pnpm exec electron-builder --win nsis --x64 --config.electronDist=./node_modules/electron/dist --config.directories.output=release/ci-sim-exact-local-2026-11-30",
+    "ciEnvironment": ["CI=true", "GITHUB_ACTIONS=true", "DEBUG=electron-builder"],
+    "node": "24.22.3",
+    "pnpm": "11.25.0",
+    "powerShellCore": "7.6.9",
+    "windowsBuild": "26200",
+    "installerBytes": 134631695,
+    "installerSha256": "D112D1465C36482ACC61C541A2CFA788322ACD6B5D33C70BA04C8294F3092286",
+    "log": "g2-nsis-ci-local-repro-2026-11-30.log"
+  },
+  "currentHeadPackagedRuntime": {
+    "hostProtocolSmoke": {
+      "status": "PASS",
+      "runtimeVersion": "0.6.0",
+      "providerConfigured": false,
+      "activeTasks": 0,
+      "restrictedPath": true,
+      "isolatedDataDirectory": true,
+      "exitCode": 0,
+      "evidence": "g2-nsis-current-head-host-protocol-smoke-2026-11-30.json"
+    },
+    "appContainerProjectImport": {
+      "status": "PASS",
+      "passed": 1,
+      "exitCode": 0,
+      "evidence": "g2-nsis-current-head-appcontainer-import-2026-11-30.log"
+    }
+  },
+  "githubActions": {
+    "runNumber": 16,
+    "runId": "46356659095",
+    "jobId": "141642242566",
+    "jobName": "windows-validation",
+    "headSha": "d5bb24c184a1fc1bd210a2fedbad99a34c353beb",
+    "status": "FAIL",
+    "failedStep": "Build Windows NSIS installer",
+    "failedStepNumber": 15,
+    "exitCode": 1,
+    "cause": "NOT VERIFIED",
+    "jobLogRetrieval": {
+      "status": "RETRIEVED",
+      "archiveBytes": 39714,
+      "uncompressedLines": 455,
+      "containsElectronBuilderOutput": false,
+      "containsGenericExitCode": true,
+      "workflowBuildLogPath": "$RUNNER_TEMP/agentdu-nsis-build.log",
+      "summaryTitle": "NSIS build diagnostics",
+      "summaryTailLines": 80,
+      "checkRunOutputFields": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotationsCount": 1,
+        "annotationMessage": "Process completed with exit code 1."
+      },
+      "artifactsAvailable": false,
+      "details": "The Actions job-log archive contains the step wrapper and generic exit status. The workflow redirects electron-builder output to a runner temporary file and appends its last 80 lines to GITHUB_STEP_SUMMARY. The summary is not present in the job-log API response, the Check Runs API output is empty, and the Actions artifacts API returned no artifacts. The exact NSIS failure remains unverified."
+    },
+    "url": "https://github.com/hajimi1214/AgentDU/actions/runs/46356659095"
+  },
+  "gate": {
+    "d2HistoricalAcceptance": "PASS",
+    "g0": "CONDITIONAL PASS",
+    "latestHeadD2RealProviderE2e": "NOT VERIFIED",
+    "latestHeadRemoteCi": "FAIL",
+    "g2": "NOT VERIFIED"
+  }
+}

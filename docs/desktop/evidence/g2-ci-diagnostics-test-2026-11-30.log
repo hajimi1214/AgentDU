@@ -1,0 +1,3 @@
+Command: pwsh -NoLogo -NoProfile -File scripts/tests/test-nsis-build-failure-report.ps1
+PASS: exit code 23 preserved, 200 log lines forwarded, 80 summary lines retained, workflow commands disabled around build output.
+Exit code: 0

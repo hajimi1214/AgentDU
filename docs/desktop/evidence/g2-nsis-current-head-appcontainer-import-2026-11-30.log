@@ -1,0 +1,7 @@
+test_embedded_python_can_import_modules_from_the_project (test_windows_sandbox.WindowsSandboxTests.test_embedded_python_can_import_modules_from_the_project) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 41.986s
+
+OK
+AppContainer regression exit code: 0
