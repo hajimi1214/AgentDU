@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-01",
+  "git": {
+    "sourceHead": "8c109f73ad97ab6f10d42b98e058923f5749b133",
+    "sourceOriginMain": "8c109f73ad97ab6f10d42b98e058923f5749b133"
+  },
+  "launch": {
+    "executable": "desktop/release/d2-composer-guard-bf06023-2026-11-30/win-unpacked/AgentDU.exe",
+    "launcher": "desktop/scripts/run-isolated-acceptance.ps1",
+    "userData": "desktop/release/d2-current-head-provider-2026-11-30/artifacts/isolated-user-data",
+    "runtimeHostOnline": true,
+    "projectRestored": "real-provider-project",
+    "sessionRestored": "existing new session",
+    "uncleanShutdownBanner": true
+  },
+  "isolatedCredentialMetadata": {
+    "providerStoreLastWrite": "2026-11-28T19:44:57",
+    "localStateCreated": "2026-11-30T19:21:55",
+    "localStateContainsChromiumEncryptedKeyField": true,
+    "uiCredentialStatus": "unavailable",
+    "diagnosis": "Likely mismatch between imported encrypted provider store and the isolated profile encryption state, inferred from file timestamps and the Electron UI status.",
+    "sourceProfileRead": false,
+    "credentialPlaintextReadOrRecorded": false
+  },
+  "project": {
+    "baselineCommit": "ee05ed8c32cba26f49689e7344b5f020e9e65f7b",
+    "workingTreeClean": true
+  },
+  "acceptance": {
+    "isolatedPackagedRuntimeAndProjectRecovery": "PASS",
+    "missingCredentialUiGuard": "PASS",
+    "currentHeadRealProviderDesktopE2E": "NOT_VERIFIED",
+    "g0": "CONDITIONAL_PASS",
+    "g2": "NOT_VERIFIED"
+  },
+  "nextStep": "User re-enters the existing credential in the isolated Provider UI and saves it."
+}
